@@ -1,0 +1,47 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/nomenclador-odontologico">Archivos / Nomenclador odontológico</a> / Consulta</p>
+      <h2>{{ practica()?.nombre ?? 'Práctica odontológica' }}</h2>
+    </div>
+    @if (practica()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/nomenclador-odontologico">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando práctica…</div>
+  } @else if (practica(); as p) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos de la práctica</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ p.codigo ?? '—' }}</dd></div>
+        <div class="campo-ancho"><dt>Nombre</dt><dd>{{ p.nombre ?? '—' }}</dd></div>
+      </dl>
+
+      <h3 class="titulo-seccion">Importes</h3>
+      <dl class="datos">
+        <div><dt>Arancel</dt><dd class="numero">{{ formatearImporte(p.arancel) }}</dd></div>
+        <div><dt>Diferenciado</dt><dd class="numero">{{ formatearImporte(p.diferenciado) }}</dd></div>
+        <div><dt>Total</dt><dd class="numero">{{ formatearImporte(p.total) }}</dd></div>
+      </dl>
+
+      <p class="ayuda nota">Última modificación: {{ formatearFechaHora(p.fecha) || 'sin dato' }}</p>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/nomenclador-odontologico">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

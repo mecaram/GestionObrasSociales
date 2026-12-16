@@ -37,3 +37,6 @@ public class GrupoDatosDto
     [Range(typeof(decimal), "0", "922337203685477", ErrorMessage = ImportePositivo)]
     public decimal? GastosNoDirecto { get; set; }
 }
+
+/// <summary>Opción para listas desplegables.</summary>
+public record GrupoResumenDto(int IdGrupo, string? Nombre);

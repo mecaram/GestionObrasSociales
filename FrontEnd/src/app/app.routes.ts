@@ -16,12 +16,19 @@ export const routes: Routes = [
     loadChildren: () => import('./features/especialidades/especialidades.routes').then((m) => m.ESPECIALIDADES_ROUTES),
   },
   {
-    path: 'archivos/categorias',
-    loadChildren: () => import('./features/categorias/categorias.routes').then((m) => m.CATEGORIAS_ROUTES),
-  },
-  {
     path: 'archivos/grupos',
     loadChildren: () => import('./features/grupos/grupos.routes').then((m) => m.GRUPOS_ROUTES),
+  },
+  {
+    path: 'archivos/nomenclador',
+    loadChildren: () => import('./features/nomenclador/nomenclador.routes').then((m) => m.NOMENCLADOR_ROUTES),
+  },
+  {
+    path: 'archivos/nomenclador-odontologico',
+    loadChildren: () =>
+      import('./features/nomenclador-odontologico/nomenclador-odontologico.routes').then(
+        (m) => m.NOMENCLADOR_ODONTOLOGICO_ROUTES,
+      ),
   },
   { path: '**', redirectTo: '' },
 ];

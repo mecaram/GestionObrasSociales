@@ -27,50 +27,54 @@ public class BeneficiariosController : ControllerBase
         return await _service.ListarAsync(busqueda, tipo, pagina, tamanioPagina, ct);
     }
 
-    [HttpGet("{nroDoc}")]
-    public async Task<ActionResult<BeneficiarioDto>> Obtener(string nroDoc, CancellationToken ct)
+    [HttpGet("{idBeneficiario:int}")]
+    public async Task<ActionResult<BeneficiarioDto>> Obtener(int idBeneficiario, CancellationToken ct)
     {
-        var beneficiario = await _service.ObtenerAsync(nroDoc, ct);
+        var beneficiario = await _service.ObtenerAsync(idBeneficiario, ct);
         return beneficiario is null ? NoEncontrado() : beneficiario;
     }
 
     [HttpPost]
-    public async Task<ActionResult<BeneficiarioDto>> Crear(BeneficiarioCrearDto datos, CancellationToken ct)
+    public async Task<ActionResult<BeneficiarioDto>> Crear(BeneficiarioDatosDto datos, CancellationToken ct)
     {
-        var (resultado, beneficiario) = await _service.CrearAsync(datos, ct);
-
-        return resultado == ResultadoOperacion.YaExiste
-            ? Problem(
-                title: "Beneficiario existente",
-                detail: $"Ya existe un beneficiario con el documento {datos.NroDoc.Trim()}.",
-                statusCode: StatusCodes.Status409Conflict)
-            : CreatedAtAction(nameof(Obtener), new { nroDoc = beneficiario!.NroDoc }, beneficiario);
+        var resultado = await _service.CrearAsync(datos, ct);
+        return resultado.Estado == ResultadoOperacion.Ok
+            ? CreatedAtAction(nameof(Obtener), new { idBeneficiario = resultado.Valor!.IdBeneficiario }, resultado.Valor)
+            : Error(resultado);
     }
 
-    [HttpPut("{nroDoc}")]
+    [HttpPut("{idBeneficiario:int}")]
     public async Task<ActionResult<BeneficiarioDto>> Actualizar(
-        string nroDoc, BeneficiarioDatosDto datos, CancellationToken ct)
+        int idBeneficiario, BeneficiarioDatosDto datos, CancellationToken ct)
     {
-        var (resultado, beneficiario) = await _service.ActualizarAsync(nroDoc, datos, ct);
-        return resultado == ResultadoOperacion.NoEncontrado ? NoEncontrado() : beneficiario!;
+        var resultado = await _service.ActualizarAsync(idBeneficiario, datos, ct);
+        return resultado.Estado == ResultadoOperacion.Ok ? resultado.Valor! : Error(resultado);
     }
 
-    [HttpDelete("{nroDoc}")]
-    public async Task<IActionResult> Eliminar(string nroDoc, CancellationToken ct)
+    [HttpDelete("{idBeneficiario:int}")]
+    public async Task<IActionResult> Eliminar(int idBeneficiario, CancellationToken ct)
     {
-        return await _service.EliminarAsync(nroDoc, ct) switch
+        return await _service.EliminarAsync(idBeneficiario, ct) switch
         {
             ResultadoOperacion.NoEncontrado => NoEncontrado(),
             ResultadoOperacion.TieneMovimientos => Problem(
                 title: "No se puede dar de baja",
-                detail: "El beneficiario tiene liquidaciones o pedidos de autorización registrados.",
+                detail: "El beneficiario tiene liquidaciones registradas.",
                 statusCode: StatusCodes.Status409Conflict),
             _ => NoContent(),
         };
     }
 
+    private ObjectResult Error(Resultado<BeneficiarioDto> resultado) => resultado.Estado switch
+    {
+        ResultadoOperacion.NoEncontrado => NoEncontrado(),
+        ResultadoOperacion.YaExiste => Problem(title: "Documento repetido", detail: resultado.Detalle, statusCode: StatusCodes.Status409Conflict),
+        ResultadoOperacion.TieneMovimientos => Problem(title: "No se puede modificar", detail: resultado.Detalle, statusCode: StatusCodes.Status409Conflict),
+        _ => Problem(title: "Datos inválidos", detail: resultado.Detalle, statusCode: StatusCodes.Status400BadRequest),
+    };
+
     private ObjectResult NoEncontrado() => Problem(
         title: "Beneficiario inexistente",
-        detail: "No existe un beneficiario con ese documento.",
+        detail: "No existe ese beneficiario.",
         statusCode: StatusCodes.Status404NotFound);
 }

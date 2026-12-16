@@ -15,8 +15,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<BeneficiariosService>();
 builder.Services.AddScoped<MedicosService>();
 builder.Services.AddScoped<EspecialidadesService>();
-builder.Services.AddScoped<CategoriasService>();
 builder.Services.AddScoped<GruposService>();
+builder.Services.AddScoped<NomencladorService>();
+builder.Services.AddScoped<NomencladorOdontologicoService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();

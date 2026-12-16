@@ -14,6 +14,10 @@ function hoyIso(): string {
   return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
 
+function leerId(valor: string | null): number | null {
+  return valor === null ? null : Number(valor);
+}
+
 function fechaNoFutura(control: AbstractControl<string>): ValidationErrors | null {
   return control.value && control.value > hoyIso() ? { fechaFutura: true } : null;
 }
@@ -28,9 +32,9 @@ export class BeneficiarioFormulario {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  /** Documento del beneficiario en edición; null en un alta. */
-  protected readonly nroDocEdicion = inject(ActivatedRoute).snapshot.paramMap.get('nroDoc');
-  protected readonly esEdicion = this.nroDocEdicion !== null;
+  /** Id del beneficiario en edición; null en un alta. */
+  protected readonly idEdicion = leerId(inject(ActivatedRoute).snapshot.paramMap.get('idBeneficiario'));
+  protected readonly esEdicion = this.idEdicion !== null;
   protected readonly tipos = TIPOS_BENEFICIARIO;
   protected readonly hoy = hoyIso();
 
@@ -38,7 +42,7 @@ export class BeneficiarioFormulario {
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly volverA = computed(() =>
-    this.esEdicion ? ['/archivos/beneficiarios', this.nroDocEdicion] : ['/archivos/beneficiarios'],
+    this.esEdicion ? ['/archivos/beneficiarios', this.idEdicion] : ['/archivos/beneficiarios'],
   );
 
   protected readonly form = this.fb.group({
@@ -55,10 +59,9 @@ export class BeneficiarioFormulario {
   });
 
   constructor() {
-    if (this.nroDocEdicion !== null) {
-      this.form.controls.nroDoc.disable();
+    if (this.idEdicion !== null) {
       this.api
-        .obtener(this.nroDocEdicion)
+        .obtener(this.idEdicion)
         .pipe(takeUntilDestroyed())
         .subscribe({
           next: (b) => {
@@ -98,6 +101,7 @@ export class BeneficiarioFormulario {
     const v = this.form.getRawValue();
     const texto = (valor: string) => valor.trim() || null;
     const datos: BeneficiarioDatos = {
+      nroDoc: v.nroDoc.trim(),
       nombre: v.nombre.trim(),
       tipoDoc: texto(v.tipoDoc),
       tipoBeneficiario: v.tipoBeneficiario!,
@@ -110,15 +114,15 @@ export class BeneficiarioFormulario {
     };
 
     const operacion =
-      this.nroDocEdicion !== null
-        ? this.api.actualizar(this.nroDocEdicion, datos)
-        : this.api.crear({ ...datos, nroDoc: v.nroDoc.trim() });
+      this.idEdicion !== null
+        ? this.api.actualizar(this.idEdicion, datos)
+        : this.api.crear(datos);
 
     this.guardando.set(true);
     this.error.set(null);
     operacion.subscribe({
       next: (b) =>
-        this.router.navigate(['/archivos/beneficiarios', b.nroDoc], {
+        this.router.navigate(['/archivos/beneficiarios', b.idBeneficiario], {
           state: { mensaje: this.esEdicion ? 'Los cambios se guardaron correctamente.' : 'El beneficiario se dio de alta correctamente.' },
         }),
       error: (e) => {

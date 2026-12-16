@@ -19,7 +19,7 @@ public class MedicosService
     }
 
     public async Task<PaginaDto<MedicoDto>> ListarAsync(
-        string? busqueda, int? idEspecialidad, string? idCategoria, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idEspecialidad, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -38,12 +38,6 @@ public class MedicosService
         if (idEspecialidad is not null)
         {
             consulta = consulta.Where(m => m.IdEspecialidad == idEspecialidad);
-        }
-
-        idCategoria = idCategoria?.Trim().ToUpperInvariant();
-        if (!string.IsNullOrEmpty(idCategoria))
-        {
-            consulta = consulta.Where(m => m.IdCategoria == idCategoria);
         }
 
         var total = await consulta.CountAsync(ct);
@@ -121,15 +115,9 @@ public class MedicosService
         return ResultadoOperacion.Ok;
     }
 
-    /// <summary>Verifica las referencias (especialidad y categoría) y que las matrículas no estén repetidas.</summary>
+    /// <summary>Verifica que la especialidad exista y que las matrículas no estén repetidas.</summary>
     private async Task<Resultado<MedicoDto>?> ValidarAsync(MedicoDatosDto datos, int? idMedicoActual, CancellationToken ct)
     {
-        var idCategoria = datos.IdCategoria.Trim().ToUpperInvariant();
-        if (!await _db.Categorias.AnyAsync(c => c.Id == idCategoria, ct))
-        {
-            return new Resultado<MedicoDto>(ResultadoOperacion.DatosInvalidos, Detalle: $"La categoría {idCategoria} no existe.");
-        }
-
         if (!await _db.Especialidades.AnyAsync(e => e.Id == datos.IdEspecialidad, ct))
         {
             return new Resultado<MedicoDto>(ResultadoOperacion.DatosInvalidos, Detalle: "La especialidad elegida no existe.");
@@ -151,8 +139,8 @@ public class MedicosService
     }
 
     /// <summary>
-    /// Indica si el médico figura en liquidaciones. Esas tablas no tienen clave foránea
-    /// a Medicos, por eso se verifica a mano.
+    /// Indica si el médico figura en liquidaciones. LiquidacionesDetalle no tiene clave
+    /// foránea a Medicos, por eso se verifica a mano.
     /// </summary>
     private async Task<bool> TieneMovimientosAsync(int idMedico, CancellationToken ct)
     {
@@ -161,12 +149,9 @@ public class MedicosService
         var resultado = await _db.Database
             .SqlQueryRaw<int>(
                 """
-                SELECT CASE WHEN
-                    EXISTS (SELECT 1 FROM dbo.LiquidacionesDetalle WHERE Lid_IdMedico = @idMedico)
-                    OR EXISTS (SELECT 1 FROM dbo.LiquidacionesConsultasDetalle WHERE Lcd_IdMedico = @idMedico)
-                    OR EXISTS (SELECT 1 FROM dbo.LiquidacionesOdontologicas WHERE Lio_IdMedico = @idMedico)
-                    OR EXISTS (SELECT 1 FROM dbo.LiquidacionesOdontologicasDetalle WHERE Ldo_IdMedico = @idMedico)
-                THEN 1 ELSE 0 END AS [Value]
+                SELECT CASE WHEN EXISTS (
+                    SELECT 1 FROM dbo.LiquidacionesDetalle WHERE IdMedico = @idMedico
+                ) THEN 1 ELSE 0 END AS [Value]
                 """,
                 parametro)
             .SingleAsync(ct);
@@ -177,7 +162,6 @@ public class MedicosService
     private static void Copiar(MedicoDatosDto origen, Medico destino)
     {
         destino.Nombre = origen.Nombre.Trim();
-        destino.IdCategoria = origen.IdCategoria.Trim().ToUpperInvariant();
         destino.IdEspecialidad = origen.IdEspecialidad;
         // El sistema original guarda 0 cuando no hay matrícula.
         destino.MatriculaProvincial = origen.MatriculaProvincial ?? 0;
@@ -189,7 +173,6 @@ public class MedicosService
     private static MedicoDto ADto(Medico m, string? especialidad) => new(
         m.Id,
         m.Nombre,
-        m.IdCategoria,
         SinCero(m.MatriculaProvincial),
         SinCero(m.MatriculaNacional),
         m.IdEspecialidad,

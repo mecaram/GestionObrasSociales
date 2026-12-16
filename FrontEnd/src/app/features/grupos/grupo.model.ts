@@ -27,3 +27,9 @@ export interface FiltroGrupos {
   pagina: number;
   tamanioPagina: number;
 }
+
+/** Opción para listas desplegables. */
+export interface GrupoResumen {
+  idGrupo: number;
+  nombre: string | null;
+}

@@ -514,6 +514,54 @@ body {
   text-align: right;
 }
 
-.campo input.mayusculas {
-  text-transform: uppercase;
+.alerta-aviso {
+  border-color: #f3d9a4;
+  background: #fff8e8;
+  color: #7a4f06;
+
+  a {
+    margin-left: 0.25rem;
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+/* Marca un dato con problemas (por ejemplo, un código repetido). */
+.etiqueta-alerta {
+  margin-left: 0.4rem;
+  background: #fdecea;
+  color: #9b2c20;
+}
+
+/* Casilla de verificación alineada con los demás filtros. */
+.casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Desplegable con opciones largas (por ejemplo, nombres de grupos). */
+.select-ancho {
+  max-width: 22rem;
+}
+
+/* Rótulo de un dato calculado que se muestra junto a los campos de un formulario. */
+.etiqueta-campo {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.total-calculado {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px dashed var(--menu-borde);
+  border-radius: 6px;
+  background: #f7f9fb;
+  font-weight: 600;
 }

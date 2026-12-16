@@ -56,11 +56,11 @@
           </tr>
         </thead>
         <tbody>
-          @for (b of resultado()?.elementos ?? []; track b.nroDoc) {
+          @for (b of resultado()?.elementos ?? []; track b.idBeneficiario) {
             <tr>
               <td class="numero">{{ b.nroDoc }}</td>
               <td>
-                <a class="enlace-fila" [routerLink]="b.nroDoc">{{ b.nombre }}</a>
+                <a class="enlace-fila" [routerLink]="[b.idBeneficiario]">{{ b.nombre }}</a>
               </td>
               <td>
                 @if (b.tipoBeneficiarioDescripcion) {
@@ -72,12 +72,12 @@
               <td class="ocultar-movil">{{ b.telefonoCelular }}</td>
               <td class="ocultar-movil">{{ b.correoElectronico }}</td>
               <td class="col-acciones">
-                <a class="btn-icono" [routerLink]="b.nroDoc" title="Consultar" [attr.aria-label]="'Consultar ' + b.nombre">
+                <a class="btn-icono" [routerLink]="[b.idBeneficiario]" title="Consultar" [attr.aria-label]="'Consultar ' + b.nombre">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
                   </svg>
                 </a>
-                <a class="btn-icono" [routerLink]="[b.nroDoc, 'editar']" title="Modificar" [attr.aria-label]="'Modificar ' + b.nombre">
+                <a class="btn-icono" [routerLink]="[b.idBeneficiario, 'editar']" title="Modificar" [attr.aria-label]="'Modificar ' + b.nombre">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
                 </a>
                 <button type="button" class="btn-icono peligro" title="Dar de baja" [attr.aria-label]="'Dar de baja ' + b.nombre" (click)="darDeBaja(b)">

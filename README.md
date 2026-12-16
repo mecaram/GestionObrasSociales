@@ -41,9 +41,10 @@ Las tablas de `ObrasSociales` ya existen, así que se mapean con `ExcludeFromMig
 no las crean ni las modifican. Las migraciones actuales están vacías (solo actualizan el modelo de EF) y
 **no se aplicaron** sobre `ObrasSociales`. Aplicarlas solo agregaría la tabla `__EFMigrationsHistory`.
 
-Las tablas `Beneficiarios`, `Medicos`, `Especialidades`, `Categorias` y `Grupos` tienen sus columnas sin prefijo
-(por ejemplo `Id`, `NroDoc`, `Medico`). Las tablas de liquidaciones, pedidos y nomenclador todavía usan prefijos
-(`Lid_`, `Lcd_`, `Nom_`, …); la API las consulta solo para controlar las bajas.
+Todas las tablas usadas tienen columnas sin prefijo y clave primaria `Id` (identidad). No hay claves
+foráneas en la base: las referencias se controlan en
+la API. `LiquidacionesDetalle` solo se consulta para controlar bajas; guarda el documento (`NroDoc`), el médico
+(`IdMedico`), el grupo (`IdGrupo`) y el código de práctica (`IdCodigo`).
 
 Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"baseDeDatos": false`.
 
@@ -51,21 +52,20 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
-| Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{nroDoc}` |
+| Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{idBeneficiario}` |
 
 - El listado admite `busqueda` (por documento si son dígitos, si no por nombre), `tipo` (1 = Directo, 2 = No Directo), `pagina` y `tamanioPagina` (hasta 100).
-- El número de documento es la clave de la tabla: se carga en el alta y no se puede modificar.
-- La baja se rechaza (`409`) si el documento figura en liquidaciones (`LiquidacionesDetalle`, `LiquidacionesOdontologicasDetalle`) o en pedidos de autorización (`PedidosDeAutorizacionDetalle`).
+- El número de documento no se puede repetir (`409`). Se puede modificar, salvo que el beneficiario tenga liquidaciones con el documento actual (`409`).
+- La baja se rechaza (`409`) si el documento figura en `LiquidacionesDetalle`.
 
 | Módulo | Pantalla | API |
 |---|---|---|
 | Archivos → Médicos | `/archivos/medicos` | `GET/POST /api/medicos`, `GET/PUT/DELETE /api/medicos/{idMedico}` |
-| (listas desplegables) | | `GET /api/especialidades/todas`, `GET /api/categorias` |
 
-- El listado admite `busqueda` (por matrícula provincial o nacional si son dígitos, si no por nombre), `idEspecialidad`, `idCategoria`, `pagina` y `tamanioPagina`.
-- El código del médico lo genera la base (identidad). Especialidad y categoría son obligatorias y deben existir en sus tablas.
+- El listado admite `busqueda` (por matrícula provincial o nacional si son dígitos, si no por nombre), `idEspecialidad`, `pagina` y `tamanioPagina`.
+- La especialidad es obligatoria y debe existir (`GET /api/especialidades/todas` para el desplegable).
 - Matrículas: el sistema original guarda `0` cuando no hay dato. La API lo devuelve como `null` y guarda `0` cuando se envía vacía. No se permiten matrículas repetidas (`409`).
-- La baja se rechaza (`409`) si el médico figura en `LiquidacionesDetalle`, `LiquidacionesConsultasDetalle`, `LiquidacionesOdontologicas` o `LiquidacionesOdontologicasDetalle`.
+- La baja se rechaza (`409`) si el médico figura en `LiquidacionesDetalle`.
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -77,19 +77,29 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
-| Archivos → Categorías | `/archivos/categorias` | `GET/POST /api/categorias`, `GET/PUT/DELETE /api/categorias/{idCategoria}` |
-
-- La categoría se identifica con una letra, que se carga en el alta y no se puede modificar. El único dato editable es el valor diferenciado.
-- La baja se rechaza (`409`) si algún médico tiene la categoría o si figura en `LiquidacionesConsultasDetalle`.
-
-| Módulo | Pantalla | API |
-|---|---|---|
-| Archivos → Grupos | `/archivos/grupos` | `GET/POST /api/grupos`, `GET/PUT/DELETE /api/grupos/{idGrupo}`, `GET /api/grupos/tipos` |
+| Archivos → Grupos | `/archivos/grupos` | `GET/POST /api/grupos`, `GET/PUT/DELETE /api/grupos/{idGrupo}`, `GET /api/grupos/tipos`, `GET /api/grupos/todos` |
 
 - El listado admite `busqueda` (por código si son dígitos, si no por nombre), `tipo`, `pagina` y `tamanioPagina`.
 - Tipos admitidos: Ambulatorio, Internación y Odontología.
 - Importes: en la base, el sufijo `D` corresponde a beneficiarios Directos y `M` a No Directos (`HonorariosD`, `GastosD`, `HonorariosM`, `GastosM`). Un importe vacío se guarda como `0`.
 - No se permiten nombres repetidos (`409`). La baja se rechaza (`409`) si el grupo se usa en `Nomenclador` o en `LiquidacionesDetalle`.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Nomenclador | `/archivos/nomenclador` | `GET/POST /api/nomenclador`, `GET/PUT/DELETE /api/nomenclador/{idPractica}` |
+
+- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `idGrupo`, `repetidos=true` (solo códigos repetidos), `pagina` y `tamanioPagina`.
+- Honorarios y gastos son **unidades**, no pesos; se guardan con hasta 2 decimales y vacío se guarda como `0`.
+- La tabla tiene códigos repetidos heredados. Cada práctica se maneja por su `Id`, el listado los marca, y no se pueden crear códigos repetidos nuevos (`409`).
+- La baja, o el cambio de código, se rechaza (`409`) si dejaría liquidaciones con un código que ya no está en el nomenclador. Si otra práctica tiene el mismo código, se permite.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Nomenclador Odontológico | `/archivos/nomenclador-odontologico` | `GET/POST /api/nomenclador-odontologico`, `GET/PUT/DELETE /api/nomenclador-odontologico/{idPractica}` |
+
+- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `pagina` y `tamanioPagina`.
+- `Total` (Arancel + Diferenciado) y `Fecha` (última modificación) los calcula la API al guardar.
+- No se permiten códigos repetidos (`409`). La baja no tiene control de movimientos: no hay tablas de liquidaciones odontológicas.
 
 ## Ejecutar
 

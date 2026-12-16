@@ -1,4 +1,5 @@
 export interface Beneficiario {
+  idBeneficiario: number;
   nroDoc: string;
   tipoDoc: string | null;
   nombre: string | null;
@@ -15,6 +16,7 @@ export interface Beneficiario {
 
 /** Datos editables (alta y modificación). */
 export interface BeneficiarioDatos {
+  nroDoc: string;
   nombre: string;
   tipoDoc: string | null;
   tipoBeneficiario: number;
@@ -25,11 +27,6 @@ export interface BeneficiarioDatos {
   modalidad: string | null;
   titular: boolean | null;
 }
-
-export interface BeneficiarioCrear extends BeneficiarioDatos {
-  nroDoc: string;
-}
-
 
 export interface FiltroBeneficiarios {
   busqueda?: string;

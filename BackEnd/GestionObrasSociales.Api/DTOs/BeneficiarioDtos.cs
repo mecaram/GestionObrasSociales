@@ -4,6 +4,7 @@ namespace GestionObrasSociales.Api.DTOs;
 
 /// <summary>Beneficiario tal como lo devuelve la API.</summary>
 public record BeneficiarioDto(
+    int IdBeneficiario,
     string NroDoc,
     string? TipoDoc,
     string? Nombre,
@@ -19,6 +20,10 @@ public record BeneficiarioDto(
 /// <summary>Datos editables de un beneficiario (alta y modificación).</summary>
 public class BeneficiarioDatosDto
 {
+    [Required(ErrorMessage = "El número de documento es obligatorio.")]
+    [RegularExpression(@"^\d{6,10}$", ErrorMessage = "El número de documento debe tener entre 6 y 10 dígitos, sin puntos.")]
+    public string NroDoc { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "El nombre es obligatorio.")]
     [StringLength(80, ErrorMessage = "El nombre admite hasta 80 caracteres.")]
     public string Nombre { get; set; } = string.Empty;
@@ -46,12 +51,4 @@ public class BeneficiarioDatosDto
     public string? Modalidad { get; set; }
 
     public bool? Titular { get; set; }
-}
-
-/// <summary>Alta: además de los datos, el número de documento (clave de la tabla).</summary>
-public class BeneficiarioCrearDto : BeneficiarioDatosDto
-{
-    [Required(ErrorMessage = "El número de documento es obligatorio.")]
-    [RegularExpression(@"^\d{6,10}$", ErrorMessage = "El número de documento debe tener entre 6 y 10 dígitos, sin puntos.")]
-    public string NroDoc { get; set; } = string.Empty;
 }

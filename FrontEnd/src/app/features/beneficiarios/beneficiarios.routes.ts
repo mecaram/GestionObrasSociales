@@ -12,12 +12,12 @@ export const BENEFICIARIOS_ROUTES: Routes = [
     loadComponent: () => import('./formulario/beneficiario-formulario').then((m) => m.BeneficiarioFormulario),
   },
   {
-    path: ':nroDoc',
+    path: ':idBeneficiario',
     title: 'Beneficiario',
     loadComponent: () => import('./detalle/beneficiario-detalle').then((m) => m.BeneficiarioDetalle),
   },
   {
-    path: ':nroDoc/editar',
+    path: ':idBeneficiario/editar',
     title: 'Modificar beneficiario',
     loadComponent: () => import('./formulario/beneficiario-formulario').then((m) => m.BeneficiarioFormulario),
   },

@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal, viewChild } from '@ang
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription, catchError, debounceTime, distinctUntilChanged, merge, of } from 'rxjs';
+import { Subscription, catchError, debounceTime, distinctUntilChanged, of } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { Pagina } from '../../../shared/pagina';
@@ -26,11 +26,9 @@ export class MedicosListado {
   protected readonly especialidades = toSignal(this.api.especialidades().pipe(catchError(() => of([]))), {
     initialValue: [],
   });
-  protected readonly categorias = toSignal(this.api.categorias().pipe(catchError(() => of([]))), { initialValue: [] });
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly especialidad = new FormControl('', { nonNullable: true });
-  protected readonly categoria = new FormControl('', { nonNullable: true });
 
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Medico> | null>(null);
@@ -56,14 +54,13 @@ export class MedicosListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.especialidad.setValue(parametros.get('especialidad') ?? '', { emitEvent: false });
-    this.categoria.setValue(parametros.get('categoria') ?? '', { emitEvent: false });
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
     this.busqueda.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
-    merge(this.especialidad.valueChanges, this.categoria.valueChanges)
+    this.especialidad.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
 
@@ -73,7 +70,7 @@ export class MedicosListado {
   }
 
   protected hayFiltros(): boolean {
-    return !!(this.busqueda.value || this.especialidad.value || this.categoria.value);
+    return !!(this.busqueda.value || this.especialidad.value);
   }
 
   protected irAPagina(pagina: number): void {
@@ -84,7 +81,6 @@ export class MedicosListado {
   protected limpiarFiltros(): void {
     this.busqueda.setValue('', { emitEvent: false });
     this.especialidad.setValue('', { emitEvent: false });
-    this.categoria.setValue('', { emitEvent: false });
     this.irAPagina(1);
   }
 
@@ -114,7 +110,6 @@ export class MedicosListado {
   private cargar(actualizarUrl = true): void {
     const busqueda = this.busqueda.value.trim();
     const idEspecialidad = Number(this.especialidad.value) || null;
-    const idCategoria = this.categoria.value || null;
     const pagina = this.pagina();
 
     if (actualizarUrl) {
@@ -124,7 +119,6 @@ export class MedicosListado {
         queryParams: {
           busqueda: busqueda || null,
           especialidad: idEspecialidad,
-          categoria: idCategoria,
           pagina: pagina > 1 ? pagina : null,
         },
         replaceUrl: true,
@@ -135,7 +129,7 @@ export class MedicosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idEspecialidad, idCategoria, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idEspecialidad, pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

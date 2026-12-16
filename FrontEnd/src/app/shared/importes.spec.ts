@@ -1,4 +1,4 @@
-import { formatearImporte, importeParaEditar, leerImporte } from './importes';
+import { formatearImporte, formatearUnidades, importeParaEditar, leerImporte } from './importes';
 
 describe('importes', () => {
   it('formatea en pesos con dos decimales', () => {
@@ -24,4 +24,11 @@ describe('importes', () => {
     expect(importeParaEditar(1234.5)).toBe('1234,5');
     expect(importeParaEditar(null)).toBe('');
   });
+
+  it('formatea unidades con hasta dos decimales', () => {
+    expect(formatearUnidades(1234.5)).toBe('1.234,5');
+    expect(formatearUnidades(658)).toBe('658');
+    expect(formatearUnidades(null)).toBe('—');
+  });
 });
+

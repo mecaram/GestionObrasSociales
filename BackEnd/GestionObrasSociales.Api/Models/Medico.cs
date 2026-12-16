@@ -8,7 +8,6 @@ public class Medico
 {
     public int Id { get; set; }
     public string? Nombre { get; set; }
-    public string? IdCategoria { get; set; }
     public int? MatriculaProvincial { get; set; }
     public int? MatriculaNacional { get; set; }
     public int? IdEspecialidad { get; set; }

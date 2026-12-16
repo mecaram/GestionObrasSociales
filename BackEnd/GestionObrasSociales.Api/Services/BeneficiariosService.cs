@@ -50,62 +50,70 @@ public class BeneficiariosService
         return new PaginaDto<BeneficiarioDto>(elementos.Select(ADto).ToList(), total, pagina, tamanioPagina);
     }
 
-    public async Task<BeneficiarioDto?> ObtenerAsync(string nroDoc, CancellationToken ct)
+    public async Task<BeneficiarioDto?> ObtenerAsync(int idBeneficiario, CancellationToken ct)
     {
         var beneficiario = await _db.Beneficiarios.AsNoTracking()
-            .FirstOrDefaultAsync(b => b.NroDoc == nroDoc, ct);
+            .FirstOrDefaultAsync(b => b.Id == idBeneficiario, ct);
         return beneficiario is null ? null : ADto(beneficiario);
     }
 
-    public async Task<(ResultadoOperacion Resultado, BeneficiarioDto? Beneficiario)> CrearAsync(
-        BeneficiarioCrearDto datos, CancellationToken ct)
+    public async Task<Resultado<BeneficiarioDto>> CrearAsync(BeneficiarioDatosDto datos, CancellationToken ct)
     {
         var nroDoc = datos.NroDoc.Trim();
         if (await _db.Beneficiarios.AnyAsync(b => b.NroDoc == nroDoc, ct))
         {
-            return (ResultadoOperacion.YaExiste, null);
+            return DocumentoRepetido(nroDoc);
         }
 
-        var beneficiario = new Beneficiario { NroDoc = nroDoc };
+        var beneficiario = new Beneficiario();
         Copiar(datos, beneficiario);
         _db.Beneficiarios.Add(beneficiario);
+        await _db.SaveChangesAsync(ct);
 
-        try
-        {
-            await _db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2627 or 2601 })
-        {
-            // Otro usuario lo dio de alta entre la verificación y el guardado.
-            return (ResultadoOperacion.YaExiste, null);
-        }
-
-        return (ResultadoOperacion.Ok, ADto(beneficiario));
+        return new Resultado<BeneficiarioDto>(ResultadoOperacion.Ok, ADto(beneficiario));
     }
 
-    public async Task<(ResultadoOperacion Resultado, BeneficiarioDto? Beneficiario)> ActualizarAsync(
-        string nroDoc, BeneficiarioDatosDto datos, CancellationToken ct)
+    public async Task<Resultado<BeneficiarioDto>> ActualizarAsync(
+        int idBeneficiario, BeneficiarioDatosDto datos, CancellationToken ct)
     {
-        var beneficiario = await _db.Beneficiarios.FirstOrDefaultAsync(b => b.NroDoc == nroDoc, ct);
+        var beneficiario = await _db.Beneficiarios.FirstOrDefaultAsync(b => b.Id == idBeneficiario, ct);
         if (beneficiario is null)
         {
-            return (ResultadoOperacion.NoEncontrado, null);
+            return new Resultado<BeneficiarioDto>(ResultadoOperacion.NoEncontrado);
+        }
+
+        var nroDoc = datos.NroDoc.Trim();
+        if (nroDoc != beneficiario.NroDoc)
+        {
+            if (await _db.Beneficiarios.AnyAsync(b => b.NroDoc == nroDoc && b.Id != idBeneficiario, ct))
+            {
+                return DocumentoRepetido(nroDoc);
+            }
+
+            // Las liquidaciones guardan el documento, no el Id: si ya tiene movimientos,
+            // cambiarlo dejaría esas liquidaciones apuntando a un documento inexistente.
+            if (await TieneMovimientosAsync(beneficiario.NroDoc, ct))
+            {
+                return new Resultado<BeneficiarioDto>(
+                    ResultadoOperacion.TieneMovimientos,
+                    Detalle: "No se puede cambiar el documento: el beneficiario tiene liquidaciones registradas con el documento actual.");
+            }
         }
 
         Copiar(datos, beneficiario);
         await _db.SaveChangesAsync(ct);
-        return (ResultadoOperacion.Ok, ADto(beneficiario));
+        return new Resultado<BeneficiarioDto>(ResultadoOperacion.Ok, ADto(beneficiario));
     }
 
-    public async Task<ResultadoOperacion> EliminarAsync(string nroDoc, CancellationToken ct)
+    public async Task<ResultadoOperacion> EliminarAsync(int idBeneficiario, CancellationToken ct)
     {
-        var beneficiario = await _db.Beneficiarios.FirstOrDefaultAsync(b => b.NroDoc == nroDoc, ct);
+        var beneficiario = await _db.Beneficiarios.FirstOrDefaultAsync(b => b.Id == idBeneficiario, ct);
         if (beneficiario is null)
         {
             return ResultadoOperacion.NoEncontrado;
         }
 
-        if (await TieneMovimientosAsync(nroDoc, ct))
+        if (await TieneMovimientosAsync(beneficiario.NroDoc, ct))
         {
             return ResultadoOperacion.TieneMovimientos;
         }
@@ -116,8 +124,8 @@ public class BeneficiariosService
     }
 
     /// <summary>
-    /// Indica si el documento figura en liquidaciones o pedidos de autorización.
-    /// Esas tablas no tienen clave foránea a Beneficiarios, por eso se verifica a mano.
+    /// Indica si el documento figura en liquidaciones. LiquidacionesDetalle no tiene clave
+    /// foránea a Beneficiarios (guarda el documento), por eso se verifica a mano.
     /// </summary>
     private async Task<bool> TieneMovimientosAsync(string nroDoc, CancellationToken ct)
     {
@@ -126,11 +134,9 @@ public class BeneficiariosService
         var resultado = await _db.Database
             .SqlQueryRaw<int>(
                 """
-                SELECT CASE WHEN
-                    EXISTS (SELECT 1 FROM dbo.LiquidacionesDetalle WHERE Lid_NroDoc = @nroDoc)
-                    OR EXISTS (SELECT 1 FROM dbo.PedidosDeAutorizacionDetalle WHERE Pad_NroDoc = @nroDoc)
-                    OR EXISTS (SELECT 1 FROM dbo.LiquidacionesOdontologicasDetalle WHERE Ldo_NroDoc = TRY_CAST(@nroDoc AS int))
-                THEN 1 ELSE 0 END AS [Value]
+                SELECT CASE WHEN EXISTS (
+                    SELECT 1 FROM dbo.LiquidacionesDetalle WHERE NroDoc = @nroDoc
+                ) THEN 1 ELSE 0 END AS [Value]
                 """,
                 parametro)
             .SingleAsync(ct);
@@ -138,8 +144,13 @@ public class BeneficiariosService
         return resultado == 1;
     }
 
+    private static Resultado<BeneficiarioDto> DocumentoRepetido(string nroDoc) => new(
+        ResultadoOperacion.YaExiste,
+        Detalle: $"Ya existe un beneficiario con el documento {nroDoc}.");
+
     private static void Copiar(BeneficiarioDatosDto origen, Beneficiario destino)
     {
+        destino.NroDoc = origen.NroDoc.Trim();
         destino.Nombre = Limpiar(origen.Nombre);
         destino.TipoDoc = Limpiar(origen.TipoDoc) ?? "DNI";
         destino.TipoBeneficiario = origen.TipoBeneficiario;
@@ -155,6 +166,7 @@ public class BeneficiariosService
         string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
 
     private static BeneficiarioDto ADto(Beneficiario b) => new(
+        b.Id,
         b.NroDoc,
         b.TipoDoc,
         b.Nombre,

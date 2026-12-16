@@ -1,0 +1,85 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/nomenclador">Archivos / Nomenclador</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar práctica' : 'Nueva práctica' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando práctica…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la práctica</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="codigo">Código <span class="requerido">*</span></label>
+          <input id="codigo" formControlName="codigo" inputmode="numeric" maxlength="10" autocomplete="off" [class.invalido]="invalido('codigo')" />
+          @if (invalido('codigo')) {
+            <span class="ayuda-error">Ingresá el código: solo dígitos, hasta 10.</span>
+          } @else if (codigoRepetido()) {
+            <span class="ayuda">Este código está repetido en el nomenclador. Podés cambiarlo por uno que no exista.</span>
+          } @else {
+            <span class="ayuda">Con ceros adelante si corresponde (por ejemplo 010100).</span>
+          }
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="nombre">Nombre <span class="requerido">*</span></label>
+          <input id="nombre" formControlName="nombre" maxlength="255" [class.invalido]="invalido('nombre')" />
+          @if (invalido('nombre')) {
+            <span class="ayuda-error">El nombre es obligatorio.</span>
+          }
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="idGrupo">Grupo <span class="requerido">*</span></label>
+          <select id="idGrupo" formControlName="idGrupo" [class.invalido]="invalido('idGrupo')">
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (g of grupos(); track g.idGrupo) {
+              <option [ngValue]="g.idGrupo">{{ g.nombre }}</option>
+            }
+          </select>
+          @if (grupoInexistente() !== null && form.controls.idGrupo.value === null) {
+            <span class="ayuda">El grupo registrado (código {{ grupoInexistente() }}) no existe. Elegí uno.</span>
+          }
+          @if (invalido('idGrupo')) {
+            <span class="ayuda-error">Elegí el grupo.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Unidades</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="honorarios">Honorarios</label>
+          <input id="honorarios" formControlName="honorarios" inputmode="decimal" placeholder="0" class="numero" [class.invalido]="invalido('honorarios')" />
+          @if (invalido('honorarios')) {
+            <span class="ayuda-error">Ingresá un número válido, por ejemplo 21,25.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="gastos">Gastos</label>
+          <input id="gastos" formControlName="gastos" inputmode="decimal" placeholder="0" class="numero" [class.invalido]="invalido('gastos')" />
+          @if (invalido('gastos')) {
+            <span class="ayuda-error">Ingresá un número válido, por ejemplo 21,25.</span>
+          }
+        </div>
+      </div>
+      <p class="ayuda nota">Cantidad de unidades, con coma o punto decimal (se guardan hasta 2 decimales). Vacío se guarda como 0.</p>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

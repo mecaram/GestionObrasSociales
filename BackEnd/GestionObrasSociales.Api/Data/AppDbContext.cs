@@ -17,8 +17,9 @@ public class AppDbContext : DbContext
     public DbSet<Beneficiario> Beneficiarios => Set<Beneficiario>();
     public DbSet<Medico> Medicos => Set<Medico>();
     public DbSet<Especialidad> Especialidades => Set<Especialidad>();
-    public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Grupo> Grupos => Set<Grupo>();
+    public DbSet<PracticaNomenclador> Nomenclador => Set<PracticaNomenclador>();
+    public DbSet<PracticaOdontologica> NomencladorOdontologico => Set<PracticaOdontologica>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,9 +27,11 @@ public class AppDbContext : DbContext
         {
             e.ToTable("Beneficiarios", "dbo", t => t.ExcludeFromMigrations());
 
-            e.HasKey(b => b.NroDoc).HasName("PK_Beneficiarios");
+            e.HasKey(b => b.Id).HasName("PK_Beneficiarios");
 
-            e.Property(b => b.NroDoc).HasColumnName("NroDoc").HasMaxLength(10).IsUnicode(false).ValueGeneratedNever();
+            e.Property(b => b.Id).HasColumnName("Id").UseIdentityColumn();
+
+            e.Property(b => b.NroDoc).HasColumnName("NroDoc").HasMaxLength(10).IsUnicode(false);
             e.Property(b => b.TipoDoc).HasColumnName("TipoDoc").HasMaxLength(10).IsUnicode(false).HasDefaultValue("DNI");
             e.Property(b => b.Nombre).HasColumnName("Beneficiario").HasMaxLength(80).IsUnicode(false);
             e.Property(b => b.TipoBeneficiario).HasColumnName("TipoBeneficiario");
@@ -48,7 +51,6 @@ public class AppDbContext : DbContext
 
             e.Property(m => m.Id).HasColumnName("Id").UseIdentityColumn();
             e.Property(m => m.Nombre).HasColumnName("Medico").HasMaxLength(80).IsUnicode(false);
-            e.Property(m => m.IdCategoria).HasColumnName("IdCategoria").HasMaxLength(1).IsFixedLength().IsUnicode(false);
             e.Property(m => m.MatriculaProvincial).HasColumnName("MP");
             e.Property(m => m.MatriculaNacional).HasColumnName("MN");
             e.Property(m => m.IdEspecialidad).HasColumnName("IdEspecialidad");
@@ -67,16 +69,6 @@ public class AppDbContext : DbContext
             e.Property(x => x.Nombre).HasColumnName("Especialidad").HasMaxLength(80).IsUnicode(false);
         });
 
-        modelBuilder.Entity<Categoria>(e =>
-        {
-            e.ToTable("Categorias", "dbo", t => t.ExcludeFromMigrations());
-
-            e.HasKey(x => x.Id).HasName("PK_Categorias");
-
-            e.Property(x => x.Id).HasColumnName("Id").HasMaxLength(1).IsFixedLength().IsUnicode(false).ValueGeneratedNever();
-            e.Property(x => x.Diferenciado).HasColumnName("Diferenciado").HasColumnType("money");
-        });
-
         modelBuilder.Entity<Grupo>(e =>
         {
             e.ToTable("Grupos", "dbo", t => t.ExcludeFromMigrations());
@@ -90,6 +82,38 @@ public class AppDbContext : DbContext
             e.Property(g => g.HonorariosNoDirecto).HasColumnName("HonorariosM").HasColumnType("money");
             e.Property(g => g.GastosNoDirecto).HasColumnName("GastosM").HasColumnType("money");
             e.Property(g => g.Tipo).HasColumnName("Tipo").HasMaxLength(50).IsUnicode(false);
+        });
+
+        modelBuilder.Entity<PracticaNomenclador>(e =>
+        {
+            e.ToTable("Nomenclador", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(p => p.Id).HasName("PK_Nomenclador");
+
+            e.Property(p => p.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(p => p.Codigo).HasColumnName("Codigo").HasMaxLength(255);
+            e.Property(p => p.Nombre).HasColumnName("Nombre").HasMaxLength(255);
+            e.Property(p => p.IdGrupo).HasColumnName("IdGrupo");
+            e.Property(p => p.Honorarios).HasColumnName("Honorarios");
+            e.Property(p => p.Gastos).HasColumnName("Gastos");
+
+            // Sin clave foránea en la base: la relación existe solo en el modelo.
+            e.HasOne(p => p.Grupo).WithMany().HasForeignKey(p => p.IdGrupo);
+        });
+
+        modelBuilder.Entity<PracticaOdontologica>(e =>
+        {
+            e.ToTable("NomencladorOdontologico", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(p => p.Id).HasName("PK_NomencladorOdontologico");
+
+            e.Property(p => p.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(p => p.Codigo).HasColumnName("Codigo").HasMaxLength(255);
+            e.Property(p => p.Nombre).HasColumnName("Nombre").HasMaxLength(255);
+            e.Property(p => p.Arancel).HasColumnName("Arancel").HasColumnType("money");
+            e.Property(p => p.Diferenciado).HasColumnName("Diferenciado").HasColumnType("money");
+            e.Property(p => p.Total).HasColumnName("Total").HasColumnType("money");
+            e.Property(p => p.Fecha).HasColumnName("Fecha").HasColumnType("datetime");
         });
     }
 }

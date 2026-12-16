@@ -1,0 +1,72 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/nomenclador-odontologico">Archivos / Nomenclador odontológico</a> /
+        {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar práctica odontológica' : 'Nueva práctica odontológica' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando práctica…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la práctica</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="codigo">Código <span class="requerido">*</span></label>
+          <input id="codigo" formControlName="codigo" inputmode="numeric" maxlength="10" autocomplete="off" [class.invalido]="invalido('codigo')" />
+          @if (invalido('codigo')) {
+            <span class="ayuda-error">Ingresá el código: solo dígitos, hasta 10.</span>
+          } @else {
+            <span class="ayuda">Con ceros adelante si corresponde (por ejemplo 0101).</span>
+          }
+        </div>
+        <div class="campo campo-ancho">
+          <label for="nombre">Nombre <span class="requerido">*</span></label>
+          <input id="nombre" formControlName="nombre" maxlength="255" [class.invalido]="invalido('nombre')" />
+          @if (invalido('nombre')) {
+            <span class="ayuda-error">El nombre es obligatorio.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Importes</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="arancel">Arancel</label>
+          <input id="arancel" formControlName="arancel" inputmode="decimal" placeholder="0,00" class="numero" [class.invalido]="invalido('arancel')" />
+          @if (invalido('arancel')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 1000 o 1234,50.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="diferenciado">Diferenciado</label>
+          <input id="diferenciado" formControlName="diferenciado" inputmode="decimal" placeholder="0,00" class="numero" [class.invalido]="invalido('diferenciado')" />
+          @if (invalido('diferenciado')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 500.</span>
+          }
+        </div>
+        <div class="campo">
+          <span class="etiqueta-campo">Total</span>
+          <output class="total-calculado numero">{{ total() === null ? '—' : formatearImporte(total()) }}</output>
+          <span class="ayuda">Arancel + Diferenciado. Se calcula al guardar.</span>
+        </div>
+      </div>
+      <p class="ayuda nota">Importes en pesos, con coma o punto decimal. Vacío se guarda como 0. La fecha de modificación se registra sola.</p>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

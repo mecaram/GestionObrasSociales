@@ -27,7 +27,6 @@ export class MedicoFormulario {
   protected readonly especialidades = toSignal(this.api.especialidades().pipe(catchError(() => of([]))), {
     initialValue: [],
   });
-  protected readonly categorias = toSignal(this.api.categorias().pipe(catchError(() => of([]))), { initialValue: [] });
 
   protected readonly cargando = signal(this.esEdicion);
   protected readonly guardando = signal(false);
@@ -38,7 +37,6 @@ export class MedicoFormulario {
   protected readonly form = this.fb.group({
     nombre: ['', [Validators.required, Validators.maxLength(80)]],
     idEspecialidad: this.fb.control<number | null>(null, Validators.required),
-    idCategoria: ['', [Validators.required]],
     matriculaProvincial: ['', [Validators.pattern(MATRICULA)]],
     matriculaNacional: ['', [Validators.pattern(MATRICULA)]],
   });
@@ -56,7 +54,6 @@ export class MedicoFormulario {
             this.form.patchValue({
               nombre: m.nombre ?? '',
               idEspecialidad: especialidadValida ? m.idEspecialidad : null,
-              idCategoria: m.idCategoria ?? '',
               matriculaProvincial: m.matriculaProvincial?.toString() ?? '',
               matriculaNacional: m.matriculaNacional?.toString() ?? '',
             });
@@ -90,7 +87,6 @@ export class MedicoFormulario {
     const datos: MedicoDatos = {
       nombre: v.nombre.trim(),
       idEspecialidad: v.idEspecialidad!,
-      idCategoria: v.idCategoria,
       matriculaProvincial: numero(v.matriculaProvincial),
       matriculaNacional: numero(v.matriculaNacional),
     };

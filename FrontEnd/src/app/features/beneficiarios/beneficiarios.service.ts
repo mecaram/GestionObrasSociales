@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../../shared/pagina';
-import { Beneficiario, BeneficiarioCrear, BeneficiarioDatos, FiltroBeneficiarios } from './beneficiario.model';
+import { Beneficiario, BeneficiarioDatos, FiltroBeneficiarios } from './beneficiario.model';
 
 @Injectable({ providedIn: 'root' })
 export class BeneficiariosService {
@@ -21,23 +21,23 @@ export class BeneficiariosService {
     return this.http.get<Pagina<Beneficiario>>(this.url, { params });
   }
 
-  obtener(nroDoc: string): Observable<Beneficiario> {
-    return this.http.get<Beneficiario>(this.urlDe(nroDoc));
+  obtener(idBeneficiario: number): Observable<Beneficiario> {
+    return this.http.get<Beneficiario>(this.urlDe(idBeneficiario));
   }
 
-  crear(datos: BeneficiarioCrear): Observable<Beneficiario> {
+  crear(datos: BeneficiarioDatos): Observable<Beneficiario> {
     return this.http.post<Beneficiario>(this.url, datos);
   }
 
-  actualizar(nroDoc: string, datos: BeneficiarioDatos): Observable<Beneficiario> {
-    return this.http.put<Beneficiario>(this.urlDe(nroDoc), datos);
+  actualizar(idBeneficiario: number, datos: BeneficiarioDatos): Observable<Beneficiario> {
+    return this.http.put<Beneficiario>(this.urlDe(idBeneficiario), datos);
   }
 
-  eliminar(nroDoc: string): Observable<void> {
-    return this.http.delete<void>(this.urlDe(nroDoc));
+  eliminar(idBeneficiario: number): Observable<void> {
+    return this.http.delete<void>(this.urlDe(idBeneficiario));
   }
 
-  private urlDe(nroDoc: string): string {
-    return `${this.url}/${encodeURIComponent(nroDoc)}`;
+  private urlDe(idBeneficiario: number): string {
+    return `${this.url}/${idBeneficiario}`;
   }
 }

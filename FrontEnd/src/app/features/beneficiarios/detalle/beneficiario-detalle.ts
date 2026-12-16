@@ -16,7 +16,7 @@ export class BeneficiarioDetalle {
   private readonly router = inject(Router);
   private readonly dialogo = viewChild.required(DialogoConfirmacion);
 
-  protected readonly nroDoc = inject(ActivatedRoute).snapshot.paramMap.get('nroDoc') ?? '';
+  protected readonly idBeneficiario = Number(inject(ActivatedRoute).snapshot.paramMap.get('idBeneficiario'));
   protected readonly beneficiario = signal<Beneficiario | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -25,7 +25,7 @@ export class BeneficiarioDetalle {
 
   constructor() {
     this.api
-      .obtener(this.nroDoc)
+      .obtener(this.idBeneficiario)
       .pipe(takeUntilDestroyed())
       .subscribe({
         next: (b) => {
@@ -57,7 +57,7 @@ export class BeneficiarioDetalle {
 
     this.mensaje.set(null);
     this.error.set(null);
-    this.api.eliminar(b.nroDoc).subscribe({
+    this.api.eliminar(b.idBeneficiario).subscribe({
       next: () =>
         this.router.navigate(['/archivos/beneficiarios'], {
           state: { mensaje: `Se dio de baja a ${b.nombre ?? b.nroDoc}.` },

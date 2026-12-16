@@ -41,19 +41,6 @@
             <span class="ayuda-error">Elegí la especialidad.</span>
           }
         </div>
-
-        <div class="campo">
-          <label for="idCategoria">Categoría <span class="requerido">*</span></label>
-          <select id="idCategoria" formControlName="idCategoria" [class.invalido]="invalido('idCategoria')">
-            <option value="" disabled>Seleccioná…</option>
-            @for (c of categorias(); track c.idCategoria) {
-              <option [value]="c.idCategoria">{{ c.idCategoria }}</option>
-            }
-          </select>
-          @if (invalido('idCategoria')) {
-            <span class="ayuda-error">Elegí la categoría.</span>
-          }
-        </div>
       </div>
 
       <h3 class="titulo-seccion">Matrículas</h3>

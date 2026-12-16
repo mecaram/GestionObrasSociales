@@ -4,33 +4,34 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearImporte } from '../../../shared/importes';
-import { Categoria } from '../categoria.model';
-import { CategoriasService } from '../categorias.service';
+import { NomencladorOdontologicoService } from '../nomenclador-odontologico.service';
+import { PracticaOdontologica, formatearFechaHora } from '../practica-odontologica.model';
 
 @Component({
-  selector: 'app-categoria-detalle',
+  selector: 'app-practica-odontologica-detalle',
   imports: [RouterLink, DialogoConfirmacion],
-  templateUrl: './categoria-detalle.html',
+  templateUrl: './practica-odontologica-detalle.html',
 })
-export class CategoriaDetalle {
-  private readonly api = inject(CategoriasService);
+export class PracticaOdontologicaDetalle {
+  private readonly api = inject(NomencladorOdontologicoService);
   private readonly router = inject(Router);
   private readonly dialogo = viewChild.required(DialogoConfirmacion);
 
   protected readonly formatearImporte = formatearImporte;
-  protected readonly idCategoria = inject(ActivatedRoute).snapshot.paramMap.get('idCategoria') ?? '';
-  protected readonly categoria = signal<Categoria | null>(null);
+  protected readonly formatearFechaHora = formatearFechaHora;
+  protected readonly idPractica = Number(inject(ActivatedRoute).snapshot.paramMap.get('idPractica'));
+  protected readonly practica = signal<PracticaOdontologica | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly mensaje = signal((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
   constructor() {
     this.api
-      .obtener(this.idCategoria)
+      .obtener(this.idPractica)
       .pipe(takeUntilDestroyed())
       .subscribe({
-        next: (c) => {
-          this.categoria.set(c);
+        next: (p) => {
+          this.practica.set(p);
           this.cargando.set(false);
         },
         error: (e) => {
@@ -41,14 +42,14 @@ export class CategoriaDetalle {
   }
 
   protected async darDeBaja(): Promise<void> {
-    const c = this.categoria();
-    if (!c) {
+    const p = this.practica();
+    if (!p) {
       return;
     }
 
     const confirmado = await this.dialogo().abrir({
-      titulo: 'Dar de baja categoría',
-      mensaje: `¿Confirmás la baja de la categoría ${c.idCategoria}? Esta acción no se puede deshacer.`,
+      titulo: 'Dar de baja práctica odontológica',
+      mensaje: `¿Confirmás la baja de la práctica ${p.codigo ?? ''} ${p.nombre ?? ''}? Esta acción no se puede deshacer.`,
       textoConfirmar: 'Dar de baja',
       peligro: true,
     });
@@ -58,10 +59,10 @@ export class CategoriaDetalle {
 
     this.mensaje.set(null);
     this.error.set(null);
-    this.api.eliminar(c.idCategoria).subscribe({
+    this.api.eliminar(p.idPractica).subscribe({
       next: () =>
-        this.router.navigate(['/archivos/categorias'], {
-          state: { mensaje: `Se dio de baja la categoría ${c.idCategoria}.` },
+        this.router.navigate(['/archivos/nomenclador-odontologico'], {
+          state: { mensaje: `Se dio de baja la práctica ${p.codigo ?? ''} ${p.nombre ?? ''}.` },
         }),
       error: (err) => this.error.set(mensajeDeError(err)),
     });

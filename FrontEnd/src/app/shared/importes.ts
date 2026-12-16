@@ -24,3 +24,10 @@ export function leerImporte(texto: string | null | undefined): number | null {
 export function importeParaEditar(valor: number | null | undefined): string {
   return valor === null || valor === undefined ? '' : String(valor).replace('.', ',');
 }
+
+const formatoUnidades = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+/** Formatea una cantidad de unidades ("1.234,5"); vacío se muestra como "—". */
+export function formatearUnidades(valor: number | null | undefined): string {
+  return valor === null || valor === undefined ? '—' : formatoUnidades.format(valor);
+}

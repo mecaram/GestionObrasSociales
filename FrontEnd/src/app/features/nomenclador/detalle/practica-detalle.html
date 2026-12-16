@@ -1,0 +1,60 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/nomenclador">Archivos / Nomenclador</a> / Consulta</p>
+      <h2>{{ practica()?.nombre ?? 'Práctica' }}</h2>
+    </div>
+    @if (practica()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/nomenclador">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando práctica…</div>
+  } @else if (practica(); as p) {
+    @if (p.codigoRepetido) {
+      <div class="alerta alerta-aviso" role="status">
+        Otra práctica tiene el mismo código ({{ p.codigo }}).
+        <a [routerLink]="['/archivos/nomenclador']" [queryParams]="{ busqueda: p.codigo }">Ver las prácticas con este código</a>
+      </div>
+    }
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos de la práctica</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ p.codigo ?? '—' }}</dd></div>
+        <div class="campo-ancho"><dt>Nombre</dt><dd>{{ p.nombre ?? '—' }}</dd></div>
+        <div>
+          <dt>Grupo</dt>
+          <dd>
+            @if (p.grupo) {
+              <a class="enlace-cantidad" [routerLink]="['/archivos/grupos', p.idGrupo]">{{ p.grupo }}</a>
+            } @else {
+              <span class="sin-dato">Sin grupo válido (código {{ p.idGrupo ?? '—' }})</span>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <h3 class="titulo-seccion">Unidades</h3>
+      <dl class="datos">
+        <div><dt>Honorarios</dt><dd class="numero">{{ formatearUnidades(p.honorarios) }}</dd></div>
+        <div><dt>Gastos</dt><dd class="numero">{{ formatearUnidades(p.gastos) }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/nomenclador">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

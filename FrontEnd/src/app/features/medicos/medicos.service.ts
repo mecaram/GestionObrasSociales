@@ -3,15 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../../shared/pagina';
-import { CategoriasService } from '../categorias/categorias.service';
 import { EspecialidadesService } from '../especialidades/especialidades.service';
-import { Categoria, Especialidad, FiltroMedicos, Medico, MedicoDatos } from './medico.model';
+import { Especialidad, FiltroMedicos, Medico, MedicoDatos } from './medico.model';
 
 @Injectable({ providedIn: 'root' })
 export class MedicosService {
   private readonly http = inject(HttpClient);
   private readonly especialidadesService = inject(EspecialidadesService);
-  private readonly categoriasService = inject(CategoriasService);
   private readonly url = `${environment.apiUrl}/api/medicos`;
 
   listar(filtro: FiltroMedicos): Observable<Pagina<Medico>> {
@@ -21,9 +19,6 @@ export class MedicosService {
     }
     if (filtro.idEspecialidad) {
       params = params.set('idEspecialidad', filtro.idEspecialidad);
-    }
-    if (filtro.idCategoria) {
-      params = params.set('idCategoria', filtro.idCategoria);
     }
     return this.http.get<Pagina<Medico>>(this.url, { params });
   }
@@ -48,8 +43,5 @@ export class MedicosService {
   especialidades(): Observable<Especialidad[]> {
     return this.especialidadesService.todas();
   }
-
-  categorias(): Observable<Categoria[]> {
-    return this.categoriasService.todas();
-  }
 }
+

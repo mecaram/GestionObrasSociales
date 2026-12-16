@@ -40,6 +40,10 @@
         </div>
       </dl>
 
+      <p class="ayuda">
+        <a class="enlace-cantidad" routerLink="/archivos/nomenclador" [queryParams]="{ grupo: g.idGrupo }">Ver las prácticas del nomenclador de este grupo</a>
+      </p>
+
       <h3 class="titulo-seccion">Beneficiarios directos</h3>
       <dl class="datos">
         <div><dt>Honorarios</dt><dd class="numero">{{ formatearImporte(g.honorariosDirecto) }}</dd></div>

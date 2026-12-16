@@ -32,6 +32,10 @@ public class GruposController : ControllerBase
     [HttpGet("tipos")]
     public IReadOnlyList<string> Tipos() => TiposGrupo.Todos;
 
+    /// <summary>Todos los grupos (código y nombre), para listas desplegables.</summary>
+    [HttpGet("todos")]
+    public async Task<IReadOnlyList<GrupoResumenDto>> Todos(CancellationToken ct) => await _service.ListarTodosAsync(ct);
+
     [HttpGet("{idGrupo:int}")]
     public async Task<ActionResult<GrupoDto>> Obtener(int idGrupo, CancellationToken ct)
     {

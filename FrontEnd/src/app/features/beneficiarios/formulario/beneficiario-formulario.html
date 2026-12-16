@@ -26,10 +26,10 @@
         <div class="campo">
           <label for="nroDoc">Número de documento <span class="requerido">*</span></label>
           <input id="nroDoc" formControlName="nroDoc" inputmode="numeric" maxlength="10" [class.invalido]="invalido('nroDoc')" />
-          @if (esEdicion) {
-            <span class="ayuda">El documento identifica al beneficiario y no se puede modificar.</span>
-          } @else if (invalido('nroDoc')) {
+          @if (invalido('nroDoc')) {
             <span class="ayuda-error">Ingresá entre 6 y 10 dígitos, sin puntos.</span>
+          } @else if (esEdicion) {
+            <span class="ayuda">Se puede corregir si el beneficiario no tiene liquidaciones.</span>
           }
         </div>
 

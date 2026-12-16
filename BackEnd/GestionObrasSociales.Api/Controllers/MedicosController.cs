@@ -20,12 +20,11 @@ public class MedicosController : ControllerBase
     public async Task<ActionResult<PaginaDto<MedicoDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] int? idEspecialidad,
-        [FromQuery] string? idCategoria,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, idEspecialidad, idCategoria, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, idEspecialidad, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idMedico:int}")]

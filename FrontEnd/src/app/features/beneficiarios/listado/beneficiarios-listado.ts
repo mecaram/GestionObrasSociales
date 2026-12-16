@@ -89,7 +89,7 @@ export class BeneficiariosListado {
 
     this.mensaje.set(null);
     this.error.set(null);
-    this.api.eliminar(beneficiario.nroDoc).subscribe({
+    this.api.eliminar(beneficiario.idBeneficiario).subscribe({
       next: () => {
         this.mensaje.set(`Se dio de baja a ${beneficiario.nombre ?? beneficiario.nroDoc}.`);
         const quedaVacia = this.resultado()?.elementos.length === 1 && this.pagina() > 1;

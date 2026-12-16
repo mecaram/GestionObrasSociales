@@ -51,6 +51,13 @@ public class GruposService
         return new PaginaDto<GrupoDto>(elementos.Select(ADto).ToList(), total, pagina, tamanioPagina);
     }
 
+    /// <summary>Todos los grupos (código y nombre), para listas desplegables.</summary>
+    public async Task<IReadOnlyList<GrupoResumenDto>> ListarTodosAsync(CancellationToken ct) =>
+        await _db.Grupos.AsNoTracking()
+            .OrderBy(g => g.Nombre).ThenBy(g => g.Id)
+            .Select(g => new GrupoResumenDto(g.Id, g.Nombre))
+            .ToListAsync(ct);
+
     public async Task<GrupoDto?> ObtenerAsync(int idGrupo, CancellationToken ct)
     {
         var grupo = await _db.Grupos.AsNoTracking().FirstOrDefaultAsync(g => g.Id == idGrupo, ct);
@@ -138,15 +145,18 @@ public class GruposService
     /// </summary>
     private async Task<bool> TieneMovimientosAsync(int idGrupo, CancellationToken ct)
     {
-        var parametro = new SqlParameter("@idGrupo", SqlDbType.Int) { Value = idGrupo };
+        if (await _db.Nomenclador.AnyAsync(n => n.IdGrupo == idGrupo, ct))
+        {
+            return true;
+        }
 
+        var parametro = new SqlParameter("@idGrupo", SqlDbType.Int) { Value = idGrupo };
         var resultado = await _db.Database
             .SqlQueryRaw<int>(
                 """
-                SELECT CASE WHEN
-                    EXISTS (SELECT 1 FROM dbo.Nomenclador WHERE Nom_IdGrupo = @idGrupo)
-                    OR EXISTS (SELECT 1 FROM dbo.LiquidacionesDetalle WHERE Lid_IdGrupo = @idGrupo)
-                THEN 1 ELSE 0 END AS [Value]
+                SELECT CASE WHEN EXISTS (
+                    SELECT 1 FROM dbo.LiquidacionesDetalle WHERE IdGrupo = @idGrupo
+                ) THEN 1 ELSE 0 END AS [Value]
                 """,
                 parametro)
             .SingleAsync(ct);
