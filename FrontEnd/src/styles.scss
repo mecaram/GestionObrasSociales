@@ -1,4 +1,27 @@
+:root {
+  --color-primario: #1f3a5f;
+  --color-acento: #2f80c2;
+  --color-fondo: #f4f6f9;
+  --color-texto: #1d2733;
+
+  --menu-fondo: #ffffff;
+  --menu-borde: #e2e7ee;
+  --menu-texto: #4a5868;
+  --menu-texto-fuerte: #1f3a5f;
+  --menu-texto-tenue: #8a97a6;
+  --menu-hover: #f0f4f9;
+  --menu-activo: #e6eef8;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
 }

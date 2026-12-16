@@ -24,3 +24,42 @@
 .desconocido {
   color: #666;
 }
+
+.home {
+  max-width: 640px;
+  padding: 1.5rem;
+  border: 1px solid #e2e7ee;
+  border-radius: 8px;
+  background: #fff;
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.125rem;
+  }
+}
+
+button {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primario);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-acento);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}

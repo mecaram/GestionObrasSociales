@@ -1,0 +1,53 @@
+<nav class="menu" aria-label="Menú principal">
+  <a class="enlace enlace-inicio" routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="navego.emit()">
+    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+    </svg>
+    <span>Inicio</span>
+  </a>
+
+  <p class="titulo-seccion">Módulos</p>
+
+  @for (grupo of grupos; track grupo.id) {
+    <div class="grupo" [class.abierto]="estaAbierto(grupo.id)">
+      <button
+        type="button"
+        class="enlace cabecera-grupo"
+        [attr.aria-expanded]="estaAbierto(grupo.id)"
+        [attr.aria-controls]="'submenu-' + grupo.id"
+        (click)="alternar(grupo.id)"
+      >
+        @switch (grupo.icono) {
+          @case ('archivos') {
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6a2 2 0 0 1 2-2h4.6l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+          }
+          @case ('procesos') {
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 3v2M17 3v2M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 14l2 2 4-4" />
+            </svg>
+          }
+        }
+        <span>{{ grupo.etiqueta }}</span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+
+      @if (estaAbierto(grupo.id)) {
+        <ul class="submenu" [id]="'submenu-' + grupo.id">
+          @for (opcion of grupo.opciones; track opcion.ruta) {
+            <li>
+              <a class="subenlace" [routerLink]="opcion.ruta" routerLinkActive="activo" (click)="navego.emit()">
+                {{ opcion.etiqueta }}
+              </a>
+            </li>
+          } @empty {
+            <li class="vacio">Sin opciones por ahora</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</nav>

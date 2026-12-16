@@ -1,14 +1,138 @@
+$ancho-menu: 260px;
+$alto-encabezado: 56px;
+$corte-movil: 900px;
+
+.estructura {
+  display: grid;
+  grid-template-areas:
+    'encabezado encabezado'
+    'contenido lateral';
+  grid-template-columns: minmax(0, 1fr) $ancho-menu;
+  grid-template-rows: $alto-encabezado 1fr;
+  min-height: 100vh;
+}
+
 .encabezado {
-  padding: 0.75rem 1.5rem;
-  background: #1f3a5f;
+  grid-area: encabezado;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background: var(--color-primario);
   color: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 
   h1 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--color-acento);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.boton-menu {
+  display: none;
+  padding: 0.375rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
 }
 
 .contenido {
-  padding: 1.5rem;
+  grid-area: contenido;
+  padding: 1.5rem 2rem;
+}
+
+.lateral {
+  grid-area: lateral;
+  position: sticky;
+  top: $alto-encabezado;
+  height: calc(100vh - #{$alto-encabezado});
+  overflow-y: auto;
+  border-left: 1px solid var(--menu-borde);
+  background: var(--menu-fondo);
+}
+
+.fondo {
+  display: none;
+}
+
+// En pantallas chicas el menú se oculta a la derecha y se abre con el botón.
+@media (max-width: $corte-movil) {
+  .estructura {
+    grid-template-areas:
+      'encabezado'
+      'contenido';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boton-menu {
+    display: block;
+  }
+
+  .contenido {
+    padding: 1rem;
+  }
+
+  .lateral {
+    position: fixed;
+    top: $alto-encabezado;
+    right: 0;
+    z-index: 20;
+    width: $ancho-menu;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.2s ease,
+      visibility 0.2s;
+
+    &.abierto {
+      visibility: visible;
+      transform: translateX(0);
+      box-shadow: -4px 0 12px rgb(0 0 0 / 0.15);
+    }
+  }
+
+  .fondo {
+    display: block;
+    position: fixed;
+    inset: $alto-encabezado 0 0 0;
+    z-index: 10;
+    background: rgb(0 0 0 / 0.35);
+  }
 }

@@ -1,0 +1,120 @@
+:host {
+  display: block;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 1rem 0.75rem;
+}
+
+.titulo-seccion {
+  margin: 1.25rem 0.75rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--menu-texto-tenue);
+}
+
+.enlace {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--menu-texto);
+  font: inherit;
+  font-size: 0.925rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: var(--menu-hover);
+    color: var(--menu-texto-fuerte);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: -2px;
+  }
+
+  &.activo {
+    background: var(--menu-activo);
+    color: var(--menu-texto-fuerte);
+    box-shadow: inset -3px 0 0 var(--color-acento);
+  }
+
+  span {
+    flex: 1;
+  }
+}
+
+.icono,
+.chevron {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icono {
+  width: 20px;
+  height: 20px;
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+
+.grupo.abierto .chevron {
+  transform: rotate(90deg);
+}
+
+.grupo.abierto .cabecera-grupo {
+  color: var(--menu-texto-fuerte);
+}
+
+.submenu {
+  margin: 0.125rem 0 0.5rem;
+  padding: 0 0 0 2.75rem;
+  list-style: none;
+}
+
+.subenlace {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  color: var(--menu-texto);
+  font-size: 0.875rem;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--menu-hover);
+    color: var(--menu-texto-fuerte);
+  }
+
+  &.activo {
+    color: var(--menu-texto-fuerte);
+    font-weight: 600;
+  }
+}
+
+.vacio {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--menu-texto-tenue);
+}
