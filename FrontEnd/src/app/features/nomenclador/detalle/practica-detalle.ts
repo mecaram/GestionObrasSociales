@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearUnidades } from '../../../shared/importes';
-import { Practica } from '../practica.model';
+import { Practica, descripcionTipoPractica } from '../practica.model';
 import { NomencladorService } from '../nomenclador.service';
 
 @Component({
@@ -18,6 +18,7 @@ export class PracticaDetalle {
   private readonly dialogo = viewChild.required(DialogoConfirmacion);
 
   protected readonly formatearUnidades = formatearUnidades;
+  protected readonly descripcionTipoPractica = descripcionTipoPractica;
   protected readonly idPractica = Number(inject(ActivatedRoute).snapshot.paramMap.get('idPractica'));
   protected readonly practica = signal<Practica | null>(null);
   protected readonly cargando = signal(true);

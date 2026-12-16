@@ -236,6 +236,11 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("Nombre");
 
+                    b.Property<string>("TipoPractica")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("TipoPractica");
+
                     b.HasKey("Id")
                         .HasName("PK_Nomenclador");
 

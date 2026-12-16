@@ -23,7 +23,7 @@ public class NomencladorService
     }
 
     public async Task<PaginaDto<PracticaNomencladorDto>> ListarAsync(
-        string? busqueda, int? idGrupo, bool soloRepetidos, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idGrupo, string? tipoPractica, bool soloRepetidos, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -42,6 +42,12 @@ public class NomencladorService
         if (idGrupo is not null)
         {
             consulta = consulta.Where(p => p.IdGrupo == idGrupo);
+        }
+
+        if (!string.IsNullOrWhiteSpace(tipoPractica))
+        {
+            var tipo = TiposPractica.Normalizar(tipoPractica) ?? tipoPractica.Trim();
+            consulta = consulta.Where(p => p.TipoPractica == tipo);
         }
 
         if (soloRepetidos)
@@ -120,6 +126,12 @@ public class NomencladorService
     private async Task<Resultado<PracticaNomencladorDto>?> ValidarAsync(
         PracticaNomencladorDatosDto datos, PracticaNomenclador? practica, CancellationToken ct)
     {
+        if (TiposPractica.Normalizar(datos.TipoPractica) is null)
+        {
+            return new Resultado<PracticaNomencladorDto>(
+                ResultadoOperacion.DatosInvalidos, Detalle: "El tipo de práctica debe ser Medica u Odontologica.");
+        }
+
         if (!await _db.Grupos.AnyAsync(g => g.Id == datos.IdGrupo, ct))
         {
             return new Resultado<PracticaNomencladorDto>(ResultadoOperacion.DatosInvalidos, Detalle: "El grupo elegido no existe.");
@@ -181,6 +193,7 @@ public class NomencladorService
         destino.Codigo = origen.Codigo.Trim();
         destino.Nombre = origen.Nombre.Trim();
         destino.IdGrupo = origen.IdGrupo;
+        destino.TipoPractica = TiposPractica.Normalizar(origen.TipoPractica);
         // El sistema original guarda 0 cuando no hay valor.
         destino.Honorarios = Math.Round(origen.Honorarios ?? 0, 2);
         destino.Gastos = Math.Round(origen.Gastos ?? 0, 2);
@@ -195,5 +208,6 @@ public class NomencladorService
             p.Grupo != null ? p.Grupo.Nombre : null,
             p.Honorarios,
             p.Gastos,
+            p.TipoPractica,
             p.Codigo != null && _db.Nomenclador.Count(o => o.Codigo == p.Codigo) > 1));
 }

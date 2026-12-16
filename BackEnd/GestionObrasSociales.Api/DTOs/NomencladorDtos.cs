@@ -11,6 +11,7 @@ public record PracticaNomencladorDto(
     string? Grupo,
     double? Honorarios,
     double? Gastos,
+    string? TipoPractica,
     bool CodigoRepetido);
 
 /// <summary>Datos editables de una práctica del nomenclador médico.</summary>
@@ -23,6 +24,9 @@ public class PracticaNomencladorDatosDto
     [Required(ErrorMessage = "El nombre es obligatorio.")]
     [StringLength(255, ErrorMessage = "El nombre admite hasta 255 caracteres.")]
     public string Nombre { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "El tipo de práctica es obligatorio.")]
+    public string TipoPractica { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El grupo es obligatorio.")]
     public int? IdGrupo { get; set; }

@@ -13,6 +13,7 @@ public class PracticaNomenclador
     public int? IdGrupo { get; set; }
     public double? Honorarios { get; set; }
     public double? Gastos { get; set; }
+    public string? TipoPractica { get; set; }
 
     public Grupo? Grupo { get; set; }
 }

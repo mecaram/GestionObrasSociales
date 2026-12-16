@@ -38,6 +38,19 @@
           }
         </div>
 
+        <div class="campo">
+          <label for="tipoPractica">Tipo de práctica <span class="requerido">*</span></label>
+          <select id="tipoPractica" formControlName="tipoPractica" [class.invalido]="invalido('tipoPractica')">
+            <option value="" disabled>Seleccioná…</option>
+            @for (t of tiposPractica; track t.valor) {
+              <option [value]="t.valor">{{ t.descripcion }}</option>
+            }
+          </select>
+          @if (invalido('tipoPractica')) {
+            <span class="ayuda-error">Elegí el tipo de práctica.</span>
+          }
+        </div>
+
         <div class="campo campo-ancho">
           <label for="idGrupo">Grupo <span class="requerido">*</span></label>
           <select id="idGrupo" formControlName="idGrupo" [class.invalido]="invalido('idGrupo')">

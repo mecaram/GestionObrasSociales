@@ -35,6 +35,18 @@
         <div><dt>Código</dt><dd class="numero">{{ p.codigo ?? '—' }}</dd></div>
         <div class="campo-ancho"><dt>Nombre</dt><dd>{{ p.nombre ?? '—' }}</dd></div>
         <div>
+          <dt>Tipo</dt>
+          <dd>
+            @if (p.tipoPractica) {
+              <span class="etiqueta" [class.etiqueta-alterna]="p.tipoPractica !== 'Medica'">
+                {{ descripcionTipoPractica(p.tipoPractica) }}
+              </span>
+            } @else {
+              <span class="sin-dato">Sin tipo</span>
+            }
+          </dd>
+        </div>
+        <div>
           <dt>Grupo</dt>
           <dd>
             @if (p.grupo) {

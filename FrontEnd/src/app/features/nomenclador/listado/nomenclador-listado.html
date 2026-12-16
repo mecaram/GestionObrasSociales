@@ -32,6 +32,15 @@
           }
         </select>
       </div>
+      <div class="campo">
+        <label for="tipoPractica">Tipo</label>
+        <select id="tipoPractica" [formControl]="tipoPractica">
+          <option value="">Todos</option>
+          @for (t of tiposPractica; track t.valor) {
+            <option [value]="t.valor">{{ t.descripcion }}</option>
+          }
+        </select>
+      </div>
       <label class="casilla">
         <input type="checkbox" [formControl]="soloRepetidos" />
         Solo códigos repetidos
@@ -47,6 +56,7 @@
           <tr>
             <th scope="col">Código</th>
             <th scope="col">Práctica</th>
+            <th scope="col">Tipo</th>
             <th scope="col" class="ocultar-movil">Grupo</th>
             <th scope="col" class="col-numero">Honorarios</th>
             <th scope="col" class="col-numero">Gastos</th>
@@ -64,6 +74,15 @@
               </td>
               <td>
                 <a class="enlace-fila" [routerLink]="[p.idPractica]">{{ p.nombre ?? 'Sin nombre' }}</a>
+              </td>
+              <td>
+                @if (p.tipoPractica) {
+                  <span class="etiqueta" [class.etiqueta-alterna]="p.tipoPractica !== 'Medica'">
+                    {{ descripcionTipoPractica(p.tipoPractica) }}
+                  </span>
+                } @else {
+                  <span class="sin-dato">Sin tipo</span>
+                }
               </td>
               <td class="ocultar-movil">
                 @if (p.grupo) {
@@ -96,7 +115,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="sin-datos">{{ cargando() ? 'Cargando prácticas…' : 'No se encontraron prácticas.' }}</td>
+              <td colspan="7" class="sin-datos">{{ cargando() ? 'Cargando prácticas…' : 'No se encontraron prácticas.' }}</td>
             </tr>
           }
         </tbody>

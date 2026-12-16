@@ -17,18 +17,19 @@ public class NomencladorController : ControllerBase
 
     /// <summary>
     /// Listado paginado. "busqueda" filtra por código (si son dígitos) o por nombre;
-    /// "repetidos=true" muestra solo las prácticas cuyo código está repetido.
+    /// "tipoPractica" filtra por Medica u Odontologica; "repetidos=true" muestra solo las prácticas cuyo código está repetido.
     /// </summary>
     [HttpGet]
     public async Task<ActionResult<PaginaDto<PracticaNomencladorDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] int? idGrupo,
+        [FromQuery] string? tipoPractica,
         [FromQuery] bool repetidos = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, idGrupo, repetidos, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, idGrupo, tipoPractica, repetidos, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idPractica:int}")]

@@ -96,6 +96,7 @@ public class AppDbContext : DbContext
             e.Property(p => p.IdGrupo).HasColumnName("IdGrupo");
             e.Property(p => p.Honorarios).HasColumnName("Honorarios");
             e.Property(p => p.Gastos).HasColumnName("Gastos");
+            e.Property(p => p.TipoPractica).HasColumnName("TipoPractica").HasMaxLength(50);
 
             // Sin clave foránea en la base: la relación existe solo en el modelo.
             e.HasOne(p => p.Grupo).WithMany().HasForeignKey(p => p.IdGrupo);

@@ -18,6 +18,9 @@ export class NomencladorService {
     if (filtro.idGrupo) {
       params = params.set('idGrupo', filtro.idGrupo);
     }
+    if (filtro.tipoPractica) {
+      params = params.set('tipoPractica', filtro.tipoPractica);
+    }
     if (filtro.soloRepetidos) {
       params = params.set('repetidos', true);
     }

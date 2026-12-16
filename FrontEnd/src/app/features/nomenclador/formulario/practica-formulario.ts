@@ -9,8 +9,9 @@ import { validarImporte } from '../../../shared/validadores';
 import { GrupoResumen } from '../../grupos/grupo.model';
 import { GruposService } from '../../grupos/grupos.service';
 import { NomencladorService } from '../nomenclador.service';
+import { TIPOS_PRACTICA } from '../practica.model';
 
-type CampoPractica = 'codigo' | 'nombre' | 'idGrupo' | 'honorarios' | 'gastos';
+type CampoPractica = 'codigo' | 'nombre' | 'tipoPractica' | 'idGrupo' | 'honorarios' | 'gastos';
 
 @Component({
   selector: 'app-practica-formulario',
@@ -33,6 +34,7 @@ export class PracticaFormulario {
   protected readonly codigoRepetido = signal(false);
   /** Grupo guardado que no existe en la tabla de grupos: se avisa y se pide elegir otro. */
   protected readonly grupoInexistente = signal<number | null>(null);
+  protected readonly tiposPractica = TIPOS_PRACTICA;
 
   protected readonly grupos = toSignal(inject(GruposService).todos().pipe(catchError(() => of<GrupoResumen[]>([]))), {
     initialValue: [] as GrupoResumen[],
@@ -41,6 +43,7 @@ export class PracticaFormulario {
   protected readonly form = this.fb.group({
     codigo: ['', [Validators.required, Validators.pattern(/^\d{1,10}$/)]],
     nombre: ['', [Validators.required, Validators.maxLength(255)]],
+    tipoPractica: ['Medica', [Validators.required]],
     idGrupo: this.fb.control<number | null>(null, Validators.required),
     honorarios: ['', [validarImporte]],
     gastos: ['', [validarImporte]],
@@ -59,6 +62,7 @@ export class PracticaFormulario {
             this.form.patchValue({
               codigo: p.codigo ?? '',
               nombre: p.nombre ?? '',
+              tipoPractica: TIPOS_PRACTICA.some((t) => t.valor === p.tipoPractica) ? p.tipoPractica! : '',
               idGrupo: grupoValido ? p.idGrupo : null,
               honorarios: importeParaEditar(p.honorarios),
               gastos: importeParaEditar(p.gastos),
@@ -92,6 +96,7 @@ export class PracticaFormulario {
     const datos = {
       codigo: v.codigo.trim(),
       nombre: v.nombre.trim(),
+      tipoPractica: v.tipoPractica,
       idGrupo: v.idGrupo!,
       honorarios: leerImporte(v.honorarios),
       gastos: leerImporte(v.gastos),

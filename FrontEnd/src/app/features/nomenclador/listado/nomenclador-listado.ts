@@ -9,7 +9,7 @@ import { formatearUnidades } from '../../../shared/importes';
 import { Pagina } from '../../../shared/pagina';
 import { GrupoResumen } from '../../grupos/grupo.model';
 import { GruposService } from '../../grupos/grupos.service';
-import { Practica } from '../practica.model';
+import { Practica, TIPOS_PRACTICA, descripcionTipoPractica } from '../practica.model';
 import { NomencladorService } from '../nomenclador.service';
 
 @Component({
@@ -26,6 +26,8 @@ export class NomencladorListado {
   private consulta?: Subscription;
 
   protected readonly formatearUnidades = formatearUnidades;
+  protected readonly tiposPractica = TIPOS_PRACTICA;
+  protected readonly descripcionTipoPractica = descripcionTipoPractica;
   protected readonly tamanioPagina = 20;
   protected readonly grupos = toSignal(inject(GruposService).todos().pipe(catchError(() => of<GrupoResumen[]>([]))), {
     initialValue: [] as GrupoResumen[],
@@ -33,6 +35,7 @@ export class NomencladorListado {
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly grupo = new FormControl('', { nonNullable: true });
+  protected readonly tipoPractica = new FormControl('', { nonNullable: true });
   protected readonly soloRepetidos = new FormControl(false, { nonNullable: true });
 
   protected readonly pagina = signal(1);
@@ -59,6 +62,7 @@ export class NomencladorListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.grupo.setValue(parametros.get('grupo') ?? '', { emitEvent: false });
+    this.tipoPractica.setValue(parametros.get('tipo') ?? '', { emitEvent: false });
     this.soloRepetidos.setValue(parametros.get('repetidos') === 'true', { emitEvent: false });
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
@@ -66,7 +70,7 @@ export class NomencladorListado {
     this.busqueda.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
-    merge(this.grupo.valueChanges, this.soloRepetidos.valueChanges)
+    merge(this.grupo.valueChanges, this.tipoPractica.valueChanges, this.soloRepetidos.valueChanges)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
 
@@ -76,7 +80,7 @@ export class NomencladorListado {
   }
 
   protected hayFiltros(): boolean {
-    return !!(this.busqueda.value || this.grupo.value || this.soloRepetidos.value);
+    return !!(this.busqueda.value || this.grupo.value || this.tipoPractica.value || this.soloRepetidos.value);
   }
 
   protected irAPagina(pagina: number): void {
@@ -87,6 +91,7 @@ export class NomencladorListado {
   protected limpiarFiltros(): void {
     this.busqueda.setValue('', { emitEvent: false });
     this.grupo.setValue('', { emitEvent: false });
+    this.tipoPractica.setValue('', { emitEvent: false });
     this.soloRepetidos.setValue(false, { emitEvent: false });
     this.irAPagina(1);
   }
@@ -117,6 +122,7 @@ export class NomencladorListado {
   private cargar(actualizarUrl = true): void {
     const busqueda = this.busqueda.value.trim();
     const idGrupo = Number(this.grupo.value) || null;
+    const tipoPractica = this.tipoPractica.value || null;
     const soloRepetidos = this.soloRepetidos.value;
     const pagina = this.pagina();
 
@@ -127,6 +133,7 @@ export class NomencladorListado {
         queryParams: {
           busqueda: busqueda || null,
           grupo: idGrupo,
+          tipo: tipoPractica,
           repetidos: soloRepetidos || null,
           pagina: pagina > 1 ? pagina : null,
         },
@@ -138,7 +145,7 @@ export class NomencladorListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idGrupo, soloRepetidos, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idGrupo, tipoPractica, soloRepetidos, pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {
