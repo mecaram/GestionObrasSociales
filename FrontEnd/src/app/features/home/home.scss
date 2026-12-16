@@ -1,0 +1,26 @@
+.estado {
+  list-style: none;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: 1rem;
+    padding: 0.25rem 0;
+  }
+
+  span {
+    min-width: 8rem;
+  }
+}
+
+.ok {
+  color: #1b7f3b;
+}
+
+.error {
+  color: #b3261e;
+}
+
+.desconocido {
+  color: #666;
+}

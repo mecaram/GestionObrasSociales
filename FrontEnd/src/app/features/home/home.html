@@ -1,0 +1,31 @@
+<section class="home">
+  <h2>Estado del sistema</h2>
+
+  @if (cargando()) {
+    <p>Consultando el estado de la API…</p>
+  } @else {
+    @let e = estado();
+    <ul class="estado">
+      <li>
+        <span>API</span>
+        @if (e?.api) {
+          <strong class="ok">Funcionando</strong>
+        } @else {
+          <strong class="error">No responde</strong>
+        }
+      </li>
+      <li>
+        <span>Base de datos</span>
+        @if (e?.baseDeDatos === true) {
+          <strong class="ok">Conectada</strong>
+        } @else if (e?.baseDeDatos === false) {
+          <strong class="error">Sin conexión</strong>
+        } @else {
+          <strong class="desconocido">Desconocido (la API no respondió)</strong>
+        }
+      </li>
+    </ul>
+  }
+
+  <button type="button" (click)="consultar()" [disabled]="cargando()">Volver a consultar</button>
+</section>
