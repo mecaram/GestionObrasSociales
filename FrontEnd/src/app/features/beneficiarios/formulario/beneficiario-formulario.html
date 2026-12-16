@@ -1,0 +1,109 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/beneficiarios">Archivos / Beneficiarios</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar beneficiario' : 'Nuevo beneficiario' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando beneficiario…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Identificación</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="tipoDoc">Tipo de documento</label>
+          <input id="tipoDoc" formControlName="tipoDoc" maxlength="10" />
+        </div>
+
+        <div class="campo">
+          <label for="nroDoc">Número de documento <span class="requerido">*</span></label>
+          <input id="nroDoc" formControlName="nroDoc" inputmode="numeric" maxlength="10" [class.invalido]="invalido('nroDoc')" />
+          @if (esEdicion) {
+            <span class="ayuda">El documento identifica al beneficiario y no se puede modificar.</span>
+          } @else if (invalido('nroDoc')) {
+            <span class="ayuda-error">Ingresá entre 6 y 10 dígitos, sin puntos.</span>
+          }
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="nombre">Apellido y nombre <span class="requerido">*</span></label>
+          <input id="nombre" formControlName="nombre" maxlength="80" [class.invalido]="invalido('nombre')" />
+          @if (invalido('nombre')) {
+            <span class="ayuda-error">El nombre es obligatorio.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="tipoBeneficiario">Tipo de beneficiario <span class="requerido">*</span></label>
+          <select id="tipoBeneficiario" formControlName="tipoBeneficiario" [class.invalido]="invalido('tipoBeneficiario')">
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (t of tipos; track t.valor) {
+              <option [ngValue]="t.valor">{{ t.descripcion }}</option>
+            }
+          </select>
+          @if (invalido('tipoBeneficiario')) {
+            <span class="ayuda-error">Elegí el tipo de beneficiario.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="fechaNacimiento">Fecha de nacimiento</label>
+          <input id="fechaNacimiento" type="date" formControlName="fechaNacimiento" [max]="hoy" [class.invalido]="invalido('fechaNacimiento')" />
+          @if (invalido('fechaNacimiento')) {
+            <span class="ayuda-error">La fecha no puede ser posterior a hoy.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="titular">Titular</label>
+          <select id="titular" formControlName="titular">
+            <option value="">Sin dato</option>
+            <option value="si">Sí</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="modalidad">Modalidad</label>
+          <input id="modalidad" formControlName="modalidad" maxlength="200" />
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Contacto</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="telefonoFijo">Teléfono fijo</label>
+          <input id="telefonoFijo" type="tel" formControlName="telefonoFijo" maxlength="80" />
+        </div>
+
+        <div class="campo">
+          <label for="telefonoCelular">Teléfono celular</label>
+          <input id="telefonoCelular" type="tel" formControlName="telefonoCelular" maxlength="80" />
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="correoElectronico">Correo electrónico</label>
+          <input id="correoElectronico" type="email" formControlName="correoElectronico" maxlength="200" [class.invalido]="invalido('correoElectronico')" />
+          @if (invalido('correoElectronico')) {
+            <span class="ayuda-error">Ingresá un correo electrónico válido.</span>
+          }
+        </div>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA()">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

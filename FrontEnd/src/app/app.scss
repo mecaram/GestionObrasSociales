@@ -6,8 +6,8 @@ $corte-movil: 900px;
   display: grid;
   grid-template-areas:
     'encabezado encabezado'
-    'contenido lateral';
-  grid-template-columns: minmax(0, 1fr) $ancho-menu;
+    'lateral contenido';
+  grid-template-columns: $ancho-menu minmax(0, 1fr);
   grid-template-rows: $alto-encabezado 1fr;
   min-height: 100vh;
 }
@@ -19,7 +19,7 @@ $corte-movil: 900px;
   z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0 1.5rem;
   background: var(--color-primario);
   color: #fff;
@@ -84,7 +84,7 @@ $corte-movil: 900px;
   top: $alto-encabezado;
   height: calc(100vh - #{$alto-encabezado});
   overflow-y: auto;
-  border-left: 1px solid var(--menu-borde);
+  border-right: 1px solid var(--menu-borde);
   background: var(--menu-fondo);
 }
 
@@ -92,7 +92,7 @@ $corte-movil: 900px;
   display: none;
 }
 
-// En pantallas chicas el menú se oculta a la derecha y se abre con el botón.
+// En pantallas chicas el menú se oculta a la izquierda y se abre con el botón.
 @media (max-width: $corte-movil) {
   .estructura {
     grid-template-areas:
@@ -112,10 +112,10 @@ $corte-movil: 900px;
   .lateral {
     position: fixed;
     top: $alto-encabezado;
-    right: 0;
+    left: 0;
     z-index: 20;
     width: $ancho-menu;
-    transform: translateX(100%);
+    transform: translateX(-100%);
     visibility: hidden;
     transition:
       transform 0.2s ease,
@@ -124,7 +124,7 @@ $corte-movil: 900px;
     &.abierto {
       visibility: visible;
       transform: translateX(0);
-      box-shadow: -4px 0 12px rgb(0 0 0 / 0.15);
+      box-shadow: 4px 0 12px rgb(0 0 0 / 0.15);
     }
   }
 

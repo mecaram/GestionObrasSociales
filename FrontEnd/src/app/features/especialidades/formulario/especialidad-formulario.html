@@ -1,0 +1,41 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/especialidades">Archivos / Especialidades</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar especialidad' : 'Nueva especialidad' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando especialidad…</div>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la especialidad</h3>
+      <div class="campo">
+        <label for="nombre">Nombre <span class="requerido">*</span></label>
+        <input id="nombre" formControlName="nombre" maxlength="80" [class.invalido]="invalido()" />
+        @if (invalido()) {
+          <span class="ayuda-error">El nombre es obligatorio.</span>
+        } @else if (esEdicion && cantidadMedicos() > 0) {
+          <span class="ayuda">
+            El cambio se verá en {{ cantidadMedicos() === 1 ? 'el médico que la tiene' : 'los ' + cantidadMedicos() + ' médicos que la tienen' }}
+            asignada.
+          </span>
+        }
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

@@ -18,6 +18,17 @@ export interface GrupoMenu {
  * (por ejemplo { etiqueta: 'Afiliados', ruta: '/archivos/afiliados' }).
  */
 export const MENU: GrupoMenu[] = [
-  { id: 'archivos', etiqueta: 'Archivos', icono: 'archivos', opciones: [] },
+  {
+    id: 'archivos',
+    etiqueta: 'Archivos',
+    icono: 'archivos',
+    opciones: [
+      { etiqueta: 'Beneficiarios', ruta: '/archivos/beneficiarios' },
+      { etiqueta: 'Médicos', ruta: '/archivos/medicos' },
+      { etiqueta: 'Especialidades', ruta: '/archivos/especialidades' },
+      { etiqueta: 'Categorías', ruta: '/archivos/categorias' },
+      { etiqueta: 'Grupos', ruta: '/archivos/grupos' },
+    ],
+  },
   { id: 'procesos-diarios', etiqueta: 'Procesos Diarios', icono: 'procesos', opciones: [] },
 ];

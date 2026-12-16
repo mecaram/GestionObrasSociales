@@ -1,4 +1,4 @@
-<section class="home">
+<section class="home tarjeta">
   <h2>Estado del sistema</h2>
 
   @if (cargando()) {
@@ -27,5 +27,5 @@
     </ul>
   }
 
-  <button type="button" (click)="consultar()" [disabled]="cargando()">Volver a consultar</button>
+  <button type="button" class="btn btn-primario" (click)="consultar()" [disabled]="cargando()">Volver a consultar</button>
 </section>

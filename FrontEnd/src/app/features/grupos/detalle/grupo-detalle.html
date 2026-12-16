@@ -1,0 +1,60 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/grupos">Archivos / Grupos</a> / Consulta</p>
+      <h2>{{ grupo()?.nombre ?? 'Grupo' }}</h2>
+    </div>
+    @if (grupo()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/grupos">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando grupo…</div>
+  } @else if (grupo(); as g) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del grupo</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ g.idGrupo }}</dd></div>
+        <div class="campo-ancho"><dt>Nombre</dt><dd>{{ g.nombre }}</dd></div>
+        <div>
+          <dt>Tipo</dt>
+          <dd>
+            @if (g.tipo) {
+              <span class="etiqueta" [class.etiqueta-alterna]="g.tipo !== 'Ambulatorio'">{{ g.tipo }}</span>
+            } @else {
+              <span class="sin-dato">Sin tipo</span>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <h3 class="titulo-seccion">Beneficiarios directos</h3>
+      <dl class="datos">
+        <div><dt>Honorarios</dt><dd class="numero">{{ formatearImporte(g.honorariosDirecto) }}</dd></div>
+        <div><dt>Gastos</dt><dd class="numero">{{ formatearImporte(g.gastosDirecto) }}</dd></div>
+      </dl>
+
+      <h3 class="titulo-seccion">Beneficiarios no directos</h3>
+      <dl class="datos">
+        <div><dt>Honorarios</dt><dd class="numero">{{ formatearImporte(g.honorariosNoDirecto) }}</dd></div>
+        <div><dt>Gastos</dt><dd class="numero">{{ formatearImporte(g.gastosNoDirecto) }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/grupos">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

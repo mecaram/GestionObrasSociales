@@ -1,10 +1,5 @@
 <div class="estructura">
   <header class="encabezado">
-    <div class="marca">
-      <span class="logo" aria-hidden="true">GO</span>
-      <h1>Gestión de Obras Sociales</h1>
-    </div>
-
     <button
       type="button"
       class="boton-menu"
@@ -15,15 +10,20 @@
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
-  </header>
 
-  <main class="contenido">
-    <router-outlet />
-  </main>
+    <div class="marca">
+      <span class="logo" aria-hidden="true">GO</span>
+      <h1>Gestión de Obras Sociales</h1>
+    </div>
+  </header>
 
   <aside id="menu-lateral" class="lateral" [class.abierto]="menuAbierto()">
     <app-menu-lateral (navego)="cerrarMenu()" />
   </aside>
+
+  <main class="contenido">
+    <router-outlet />
+  </main>
 
   @if (menuAbierto()) {
     <div class="fondo" (click)="cerrarMenu()" aria-hidden="true"></div>

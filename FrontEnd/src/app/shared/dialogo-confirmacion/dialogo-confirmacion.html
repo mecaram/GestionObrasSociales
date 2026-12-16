@@ -1,0 +1,16 @@
+<dialog #dialogo class="dialogo" aria-labelledby="dialogo-titulo" (close)="alCerrar()">
+  <h2 id="dialogo-titulo">{{ opciones().titulo }}</h2>
+  <p>{{ opciones().mensaje }}</p>
+  <div class="acciones">
+    <button type="button" class="btn btn-secundario" (click)="responder(false)">Cancelar</button>
+    <button
+      type="button"
+      class="btn"
+      [class.btn-peligro]="opciones().peligro"
+      [class.btn-primario]="!opciones().peligro"
+      (click)="responder(true)"
+    >
+      {{ opciones().textoConfirmar ?? 'Aceptar' }}
+    </button>
+  </div>
+</dialog>

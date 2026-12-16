@@ -1,0 +1,61 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/especialidades">Archivos / Especialidades</a> / Consulta</p>
+      <h2>{{ especialidad()?.nombre ?? 'Especialidad' }}</h2>
+    </div>
+    @if (especialidad(); as e) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/especialidades">Volver</a>
+        <button
+          type="button"
+          class="btn btn-peligro-borde"
+          [disabled]="e.cantidadMedicos > 0"
+          [title]="e.cantidadMedicos > 0 ? 'No se puede dar de baja: tiene médicos asignados' : ''"
+          (click)="darDeBaja()"
+        >
+          Dar de baja
+        </button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando especialidad…</div>
+  } @else if (especialidad(); as e) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos de la especialidad</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ e.idEspecialidad }}</dd></div>
+        <div><dt>Nombre</dt><dd>{{ e.nombre }}</dd></div>
+        <div>
+          <dt>Médicos asignados</dt>
+          <dd>
+            @if (e.cantidadMedicos > 0) {
+              <a class="enlace-cantidad" routerLink="/archivos/medicos" [queryParams]="{ especialidad: e.idEspecialidad }">
+                {{ e.cantidadMedicos }} {{ e.cantidadMedicos === 1 ? 'médico' : 'médicos' }} · ver listado
+              </a>
+            } @else {
+              <span class="sin-dato">Ninguno</span>
+            }
+          </dd>
+        </div>
+      </dl>
+      @if (e.cantidadMedicos > 0) {
+        <p class="ayuda nota">Para dar de baja la especialidad, primero hay que asignarles otra a sus médicos.</p>
+      }
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/especialidades">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

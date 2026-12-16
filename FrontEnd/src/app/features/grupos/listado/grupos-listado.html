@@ -1,0 +1,129 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">Archivos / Grupos</p>
+      <h2>Grupos</h2>
+    </div>
+    <a class="btn btn-primario" routerLink="nuevo">
+      <svg class="icono-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Nuevo grupo
+    </a>
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="tarjeta">
+    <div class="filtros">
+      <div class="campo campo-busqueda">
+        <label for="busqueda">Buscar</label>
+        <input id="busqueda" type="search" placeholder="Nombre o código" autocomplete="off" [formControl]="busqueda" />
+      </div>
+      <div class="campo">
+        <label for="tipo">Tipo</label>
+        <select id="tipo" [formControl]="tipo">
+          <option value="">Todos</option>
+          @for (t of tipos(); track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      @if (hayFiltros()) {
+        <button type="button" class="btn btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
+      }
+    </div>
+
+    <div class="contenedor-tabla" [class.cargando]="cargando()">
+      <table class="tabla tabla-importes">
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Grupo</th>
+            <th scope="col" rowspan="2">Tipo</th>
+            <th scope="colgroup" colspan="2" class="col-grupo">Directo</th>
+            <th scope="colgroup" colspan="2" class="col-grupo">No Directo</th>
+            <th scope="col" rowspan="2" class="col-acciones"><span class="sr-only">Acciones</span></th>
+          </tr>
+          <tr>
+            <th scope="col" class="col-numero">Honorarios</th>
+            <th scope="col" class="col-numero">Gastos</th>
+            <th scope="col" class="col-numero">Honorarios</th>
+            <th scope="col" class="col-numero">Gastos</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of resultado()?.elementos ?? []; track g.idGrupo) {
+            <tr>
+              <td>
+                <a class="enlace-fila" [routerLink]="[g.idGrupo]">{{ g.nombre }}</a>
+                <span class="codigo">Código {{ g.idGrupo }}</span>
+              </td>
+              <td>
+                @if (g.tipo) {
+                  <span class="etiqueta" [class.etiqueta-alterna]="g.tipo !== 'Ambulatorio'">{{ g.tipo }}</span>
+                }
+              </td>
+              <td class="numero col-numero">{{ formatearImporte(g.honorariosDirecto) }}</td>
+              <td class="numero col-numero">{{ formatearImporte(g.gastosDirecto) }}</td>
+              <td class="numero col-numero">{{ formatearImporte(g.honorariosNoDirecto) }}</td>
+              <td class="numero col-numero">{{ formatearImporte(g.gastosNoDirecto) }}</td>
+              <td class="col-acciones">
+                <a class="btn-icono" [routerLink]="[g.idGrupo]" title="Consultar" [attr.aria-label]="'Consultar ' + g.nombre">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+                  </svg>
+                </a>
+                <a class="btn-icono" [routerLink]="[g.idGrupo, 'editar']" title="Modificar" [attr.aria-label]="'Modificar ' + g.nombre">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+                </a>
+                <button
+                  type="button"
+                  class="btn-icono peligro"
+                  title="Dar de baja"
+                  [attr.aria-label]="'Dar de baja ' + g.nombre"
+                  (click)="darDeBaja(g)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="sin-datos">{{ cargando() ? 'Cargando grupos…' : 'No se encontraron grupos.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (resultado(); as r) {
+      <div class="paginador">
+        <span>Mostrando {{ desde() }}–{{ hasta() }} de {{ r.total }}</span>
+        <div class="paginador-botones">
+          <button
+            type="button"
+            class="btn btn-secundario btn-chico"
+            [disabled]="pagina() <= 1 || cargando()"
+            (click)="irAPagina(pagina() - 1)"
+          >
+            Anterior
+          </button>
+          <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+          <button
+            type="button"
+            class="btn btn-secundario btn-chico"
+            [disabled]="pagina() >= totalPaginas() || cargando()"
+            (click)="irAPagina(pagina() + 1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<app-dialogo-confirmacion />

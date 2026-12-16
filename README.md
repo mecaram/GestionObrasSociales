@@ -21,9 +21,10 @@ La cadena de conexión `DefaultConnection` está en
 `BackEnd/GestionObrasSociales.Api/appsettings.Development.json`:
 
 ```
-Server=localhost\SQL2019CATEDRAL;Database=GestionObrasSociales;Trusted_Connection=True;TrustServerCertificate=True
+Server=localhost\SQL2019CATEDRAL;Database=ObrasSociales;Trusted_Connection=True;TrustServerCertificate=True
 ```
 
+- Apunta a la base existente **`ObrasSociales`**. La API trabaja sobre sus tablas tal como están (por ejemplo, `dbo.Beneficiarios`).
 - Usa autenticación de Windows, así que no guarda contraseñas.
 - Está configurada para la instancia con nombre `SQL2019CATEDRAL`. En otra PC, ajustá `Server=` a la instancia que corresponda (`localhost` si es la instancia por defecto).
 - Si necesitás usuario y clave, no los pongas en el repositorio. Usá user-secrets:
@@ -31,17 +32,64 @@ Server=localhost\SQL2019CATEDRAL;Database=GestionObrasSociales;Trusted_Connectio
   ```powershell
   cd BackEnd/GestionObrasSociales.Api
   dotnet user-secrets init
-  dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=...;Database=GestionObrasSociales;User Id=...;Password=...;TrustServerCertificate=True"
+  dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=...;Database=ObrasSociales;User Id=...;Password=...;TrustServerCertificate=True"
   ```
 
-Para crear la base, aplicá la migración inicial (vacía):
+### Migraciones
 
-```powershell
-cd BackEnd/GestionObrasSociales.Api
-dotnet ef database update
-```
+Las tablas de `ObrasSociales` ya existen, así que se mapean con `ExcludeFromMigrations()`: las migraciones de EF
+no las crean ni las modifican. Las migraciones actuales están vacías (solo actualizan el modelo de EF) y
+**no se aplicaron** sobre `ObrasSociales`. Aplicarlas solo agregaría la tabla `__EFMigrationsHistory`.
 
-Mientras la base no exista, `GET /api/health` devuelve `503` con `"baseDeDatos": false`.
+Las tablas `Beneficiarios`, `Medicos`, `Especialidades`, `Categorias` y `Grupos` tienen sus columnas sin prefijo
+(por ejemplo `Id`, `NroDoc`, `Medico`). Las tablas de liquidaciones, pedidos y nomenclador todavía usan prefijos
+(`Lid_`, `Lcd_`, `Nom_`, …); la API las consulta solo para controlar las bajas.
+
+Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"baseDeDatos": false`.
+
+## Módulos
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{nroDoc}` |
+
+- El listado admite `busqueda` (por documento si son dígitos, si no por nombre), `tipo` (1 = Directo, 2 = No Directo), `pagina` y `tamanioPagina` (hasta 100).
+- El número de documento es la clave de la tabla: se carga en el alta y no se puede modificar.
+- La baja se rechaza (`409`) si el documento figura en liquidaciones (`LiquidacionesDetalle`, `LiquidacionesOdontologicasDetalle`) o en pedidos de autorización (`PedidosDeAutorizacionDetalle`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Médicos | `/archivos/medicos` | `GET/POST /api/medicos`, `GET/PUT/DELETE /api/medicos/{idMedico}` |
+| (listas desplegables) | | `GET /api/especialidades/todas`, `GET /api/categorias` |
+
+- El listado admite `busqueda` (por matrícula provincial o nacional si son dígitos, si no por nombre), `idEspecialidad`, `idCategoria`, `pagina` y `tamanioPagina`.
+- El código del médico lo genera la base (identidad). Especialidad y categoría son obligatorias y deben existir en sus tablas.
+- Matrículas: el sistema original guarda `0` cuando no hay dato. La API lo devuelve como `null` y guarda `0` cuando se envía vacía. No se permiten matrículas repetidas (`409`).
+- La baja se rechaza (`409`) si el médico figura en `LiquidacionesDetalle`, `LiquidacionesConsultasDetalle`, `LiquidacionesOdontologicas` o `LiquidacionesOdontologicasDetalle`.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Especialidades | `/archivos/especialidades` | `GET/POST /api/especialidades`, `GET/PUT/DELETE /api/especialidades/{idEspecialidad}` |
+
+- El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`, y muestra cuántos médicos tiene cada especialidad.
+- No se permiten nombres repetidos (`409`); el control se hace solo si el nombre cambia, porque la tabla ya tiene repetidos.
+- La baja se rechaza (`409`) si algún médico tiene la especialidad.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Categorías | `/archivos/categorias` | `GET/POST /api/categorias`, `GET/PUT/DELETE /api/categorias/{idCategoria}` |
+
+- La categoría se identifica con una letra, que se carga en el alta y no se puede modificar. El único dato editable es el valor diferenciado.
+- La baja se rechaza (`409`) si algún médico tiene la categoría o si figura en `LiquidacionesConsultasDetalle`.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Grupos | `/archivos/grupos` | `GET/POST /api/grupos`, `GET/PUT/DELETE /api/grupos/{idGrupo}`, `GET /api/grupos/tipos` |
+
+- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `tipo`, `pagina` y `tamanioPagina`.
+- Tipos admitidos: Ambulatorio, Internación y Odontología.
+- Importes: en la base, el sufijo `D` corresponde a beneficiarios Directos y `M` a No Directos (`HonorariosD`, `GastosD`, `HonorariosM`, `GastosM`). Un importe vacío se guarda como `0`.
+- No se permiten nombres repetidos (`409`). La baja se rechaza (`409`) si el grupo se usa en `Nomenclador` o en `LiquidacionesDetalle`.
 
 ## Ejecutar
 

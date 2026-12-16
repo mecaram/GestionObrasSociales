@@ -1,0 +1,63 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/categorias">Archivos / Categorías</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar categoría ' + idEdicion : 'Nueva categoría' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando categoría…</div>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la categoría</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="idCategoria">Letra <span class="requerido">*</span></label>
+          <input
+            id="idCategoria"
+            formControlName="idCategoria"
+            maxlength="1"
+            autocomplete="off"
+            class="mayusculas"
+            [class.invalido]="invalido('idCategoria')"
+          />
+          @if (invalido('idCategoria')) {
+            <span class="ayuda-error">Ingresá una sola letra.</span>
+          } @else if (esEdicion) {
+            <span class="ayuda">La letra identifica a la categoría y no se puede cambiar.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="diferenciado">Diferenciado</label>
+          <input
+            id="diferenciado"
+            formControlName="diferenciado"
+            inputmode="decimal"
+            placeholder="0,00"
+            class="numero"
+            [class.invalido]="invalido('diferenciado')"
+          />
+          @if (invalido('diferenciado')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 400 o 1234,50.</span>
+          } @else {
+            <span class="ayuda">Importe en pesos. Vacío se guarda como 0.</span>
+          }
+        </div>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

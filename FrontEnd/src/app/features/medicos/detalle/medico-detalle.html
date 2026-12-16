@@ -1,0 +1,64 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/medicos">Archivos / Médicos</a> / Consulta</p>
+      <h2>{{ medico()?.nombre ?? 'Médico' }}</h2>
+    </div>
+    @if (medico()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/medicos">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando médico…</div>
+  } @else if (medico(); as m) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del médico</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ m.idMedico }}</dd></div>
+        <div><dt>Nombre</dt><dd>{{ m.nombre }}</dd></div>
+        <div>
+          <dt>Especialidad</dt>
+          <dd>
+            @if (m.especialidad) {
+              {{ m.especialidad }}
+            } @else {
+              <span class="sin-dato">Sin especialidad válida (código {{ m.idEspecialidad ?? '—' }})</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Categoría</dt>
+          <dd>
+            @if (m.idCategoria) {
+              <span class="etiqueta">{{ m.idCategoria }}</span>
+            } @else {
+              <span class="sin-dato">Sin dato</span>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <h3 class="titulo-seccion">Matrículas</h3>
+      <dl class="datos">
+        <div><dt>Matrícula provincial</dt><dd class="numero">{{ m.matriculaProvincial ?? '—' }}</dd></div>
+        <div><dt>Matrícula nacional</dt><dd class="numero">{{ m.matriculaNacional ?? '—' }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/medicos">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

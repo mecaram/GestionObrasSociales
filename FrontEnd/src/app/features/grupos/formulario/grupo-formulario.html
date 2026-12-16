@@ -1,0 +1,120 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/grupos">Archivos / Grupos</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar grupo' : 'Nuevo grupo' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando grupo…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del grupo</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="nombre">Nombre <span class="requerido">*</span></label>
+          <input id="nombre" formControlName="nombre" maxlength="80" [class.invalido]="invalido('nombre')" />
+          @if (invalido('nombre')) {
+            <span class="ayuda-error">El nombre es obligatorio.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="tipo">Tipo <span class="requerido">*</span></label>
+          <select id="tipo" formControlName="tipo" [class.invalido]="invalido('tipo') || tipoFueraDeLista()">
+            <option value="" disabled>Seleccioná…</option>
+            @if (tipoFueraDeLista()) {
+              <option [value]="form.controls.tipo.value">{{ form.controls.tipo.value }} (no válido)</option>
+            }
+            @for (t of tipos(); track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+          @if (tipoFueraDeLista()) {
+            <span class="ayuda-error">El tipo registrado no es válido. Elegí uno de la lista.</span>
+          } @else if (invalido('tipo')) {
+            <span class="ayuda-error">Elegí el tipo.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Beneficiarios directos</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="honorariosDirecto">Honorarios</label>
+          <input
+            id="honorariosDirecto"
+            formControlName="honorariosDirecto"
+            inputmode="decimal"
+            placeholder="0,00"
+            class="numero"
+            [class.invalido]="invalido('honorariosDirecto')"
+          />
+          @if (invalido('honorariosDirecto')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 1234,50.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="gastosDirecto">Gastos</label>
+          <input
+            id="gastosDirecto"
+            formControlName="gastosDirecto"
+            inputmode="decimal"
+            placeholder="0,00"
+            class="numero"
+            [class.invalido]="invalido('gastosDirecto')"
+          />
+          @if (invalido('gastosDirecto')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 1234,50.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Beneficiarios no directos</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="honorariosNoDirecto">Honorarios</label>
+          <input
+            id="honorariosNoDirecto"
+            formControlName="honorariosNoDirecto"
+            inputmode="decimal"
+            placeholder="0,00"
+            class="numero"
+            [class.invalido]="invalido('honorariosNoDirecto')"
+          />
+          @if (invalido('honorariosNoDirecto')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 1234,50.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="gastosNoDirecto">Gastos</label>
+          <input
+            id="gastosNoDirecto"
+            formControlName="gastosNoDirecto"
+            inputmode="decimal"
+            placeholder="0,00"
+            class="numero"
+            [class.invalido]="invalido('gastosNoDirecto')"
+          />
+          @if (invalido('gastosNoDirecto')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 1234,50.</span>
+          }
+        </div>
+      </div>
+      <p class="ayuda nota">Importes en pesos, con coma o punto decimal. Un importe vacío se guarda como 0.</p>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

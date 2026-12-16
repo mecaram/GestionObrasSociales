@@ -1,4 +1,5 @@
 using GestionObrasSociales.Api.Data;
+using GestionObrasSociales.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 const string PoliticaCorsFrontEnd = "FrontEndDesarrollo";
@@ -11,6 +12,13 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
+builder.Services.AddScoped<BeneficiariosService>();
+builder.Services.AddScoped<MedicosService>();
+builder.Services.AddScoped<EspecialidadesService>();
+builder.Services.AddScoped<CategoriasService>();
+builder.Services.AddScoped<GruposService>();
+
+builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 

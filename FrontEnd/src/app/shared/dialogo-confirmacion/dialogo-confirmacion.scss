@@ -1,0 +1,29 @@
+.dialogo {
+  width: min(440px, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+  color: var(--color-texto);
+
+  &::backdrop {
+    background: rgb(15 23 35 / 0.45);
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    line-height: 1.5;
+    color: #4a5868;
+  }
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

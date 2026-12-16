@@ -1,0 +1,102 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/medicos">Archivos / Médicos</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar médico' : 'Nuevo médico' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando médico…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del médico</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="nombre">Apellido y nombre <span class="requerido">*</span></label>
+          <input id="nombre" formControlName="nombre" maxlength="80" [class.invalido]="invalido('nombre')" />
+          @if (invalido('nombre')) {
+            <span class="ayuda-error">El nombre es obligatorio.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="idEspecialidad">Especialidad <span class="requerido">*</span></label>
+          <select id="idEspecialidad" formControlName="idEspecialidad" [class.invalido]="invalido('idEspecialidad')">
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (e of especialidades(); track e.idEspecialidad) {
+              <option [ngValue]="e.idEspecialidad">{{ e.nombre }}</option>
+            }
+          </select>
+          @if (especialidadInexistente() !== null && form.controls.idEspecialidad.value === null) {
+            <span class="ayuda">La especialidad registrada (código {{ especialidadInexistente() }}) no existe. Elegí una.</span>
+          }
+          @if (invalido('idEspecialidad')) {
+            <span class="ayuda-error">Elegí la especialidad.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="idCategoria">Categoría <span class="requerido">*</span></label>
+          <select id="idCategoria" formControlName="idCategoria" [class.invalido]="invalido('idCategoria')">
+            <option value="" disabled>Seleccioná…</option>
+            @for (c of categorias(); track c.idCategoria) {
+              <option [value]="c.idCategoria">{{ c.idCategoria }}</option>
+            }
+          </select>
+          @if (invalido('idCategoria')) {
+            <span class="ayuda-error">Elegí la categoría.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Matrículas</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="matriculaProvincial">Matrícula provincial</label>
+          <input
+            id="matriculaProvincial"
+            formControlName="matriculaProvincial"
+            inputmode="numeric"
+            maxlength="8"
+            [class.invalido]="invalido('matriculaProvincial')"
+          />
+          @if (invalido('matriculaProvincial')) {
+            <span class="ayuda-error">Solo números, hasta 8 dígitos.</span>
+          } @else {
+            <span class="ayuda">Dejala vacía si no tiene.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="matriculaNacional">Matrícula nacional</label>
+          <input
+            id="matriculaNacional"
+            formControlName="matriculaNacional"
+            inputmode="numeric"
+            maxlength="8"
+            [class.invalido]="invalido('matriculaNacional')"
+          />
+          @if (invalido('matriculaNacional')) {
+            <span class="ayuda-error">Solo números, hasta 8 dígitos.</span>
+          } @else {
+            <span class="ayuda">Dejala vacía si no tiene.</span>
+          }
+        </div>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

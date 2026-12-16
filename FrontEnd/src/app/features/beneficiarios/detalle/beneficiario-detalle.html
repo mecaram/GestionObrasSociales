@@ -1,0 +1,58 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/beneficiarios">Archivos / Beneficiarios</a> / Consulta</p>
+      <h2>{{ beneficiario()?.nombre ?? 'Beneficiario' }}</h2>
+    </div>
+    @if (beneficiario()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/beneficiarios">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando beneficiario…</div>
+  } @else if (beneficiario(); as b) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Identificación</h3>
+      <dl class="datos">
+        <div><dt>Documento</dt><dd>{{ b.tipoDoc }} {{ b.nroDoc }}</dd></div>
+        <div><dt>Nombre</dt><dd>{{ b.nombre }}</dd></div>
+        <div>
+          <dt>Tipo de beneficiario</dt>
+          <dd>
+            @if (b.tipoBeneficiarioDescripcion) {
+              <span class="etiqueta" [class.etiqueta-alterna]="b.tipoBeneficiario === 2">{{ b.tipoBeneficiarioDescripcion }}</span>
+            } @else {
+              <span class="sin-dato">Sin dato</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Fecha de nacimiento</dt><dd>{{ formatearFecha(b.fechaNacimiento) || '—' }}</dd></div>
+        <div><dt>Titular</dt><dd>{{ b.titular === null ? '—' : b.titular ? 'Sí' : 'No' }}</dd></div>
+        <div><dt>Modalidad</dt><dd>{{ b.modalidad || '—' }}</dd></div>
+      </dl>
+
+      <h3 class="titulo-seccion">Contacto</h3>
+      <dl class="datos">
+        <div><dt>Teléfono fijo</dt><dd>{{ b.telefonoFijo || '—' }}</dd></div>
+        <div><dt>Teléfono celular</dt><dd>{{ b.telefonoCelular || '—' }}</dd></div>
+        <div><dt>Correo electrónico</dt><dd>{{ b.correoElectronico || '—' }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/beneficiarios">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

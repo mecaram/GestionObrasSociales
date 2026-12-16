@@ -1,0 +1,89 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">Archivos / Categorías</p>
+      <h2>Categorías</h2>
+    </div>
+    <a class="btn btn-primario" routerLink="nueva">
+      <svg class="icono-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Nueva categoría
+    </a>
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="tarjeta">
+    <div class="contenedor-tabla">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col" class="col-numero">Diferenciado</th>
+            <th scope="col" class="col-numero">Médicos</th>
+            <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of categorias() ?? []; track c.idCategoria) {
+            <tr>
+              <td>
+                <a class="enlace-fila" [routerLink]="[c.idCategoria]"><span class="etiqueta">{{ c.idCategoria }}</span></a>
+              </td>
+              <td class="numero col-numero">{{ formatearImporte(c.diferenciado) }}</td>
+              <td class="numero col-numero">
+                @if (c.cantidadMedicos > 0) {
+                  <a
+                    class="enlace-cantidad"
+                    routerLink="/archivos/medicos"
+                    [queryParams]="{ categoria: c.idCategoria }"
+                    [title]="'Ver los médicos de la categoría ' + c.idCategoria"
+                  >
+                    {{ c.cantidadMedicos }}
+                  </a>
+                } @else {
+                  <span class="sin-dato">0</span>
+                }
+              </td>
+              <td class="col-acciones">
+                <a class="btn-icono" [routerLink]="[c.idCategoria]" title="Consultar" [attr.aria-label]="'Consultar categoría ' + c.idCategoria">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+                  </svg>
+                </a>
+                <a
+                  class="btn-icono"
+                  [routerLink]="[c.idCategoria, 'editar']"
+                  title="Modificar"
+                  [attr.aria-label]="'Modificar categoría ' + c.idCategoria"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+                </a>
+                <button
+                  type="button"
+                  class="btn-icono peligro"
+                  [disabled]="c.cantidadMedicos > 0"
+                  [title]="c.cantidadMedicos > 0 ? 'No se puede dar de baja: tiene médicos asignados' : 'Dar de baja'"
+                  [attr.aria-label]="'Dar de baja categoría ' + c.idCategoria"
+                  (click)="darDeBaja(c)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="sin-datos">{{ cargando() ? 'Cargando categorías…' : 'No hay categorías cargadas.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<app-dialogo-confirmacion />

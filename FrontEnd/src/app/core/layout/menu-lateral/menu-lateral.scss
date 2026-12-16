@@ -9,7 +9,7 @@
   padding: 1rem 0.75rem;
 }
 
-.titulo-seccion {
+.titulo-menu {
   margin: 1.25rem 0.75rem 0.5rem;
   font-size: 0.7rem;
   font-weight: 600;
@@ -50,7 +50,7 @@
   &.activo {
     background: var(--menu-activo);
     color: var(--menu-texto-fuerte);
-    box-shadow: inset -3px 0 0 var(--color-acento);
+    box-shadow: inset 3px 0 0 var(--color-acento);
   }
 
   span {
