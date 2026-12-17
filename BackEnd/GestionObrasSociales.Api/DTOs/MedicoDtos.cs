@@ -27,3 +27,6 @@ public class MedicoDatosDto
     [Range(1, 99_999_999, ErrorMessage = "La matrícula nacional debe ser un número positivo.")]
     public int? MatriculaNacional { get; set; }
 }
+
+/// <summary>Opción para listas desplegables.</summary>
+public record MedicoResumenDto(int IdMedico, string? Nombre);

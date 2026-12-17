@@ -25,3 +25,9 @@ export interface FiltroMedicos {
   pagina: number;
   tamanioPagina: number;
 }
+
+/** Opción para listas desplegables. */
+export interface MedicoResumen {
+  idMedico: number;
+  nombre: string | null;
+}

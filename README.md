@@ -43,8 +43,9 @@ no las crean ni las modifican. Las migraciones actuales están vacías (solo act
 
 Todas las tablas usadas tienen columnas sin prefijo y clave primaria `Id` (identidad). No hay claves
 foráneas en la base: las referencias se controlan en
-la API. `LiquidacionesDetalle` solo se consulta para controlar bajas; guarda el documento (`NroDoc`), el médico
-(`IdMedico`), el grupo (`IdGrupo`) y el código de práctica (`IdCodigo`).
+la API. Los renglones de liquidación (`LiquidacionesDetalle`) guardan el documento (`NroDoc`), el médico
+(`IdMedico`), el grupo (`IdGrupo`) y el código de práctica (`IdCodigo`); los módulos de Archivos los consultan
+para controlar bajas.
 
 Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"baseDeDatos": false`.
 
@@ -93,6 +94,18 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 - Honorarios y gastos son **unidades**, no pesos; se guardan con hasta 2 decimales y vacío se guarda como `0`.
 - La tabla tiene códigos repetidos heredados. Cada práctica se maneja por su `Id`, el listado los marca, y no se pueden crear códigos repetidos nuevos (`409`).
 - La baja, o el cambio de código, se rechaza (`409`) si dejaría liquidaciones con un código que ya no está en el nomenclador. Si otra práctica tiene el mismo código, se permite.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Procesos Diarios → Liquidaciones | `/procesos/liquidaciones` | `GET/POST /api/liquidaciones`, `GET/PUT/DELETE /api/liquidaciones/{idLiquidacion}`, `GET/POST /api/liquidaciones/{idLiquidacion}/renglones`, `GET/PUT/DELETE /api/liquidaciones/{idLiquidacion}/renglones/{idRenglon}` |
+
+- Usa `Liquidaciones` (cabecera), `LiquidacionesDetalle` (renglones) y `Prestadores` (solo lectura).
+- El listado admite `busqueda` (por título), `anio`, `idPrestador`, `pagina` y `tamanioPagina`, y muestra la cantidad de renglones y el total. Auxiliares: `GET /api/liquidaciones/anios`, `/prestadores` y `/tipos`, y `GET /api/medicos/todos`.
+- Cabecera: mes, año, prestador y fecha obligatorios. Si el título queda vacío se arma con el período (`Noviembre/2026`). La baja borra la liquidación con todos sus renglones, en una transacción.
+- Renglón: se cargan fecha, documento, código de práctica, médico, prestación (`AMBULATORIO`/`INTERNACION`), tipo de cálculo (1 = honorarios y gastos, 2 = solo honorarios, 3 = solo gastos), cantidad y valor unitario. La API completa y copia en el renglón el beneficiario, la práctica, el grupo y los valores, para que la liquidación no cambie si después se modifican esas tablas.
+- **Importe del renglón = Cantidad × Valor unitario.** El total de la liquidación es la suma de los importes.
+- Valor sugerido: honorarios y/o gastos según el tipo de cálculo; cada uno es el valor por unidad del grupo (columna `D` si el beneficiario es Directo, `M` si no) por las unidades de la práctica en el nomenclador. `GET /api/liquidaciones/calculo?nroDoc=&codigo=&tipoCalculo=` lo devuelve sin guardar nada. Si el valor unitario se envía vacío, se usa el sugerido; el usuario puede cambiarlo.
+- Al modificar un renglón, los valores por unidad guardados se conservan salvo que cambien el documento, el código o el tipo de cálculo.
 
 ## Ejecutar
 

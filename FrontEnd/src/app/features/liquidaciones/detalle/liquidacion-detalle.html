@@ -1,0 +1,178 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/procesos/liquidaciones">Procesos Diarios / Liquidaciones</a> / Consulta</p>
+      <h2>{{ liquidacion()?.titulo ?? 'Liquidación' }}</h2>
+    </div>
+    @if (liquidacion()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/procesos/liquidaciones">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-secundario" routerLink="editar">Modificar datos</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando liquidación…</div>
+  } @else if (liquidacion(); as l) {
+    <div class="resumen">
+      <div class="resumen-dato">
+        <span class="resumen-rotulo">Período</span>
+        <span class="resumen-valor">{{ nombrePeriodo(l.periodoMes, l.periodoAnio) }}</span>
+      </div>
+      <div class="resumen-dato">
+        <span class="resumen-rotulo">Prestador</span>
+        <span class="resumen-valor">{{ l.prestador ?? 'Sin prestador válido' }}</span>
+      </div>
+      <div class="resumen-dato">
+        <span class="resumen-rotulo">Fecha de liquidación</span>
+        <span class="resumen-valor">{{ formatearFecha(l.fechaLiquidacion) }}</span>
+      </div>
+      <div class="resumen-dato">
+        <span class="resumen-rotulo">Renglones</span>
+        <span class="resumen-valor">{{ l.cantidadRenglones }}</span>
+      </div>
+      <div class="resumen-dato resumen-total">
+        <span class="resumen-rotulo">Total</span>
+        <span class="resumen-valor">{{ formatearImporte(l.total) }}</span>
+      </div>
+    </div>
+
+    @if (panel() === 'nuevo') {
+      <app-renglon-formulario
+        [idLiquidacion]="l.idLiquidacion"
+        [medicos]="medicos()"
+        [fechaInicial]="ultimaFecha()"
+        (guardado)="alGuardar($event)"
+        (cerrado)="panel.set(null)"
+      />
+    }
+
+    <div class="tarjeta">
+      <div class="filtros">
+        <div class="campo campo-busqueda">
+          <label for="busqueda-renglones">Buscar renglones</label>
+          <input
+            id="busqueda-renglones"
+            type="search"
+            placeholder="Documento, beneficiario, código o práctica"
+            autocomplete="off"
+            [formControl]="busqueda"
+          />
+        </div>
+        @if (panel() !== 'nuevo') {
+          <button type="button" class="btn btn-primario" (click)="abrirAlta()">
+            <svg class="icono-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Agregar renglón
+          </button>
+        }
+      </div>
+
+      <div class="contenedor-tabla" [class.cargando]="cargandoRenglones()">
+        <table class="tabla tabla-renglones">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Beneficiario</th>
+              <th scope="col">Práctica</th>
+              <th scope="col" class="ocultar-movil">Médico</th>
+              <th scope="col" class="col-numero">Cant.</th>
+              <th scope="col" class="col-numero">Valor unit.</th>
+              <th scope="col" class="col-numero">Importe</th>
+              <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of renglones(); track r.idRenglon) {
+              <tr [class.fila-activa]="esPanelDe(r)">
+                <td class="numero sin-salto">{{ formatearFecha(r.fecha) }}</td>
+                <td>
+                  <span class="texto-principal">{{ r.beneficiario ?? '—' }}</span>
+                  <span class="texto-secundario">{{ r.tipoDoc ?? 'DNI' }} {{ r.nroDoc }}</span>
+                </td>
+                <td>
+                  <span class="texto-principal">{{ r.practica ?? '—' }}</span>
+                  <span class="texto-secundario">
+                    {{ r.idCodigo }} ·
+                    <span [class.texto-internacion]="r.tipoPrestacion === 'INTERNACION'">{{ descripcionTipoPrestacion(r.tipoPrestacion) }}</span>
+                    · {{ r.tipoCalculoDescripcion ?? 'Sin tipo de cálculo' }}
+                  </span>
+                </td>
+                <td class="ocultar-movil">
+                  @if (r.medico) {
+                    {{ r.medico }}
+                  } @else {
+                    <span class="sin-dato">Código {{ r.idMedico ?? '—' }}</span>
+                  }
+                </td>
+                <td class="numero col-numero">{{ r.cantidad ?? '—' }}</td>
+                <td class="numero col-numero sin-salto">{{ formatearImporte(r.valorUnitario) }}</td>
+                <td class="numero col-numero sin-salto importe-fila">{{ formatearImporte(r.importe) }}</td>
+                <td class="col-acciones">
+                  <button type="button" class="btn-icono" title="Modificar" [attr.aria-label]="'Modificar renglón de ' + r.beneficiario" (click)="abrirEdicion(r)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icono peligro"
+                    title="Quitar"
+                    [attr.aria-label]="'Quitar renglón de ' + r.beneficiario"
+                    (click)="eliminarRenglon(r)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                  </button>
+                </td>
+              </tr>
+              @if (esPanelDe(r)) {
+                <tr class="fila-panel">
+                  <td colspan="8">
+                    <app-renglon-formulario
+                      [idLiquidacion]="l.idLiquidacion"
+                      [renglon]="renglonEnEdicion()"
+                      [medicos]="medicos()"
+                      (guardado)="alGuardar($event)"
+                      (cerrado)="panel.set(null)"
+                    />
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr>
+                <td colspan="8" class="sin-datos">
+                  @if (cargandoRenglones()) {
+                    Cargando renglones…
+                  } @else if (busqueda.value) {
+                    Ningún renglón coincide con la búsqueda.
+                  } @else {
+                    Todavía no hay renglones. Usá «Agregar renglón» para cargar el primero.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+          @if (renglones().length > 0 && busqueda.value) {
+            <tfoot>
+              <tr>
+                <td colspan="6">{{ renglones().length }} renglones coinciden con la búsqueda</td>
+                <td class="numero col-numero sin-salto">{{ formatearImporte(subtotalBusqueda()) }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+      </div>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/procesos/liquidaciones">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

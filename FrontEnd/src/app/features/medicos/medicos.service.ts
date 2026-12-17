@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../../shared/pagina';
 import { EspecialidadesService } from '../especialidades/especialidades.service';
-import { Especialidad, FiltroMedicos, Medico, MedicoDatos } from './medico.model';
+import { Especialidad, FiltroMedicos, Medico, MedicoDatos, MedicoResumen } from './medico.model';
 
 @Injectable({ providedIn: 'root' })
 export class MedicosService {
@@ -21,6 +21,11 @@ export class MedicosService {
       params = params.set('idEspecialidad', filtro.idEspecialidad);
     }
     return this.http.get<Pagina<Medico>>(this.url, { params });
+  }
+
+  /** Todos los médicos (código y nombre), para listas desplegables. */
+  todos(): Observable<MedicoResumen[]> {
+    return this.http.get<MedicoResumen[]>(`${this.url}/todos`);
   }
 
   obtener(idMedico: number): Observable<Medico> {

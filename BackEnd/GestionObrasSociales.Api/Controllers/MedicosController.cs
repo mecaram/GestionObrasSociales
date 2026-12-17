@@ -27,6 +27,10 @@ public class MedicosController : ControllerBase
         return await _service.ListarAsync(busqueda, idEspecialidad, pagina, tamanioPagina, ct);
     }
 
+    /// <summary>Todos los médicos (código y nombre), para listas desplegables.</summary>
+    [HttpGet("todos")]
+    public async Task<IReadOnlyList<MedicoResumenDto>> Todos(CancellationToken ct) => await _service.ListarTodosAsync(ct);
+
     [HttpGet("{idMedico:int}")]
     public async Task<ActionResult<MedicoDto>> Obtener(int idMedico, CancellationToken ct)
     {

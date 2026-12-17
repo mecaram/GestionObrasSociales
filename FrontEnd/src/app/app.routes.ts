@@ -23,4 +23,8 @@ export const routes: Routes = [
     path: 'archivos/nomenclador',
     loadChildren: () => import('./features/nomenclador/nomenclador.routes').then((m) => m.NOMENCLADOR_ROUTES),
   },
+  {
+    path: 'procesos/liquidaciones',
+    loadChildren: () => import('./features/liquidaciones/liquidaciones.routes').then((m) => m.LIQUIDACIONES_ROUTES),
+  },
 ];

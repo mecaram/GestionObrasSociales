@@ -167,6 +167,162 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly?>("FechaLiquidacion")
+                        .HasColumnType("date")
+                        .HasColumnName("FechaLiquidacion");
+
+                    b.Property<int?>("IdPrestador")
+                        .HasColumnType("int")
+                        .HasColumnName("IdPrestador");
+
+                    b.Property<int?>("PeriodoAnio")
+                        .HasColumnType("int")
+                        .HasColumnName("PeriodoAnio");
+
+                    b.Property<int?>("PeriodoMes")
+                        .HasColumnType("int")
+                        .HasColumnName("PeriodoMes");
+
+                    b.Property<string>("Titulo")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Titulo");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Liquidaciones");
+
+                    b.HasIndex("IdPrestador");
+
+                    b.ToTable("Liquidaciones", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.LiquidacionDetalle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Beneficiario")
+                        .HasMaxLength(80)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("Beneficiario");
+
+                    b.Property<int?>("CantGastos")
+                        .HasColumnType("int")
+                        .HasColumnName("CantGastos");
+
+                    b.Property<int?>("CantHonorarios")
+                        .HasColumnType("int")
+                        .HasColumnName("CantHonorarios");
+
+                    b.Property<int?>("Cantidad")
+                        .HasColumnType("int")
+                        .HasColumnName("Cantidad");
+
+                    b.Property<DateOnly?>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("Fecha");
+
+                    b.Property<decimal?>("Gastos")
+                        .HasColumnType("money")
+                        .HasColumnName("Gastos");
+
+                    b.Property<decimal?>("Honorarios")
+                        .HasColumnType("money")
+                        .HasColumnName("Honorarios");
+
+                    b.Property<string>("IdCodigo")
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("IdCodigo");
+
+                    b.Property<int?>("IdGrupo")
+                        .HasColumnType("int")
+                        .HasColumnName("IdGrupo");
+
+                    b.Property<int?>("IdLiquidacion")
+                        .HasColumnType("int")
+                        .HasColumnName("IdLiquidacion");
+
+                    b.Property<int?>("IdMedico")
+                        .HasColumnType("int")
+                        .HasColumnName("IdMedico");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(80)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("Nombre");
+
+                    b.Property<string>("NroDoc")
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("NroDoc");
+
+                    b.Property<decimal?>("SubTotalPrecioGastos")
+                        .HasColumnType("money")
+                        .HasColumnName("SubTotalPrecioGastos");
+
+                    b.Property<decimal?>("SubTotalPrecioHonorarios")
+                        .HasColumnType("money")
+                        .HasColumnName("SubTotalPrecioHonorarios");
+
+                    b.Property<int?>("TipoBeneficiario")
+                        .HasColumnType("int")
+                        .HasColumnName("TipoBeneficiario");
+
+                    b.Property<int?>("TipoCalculo")
+                        .HasColumnType("int")
+                        .HasColumnName("TipoCalculo");
+
+                    b.Property<string>("TipoDoc")
+                        .HasMaxLength(80)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("TipoDoc");
+
+                    b.Property<string>("TipoPrestacion")
+                        .HasMaxLength(80)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("TipoPrestacion");
+
+                    b.Property<decimal?>("ValorUnitario")
+                        .HasColumnType("money")
+                        .HasColumnName("ValorUnitario");
+
+                    b.HasKey("Id")
+                        .HasName("PK_LiquidacionesDetalle");
+
+                    b.HasIndex("IdLiquidacion");
+
+                    b.HasIndex("IdMedico");
+
+                    b.ToTable("LiquidacionesDetalle", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Medico", b =>
                 {
                     b.Property<int>("Id")
@@ -252,6 +408,58 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Prestador", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Cuit")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("CUIT");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(80)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(80)")
+                        .HasColumnName("Prestador");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Prestadores");
+
+                    b.ToTable("Prestadores", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Prestador", "Prestador")
+                        .WithMany()
+                        .HasForeignKey("IdPrestador");
+
+                    b.Navigation("Prestador");
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.LiquidacionDetalle", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Liquidacion", null)
+                        .WithMany("Detalle")
+                        .HasForeignKey("IdLiquidacion");
+
+                    b.HasOne("GestionObrasSociales.Api.Models.Medico", "Medico")
+                        .WithMany()
+                        .HasForeignKey("IdMedico");
+
+                    b.Navigation("Medico");
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Medico", b =>
                 {
                     b.HasOne("GestionObrasSociales.Api.Models.Especialidad", "Especialidad")
@@ -268,6 +476,11 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasForeignKey("IdGrupo");
 
                     b.Navigation("Grupo");
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>
+                {
+                    b.Navigation("Detalle");
                 });
 #pragma warning restore 612, 618
         }

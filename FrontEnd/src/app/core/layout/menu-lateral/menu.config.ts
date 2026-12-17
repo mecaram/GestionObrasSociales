@@ -30,5 +30,10 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Nomenclador', ruta: '/archivos/nomenclador' },
     ],
   },
-  { id: 'procesos-diarios', etiqueta: 'Procesos Diarios', icono: 'procesos', opciones: [] },
+  {
+    id: 'procesos-diarios',
+    etiqueta: 'Procesos Diarios',
+    icono: 'procesos',
+    opciones: [{ etiqueta: 'Liquidaciones', ruta: '/procesos/liquidaciones' }],
+  },
 ];

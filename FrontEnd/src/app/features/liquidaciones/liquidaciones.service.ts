@@ -1,0 +1,85 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, shareReplay } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { Pagina } from '../../shared/pagina';
+import {
+  CalculoRenglon,
+  FiltroLiquidaciones,
+  Liquidacion,
+  LiquidacionDatos,
+  Prestador,
+  Renglon,
+  RenglonDatos,
+} from './liquidacion.model';
+
+@Injectable({ providedIn: 'root' })
+export class LiquidacionesService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/api/liquidaciones`;
+  private prestadores$?: Observable<Prestador[]>;
+
+  listar(filtro: FiltroLiquidaciones): Observable<Pagina<Liquidacion>> {
+    let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
+    if (filtro.busqueda?.trim()) {
+      params = params.set('busqueda', filtro.busqueda.trim());
+    }
+    if (filtro.anio) {
+      params = params.set('anio', filtro.anio);
+    }
+    if (filtro.idPrestador) {
+      params = params.set('idPrestador', filtro.idPrestador);
+    }
+    return this.http.get<Pagina<Liquidacion>>(this.url, { params });
+  }
+
+  anios(): Observable<number[]> {
+    return this.http.get<number[]>(`${this.url}/anios`);
+  }
+
+  /** Se guarda la lista: los prestadores no se modifican desde esta aplicación. */
+  prestadores(): Observable<Prestador[]> {
+    this.prestadores$ ??= this.http.get<Prestador[]>(`${this.url}/prestadores`).pipe(shareReplay(1));
+    return this.prestadores$;
+  }
+
+  obtener(idLiquidacion: number): Observable<Liquidacion> {
+    return this.http.get<Liquidacion>(`${this.url}/${idLiquidacion}`);
+  }
+
+  crear(datos: LiquidacionDatos): Observable<Liquidacion> {
+    return this.http.post<Liquidacion>(this.url, datos);
+  }
+
+  actualizar(idLiquidacion: number, datos: LiquidacionDatos): Observable<Liquidacion> {
+    return this.http.put<Liquidacion>(`${this.url}/${idLiquidacion}`, datos);
+  }
+
+  /** Borra la liquidación con todos sus renglones. */
+  eliminar(idLiquidacion: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${idLiquidacion}`);
+  }
+
+  renglones(idLiquidacion: number, busqueda?: string): Observable<Renglon[]> {
+    const params = busqueda?.trim() ? new HttpParams().set('busqueda', busqueda.trim()) : undefined;
+    return this.http.get<Renglon[]>(`${this.url}/${idLiquidacion}/renglones`, { params });
+  }
+
+  /** Beneficiario, práctica y valor sugerido para un renglón, sin guardar nada. */
+  calcular(nroDoc: string, codigo: string, tipoCalculo: number): Observable<CalculoRenglon> {
+    const params = new HttpParams().set('nroDoc', nroDoc).set('codigo', codigo).set('tipoCalculo', tipoCalculo);
+    return this.http.get<CalculoRenglon>(`${this.url}/calculo`, { params });
+  }
+
+  crearRenglon(idLiquidacion: number, datos: RenglonDatos): Observable<Renglon> {
+    return this.http.post<Renglon>(`${this.url}/${idLiquidacion}/renglones`, datos);
+  }
+
+  actualizarRenglon(idLiquidacion: number, idRenglon: number, datos: RenglonDatos): Observable<Renglon> {
+    return this.http.put<Renglon>(`${this.url}/${idLiquidacion}/renglones/${idRenglon}`, datos);
+  }
+
+  eliminarRenglon(idLiquidacion: number, idRenglon: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${idLiquidacion}/renglones/${idRenglon}`);
+  }
+}

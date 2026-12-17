@@ -1,0 +1,82 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/procesos/liquidaciones">Procesos Diarios / Liquidaciones</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar liquidación' : 'Nueva liquidación' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando liquidación…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Período</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="periodoMes">Mes <span class="requerido">*</span></label>
+          <select id="periodoMes" formControlName="periodoMes" [class.invalido]="invalido('periodoMes')">
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (m of meses; track m; let i = $index) {
+              <option [ngValue]="i + 1">{{ m }}</option>
+            }
+          </select>
+          @if (invalido('periodoMes')) {
+            <span class="ayuda-error">Elegí el mes.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="periodoAnio">Año <span class="requerido">*</span></label>
+          <input id="periodoAnio" type="number" formControlName="periodoAnio" min="2000" max="2100" class="numero" [class.invalido]="invalido('periodoAnio')" />
+          @if (invalido('periodoAnio')) {
+            <span class="ayuda-error">Ingresá un año entre 2000 y 2100.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="titulo">Título</label>
+          <input id="titulo" formControlName="titulo" maxlength="50" autocomplete="off" [placeholder]="tituloSugerido()" [class.invalido]="invalido('titulo')" />
+          @if (invalido('titulo')) {
+            <span class="ayuda-error">Hasta 50 caracteres.</span>
+          } @else {
+            <span class="ayuda">Si lo dejás vacío se usa {{ tituloSugerido() }}.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Datos de la liquidación</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="idPrestador">Prestador <span class="requerido">*</span></label>
+          <select id="idPrestador" formControlName="idPrestador" [class.invalido]="invalido('idPrestador')">
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (p of prestadores(); track p.idPrestador) {
+              <option [ngValue]="p.idPrestador">{{ p.nombre }}{{ p.cuit ? ' (' + p.cuit + ')' : '' }}</option>
+            }
+          </select>
+          @if (invalido('idPrestador')) {
+            <span class="ayuda-error">Elegí el prestador.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="fechaLiquidacion">Fecha de liquidación <span class="requerido">*</span></label>
+          <input id="fechaLiquidacion" type="date" formControlName="fechaLiquidacion" [class.invalido]="invalido('fechaLiquidacion')" />
+          @if (invalido('fechaLiquidacion')) {
+            <span class="ayuda-error">Ingresá la fecha.</span>
+          }
+        </div>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta y cargar renglones' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

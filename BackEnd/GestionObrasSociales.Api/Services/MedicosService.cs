@@ -52,6 +52,13 @@ public class MedicosService
             elementos.Select(x => ADto(x.Medico, x.Especialidad)).ToList(), total, pagina, tamanioPagina);
     }
 
+    /// <summary>Todos los médicos (código y nombre), para listas desplegables.</summary>
+    public async Task<IReadOnlyList<MedicoResumenDto>> ListarTodosAsync(CancellationToken ct) =>
+        await _db.Medicos.AsNoTracking()
+            .OrderBy(m => m.Nombre).ThenBy(m => m.Id)
+            .Select(m => new MedicoResumenDto(m.Id, m.Nombre))
+            .ToListAsync(ct);
+
     public async Task<MedicoDto?> ObtenerAsync(int idMedico, CancellationToken ct)
     {
         var x = await _db.Medicos.AsNoTracking()
