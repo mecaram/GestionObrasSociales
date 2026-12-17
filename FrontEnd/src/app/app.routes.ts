@@ -28,6 +28,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/prestadores/prestadores.routes').then((m) => m.PRESTADORES_ROUTES),
   },
   {
+    path: 'archivos/metodos-de-pago',
+    loadChildren: () => import('./features/metodos-de-pago/metodos-de-pago.routes').then((m) => m.METODOS_PAGO_ROUTES),
+  },
+  {
     path: 'procesos/liquidaciones',
     loadChildren: () => import('./features/liquidaciones/liquidaciones.routes').then((m) => m.LIQUIDACIONES_ROUTES),
   },

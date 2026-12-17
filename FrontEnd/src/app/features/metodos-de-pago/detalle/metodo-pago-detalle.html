@@ -1,0 +1,38 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/metodos-de-pago">Archivos / Métodos de pago</a> / Consulta</p>
+      <h2>{{ metodo()?.nombre ?? 'Método de pago' }}</h2>
+    </div>
+    @if (metodo()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/metodos-de-pago">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando método de pago…</div>
+  } @else if (metodo(); as e) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del método de pago</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ e.idMetodoPago }}</dd></div>
+        <div><dt>Nombre</dt><dd>{{ e.nombre }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/metodos-de-pago">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

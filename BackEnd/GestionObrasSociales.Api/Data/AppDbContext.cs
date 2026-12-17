@@ -22,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<Prestador> Prestadores => Set<Prestador>();
     public DbSet<Liquidacion> Liquidaciones => Set<Liquidacion>();
     public DbSet<LiquidacionDetalle> LiquidacionesDetalle => Set<LiquidacionDetalle>();
+    public DbSet<MetodoPago> MetodosPago => Set<MetodoPago>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -162,6 +163,16 @@ public class AppDbContext : DbContext
             e.Property(d => d.IdMedico).HasColumnName("IdMedico");
 
             e.HasOne(d => d.Medico).WithMany().HasForeignKey(d => d.IdMedico);
+        });
+
+        modelBuilder.Entity<MetodoPago>(e =>
+        {
+            e.ToTable("MetodosDePago", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(m => m.Id).HasName("PK_MetodosDePago");
+
+            e.Property(m => m.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(m => m.Nombre).HasColumnName("Metodo").HasMaxLength(50);
         });
     }
 }

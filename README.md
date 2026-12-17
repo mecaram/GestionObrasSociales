@@ -105,6 +105,13 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
+| Archivos → Métodos de pago | `/archivos/metodos-de-pago` | `GET/POST /api/metodos-de-pago`, `GET/PUT/DELETE /api/metodos-de-pago/{idMetodoPago}`, `GET /api/metodos-de-pago/todos` |
+
+- Tabla `MetodosDePago` (`Id`, `Metodo`). El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`.
+- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). Ninguna otra tabla usa todavía los métodos de pago, así que la baja no tiene controles.
+
+| Módulo | Pantalla | API |
+|---|---|---|
 | Procesos Diarios → Liquidaciones | `/procesos/liquidaciones` | `GET/POST /api/liquidaciones`, `GET/PUT/DELETE /api/liquidaciones/{idLiquidacion}`, `GET/POST /api/liquidaciones/{idLiquidacion}/renglones`, `GET/PUT/DELETE /api/liquidaciones/{idLiquidacion}/renglones/{idRenglon}` |
 
 - Usa `Liquidaciones` (cabecera) y `LiquidacionesDetalle` (renglones). El prestador sale de `Prestadores`.

@@ -19,6 +19,7 @@ builder.Services.AddScoped<GruposService>();
 builder.Services.AddScoped<NomencladorService>();
 builder.Services.AddScoped<LiquidacionesService>();
 builder.Services.AddScoped<PrestadoresService>();
+builder.Services.AddScoped<MetodosPagoService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();

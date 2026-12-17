@@ -1,0 +1,107 @@
+using GestionObrasSociales.Api.Data;
+using GestionObrasSociales.Api.DTOs;
+using GestionObrasSociales.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace GestionObrasSociales.Api.Services;
+
+public class MetodosPagoService
+{
+    public const int TamanioPaginaMaximo = 100;
+
+    private readonly AppDbContext _db;
+
+    public MetodosPagoService(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<PaginaDto<MetodoPagoDto>> ListarAsync(string? busqueda, int pagina, int tamanioPagina, CancellationToken ct)
+    {
+        pagina = Math.Max(1, pagina);
+        tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
+
+        var consulta = _db.MetodosPago.AsNoTracking();
+
+        busqueda = busqueda?.Trim();
+        if (!string.IsNullOrEmpty(busqueda))
+        {
+            consulta = consulta.Where(m => m.Nombre != null && m.Nombre.Contains(busqueda));
+        }
+
+        var total = await consulta.CountAsync(ct);
+        var elementos = await ADto(consulta
+                .OrderBy(m => m.Nombre).ThenBy(m => m.Id)
+                .Skip((pagina - 1) * tamanioPagina)
+                .Take(tamanioPagina))
+            .ToListAsync(ct);
+
+        return new PaginaDto<MetodoPagoDto>(elementos, total, pagina, tamanioPagina);
+    }
+
+    /// <summary>Todos los métodos de pago, para listas desplegables.</summary>
+    public async Task<IReadOnlyList<MetodoPagoDto>> ListarTodosAsync(CancellationToken ct) =>
+        await ADto(_db.MetodosPago.AsNoTracking().OrderBy(m => m.Nombre)).ToListAsync(ct);
+
+    public async Task<MetodoPagoDto?> ObtenerAsync(int idMetodoPago, CancellationToken ct) =>
+        await ADto(_db.MetodosPago.AsNoTracking().Where(m => m.Id == idMetodoPago)).FirstOrDefaultAsync(ct);
+
+    public async Task<Resultado<MetodoPagoDto>> CrearAsync(MetodoPagoDatosDto datos, CancellationToken ct)
+    {
+        var nombre = datos.Nombre.Trim();
+        if (await ExisteNombreAsync(nombre, idActual: null, ct))
+        {
+            return NombreRepetido(nombre);
+        }
+
+        var metodo = new MetodoPago { Nombre = nombre };
+        _db.MetodosPago.Add(metodo);
+        await _db.SaveChangesAsync(ct);
+
+        return new Resultado<MetodoPagoDto>(ResultadoOperacion.Ok, new MetodoPagoDto(metodo.Id, metodo.Nombre));
+    }
+
+    public async Task<Resultado<MetodoPagoDto>> ActualizarAsync(int idMetodoPago, MetodoPagoDatosDto datos, CancellationToken ct)
+    {
+        var metodo = await _db.MetodosPago.FirstOrDefaultAsync(m => m.Id == idMetodoPago, ct);
+        if (metodo is null)
+        {
+            return new Resultado<MetodoPagoDto>(ResultadoOperacion.NoEncontrado);
+        }
+
+        var nombre = datos.Nombre.Trim();
+        if (await ExisteNombreAsync(nombre, idMetodoPago, ct))
+        {
+            return NombreRepetido(nombre);
+        }
+
+        metodo.Nombre = nombre;
+        await _db.SaveChangesAsync(ct);
+
+        return new Resultado<MetodoPagoDto>(ResultadoOperacion.Ok, new MetodoPagoDto(metodo.Id, metodo.Nombre));
+    }
+
+    /// <summary>Ninguna tabla usa todavía los métodos de pago, así que la baja no tiene controles.</summary>
+    public async Task<ResultadoOperacion> EliminarAsync(int idMetodoPago, CancellationToken ct)
+    {
+        var metodo = await _db.MetodosPago.FirstOrDefaultAsync(m => m.Id == idMetodoPago, ct);
+        if (metodo is null)
+        {
+            return ResultadoOperacion.NoEncontrado;
+        }
+
+        _db.MetodosPago.Remove(metodo);
+        await _db.SaveChangesAsync(ct);
+        return ResultadoOperacion.Ok;
+    }
+
+    /// <summary>La columna usa una intercalación que no distingue mayúsculas, así que la comparación tampoco.</summary>
+    private Task<bool> ExisteNombreAsync(string nombre, int? idActual, CancellationToken ct) =>
+        _db.MetodosPago.AnyAsync(m => m.Nombre == nombre && m.Id != idActual, ct);
+
+    private static Resultado<MetodoPagoDto> NombreRepetido(string nombre) =>
+        new(ResultadoOperacion.YaExiste, Detalle: $"Ya existe un método de pago llamado \"{nombre}\".");
+
+    private static IQueryable<MetodoPagoDto> ADto(IQueryable<MetodoPago> consulta) =>
+        consulta.Select(m => new MetodoPagoDto(m.Id, m.Nombre));
+}

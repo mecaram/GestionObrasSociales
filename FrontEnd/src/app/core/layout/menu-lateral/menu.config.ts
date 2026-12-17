@@ -29,6 +29,7 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Grupos', ruta: '/archivos/grupos' },
       { etiqueta: 'Nomenclador', ruta: '/archivos/nomenclador' },
       { etiqueta: 'Prestadores', ruta: '/archivos/prestadores' },
+      { etiqueta: 'Métodos de pago', ruta: '/archivos/metodos-de-pago' },
     ],
   },
   {
