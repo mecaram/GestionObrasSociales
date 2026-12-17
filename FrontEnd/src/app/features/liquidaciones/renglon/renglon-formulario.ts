@@ -10,7 +10,17 @@ import { MedicoResumen } from '../../medicos/medico.model';
 import { CalculoRenglon, Renglon, TIPOS_CALCULO, TIPOS_PRESTACION } from '../liquidacion.model';
 import { LiquidacionesService } from '../liquidaciones.service';
 
-type CampoRenglon = 'fecha' | 'nroDoc' | 'idCodigo' | 'idMedico' | 'tipoPrestacion' | 'tipoCalculo' | 'cantidad' | 'valorUnitario';
+type CampoRenglon =
+  | 'fecha'
+  | 'nroDoc'
+  | 'idCodigo'
+  | 'nroComprobante'
+  | 'idMedico'
+  | 'tipoPrestacion'
+  | 'tipoCalculo'
+  | 'cantidad'
+  | 'valorUnitario'
+  | 'reintegrado';
 
 const PATRON_DOCUMENTO = /^\d{6,10}$/;
 const PATRON_CODIGO = /^\d{1,10}$/;
@@ -18,6 +28,7 @@ const PATRON_CODIGO = /^\d{1,10}$/;
 /**
  * Alta o modificación de un renglón. Al escribir el documento y el código muestra el beneficiario,
  * la práctica y el valor sugerido. Si el usuario no escribió un valor propio, se usa el sugerido.
+ * Número de comprobante e importe reintegrado son opcionales.
  */
 @Component({
   selector: 'app-renglon-formulario',
@@ -65,6 +76,8 @@ export class RenglonFormulario implements OnInit {
     tipoCalculo: this.fb.control<number>(1, Validators.required),
     cantidad: this.fb.control<number | null>(1, [Validators.required, Validators.min(1), Validators.max(9999)]),
     valorUnitario: ['', [validarImporte]],
+    nroComprobante: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(2147483647)]),
+    reintegrado: ['', [validarImporte]],
   });
 
   private readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.value });
@@ -97,6 +110,8 @@ export class RenglonFormulario implements OnInit {
           tipoCalculo: r.tipoCalculo ?? 1,
           cantidad: r.cantidad ?? 1,
           valorUnitario: importeParaEditar(r.valorUnitario),
+          nroComprobante: r.nroComprobante,
+          reintegrado: importeParaEditar(r.reintegrado),
         },
         { emitEvent: false },
       );
@@ -140,6 +155,8 @@ export class RenglonFormulario implements OnInit {
       tipoCalculo: v.tipoCalculo,
       cantidad: v.cantidad!,
       valorUnitario: leerImporte(v.valorUnitario),
+      nroComprobante: v.nroComprobante,
+      reintegrado: leerImporte(v.reintegrado),
     };
     const r = this.renglon();
     const operacion = r
@@ -171,6 +188,8 @@ export class RenglonFormulario implements OnInit {
     this.form.controls.idCodigo.reset('');
     this.form.controls.cantidad.reset(1);
     this.form.controls.valorUnitario.reset('');
+    this.form.controls.nroComprobante.reset(null);
+    this.form.controls.reintegrado.reset('');
     this.valorManual.set(false);
     this.calculo.update((c) => (c ? { ...c, practica: null, grupo: null, valorSugerido: 0 } : c));
     setTimeout(() => this.campoCodigo()?.nativeElement.focus());

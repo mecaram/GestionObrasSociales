@@ -1,6 +1,6 @@
 <form class="panel-renglon" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
   <div class="panel-renglon-encabezado">
-    <h3>{{ esEdicion() ? 'Modificar renglón' : 'Agregar renglón' }}</h3>
+    <h3>{{ esEdicion() ? 'Modificar detalle' : 'Agregar detalle' }}</h3>
     <button type="button" class="btn-icono" title="Cerrar" aria-label="Cerrar" (click)="cerrado.emit()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
@@ -69,6 +69,22 @@
             <span class="ayuda-error">No hay una práctica con ese código en el nomenclador.</span>
           }
         }
+      }
+    </div>
+
+    <div class="campo">
+      <label for="renglon-comprobante">Nro. de comprobante</label>
+      <input
+        id="renglon-comprobante"
+        type="number"
+        formControlName="nroComprobante"
+        min="1"
+        class="numero"
+        autocomplete="off"
+        [class.invalido]="invalido('nroComprobante')"
+      />
+      @if (invalido('nroComprobante')) {
+        <span class="ayuda-error">Ingresá un número entero mayor que cero.</span>
       }
     </div>
 
@@ -144,6 +160,21 @@
     </div>
 
     <div class="campo">
+      <label for="renglon-reintegrado">Importe reintegrado</label>
+      <input
+        id="renglon-reintegrado"
+        formControlName="reintegrado"
+        inputmode="decimal"
+        placeholder="0"
+        class="numero"
+        [class.invalido]="invalido('reintegrado')"
+      />
+      @if (invalido('reintegrado')) {
+        <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
+      }
+    </div>
+
+    <div class="campo">
       <span class="etiqueta-campo">Importe</span>
       <span class="importe-renglon">{{ importe() === null ? '—' : formatearImporte(importe()) }}</span>
     </div>
@@ -162,7 +193,7 @@
   <div class="acciones-formulario">
     <button type="button" class="btn btn-secundario" (click)="cerrado.emit()">{{ esEdicion() ? 'Cancelar' : 'Cerrar' }}</button>
     <button type="submit" class="btn btn-primario" [disabled]="guardando()">
-      {{ guardando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Agregar renglón' }}
+      {{ guardando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Agregar detalle' }}
     </button>
   </div>
 </form>

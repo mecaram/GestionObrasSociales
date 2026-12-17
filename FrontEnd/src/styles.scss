@@ -690,6 +690,10 @@ body {
 .tabla-renglones {
   .importe-fila {
     font-weight: 600;
+
+    .texto-secundario {
+      font-weight: 400;
+    }
   }
 
   .fila-activa,

@@ -85,7 +85,7 @@ export class LiquidacionDetalle {
     this.ultimaFecha.set(renglon.fecha);
     if (this.panel() !== 'nuevo') {
       this.panel.set(null);
-      this.mensaje.set(`Se modificó el renglón de ${renglon.beneficiario ?? renglon.nroDoc ?? ''}.`);
+      this.mensaje.set(`Se modificó el detalle de ${renglon.beneficiario ?? renglon.nroDoc ?? ''}.`);
     }
     this.cargarLiquidacion();
     this.cargarRenglones();
@@ -93,9 +93,9 @@ export class LiquidacionDetalle {
 
   protected async eliminarRenglon(renglon: Renglon): Promise<void> {
     const confirmado = await this.dialogo().abrir({
-      titulo: 'Quitar renglón',
-      mensaje: `¿Quitás la práctica ${renglon.idCodigo ?? ''} ${renglon.practica ?? ''} de ${renglon.beneficiario ?? ''} (${formatearImporte(renglon.importe)})?`,
-      textoConfirmar: 'Quitar',
+      titulo: 'Eliminar detalle',
+      mensaje: `¿Eliminás la práctica ${renglon.idCodigo ?? ''} ${renglon.practica ?? ''} de ${renglon.beneficiario ?? ''} (${formatearImporte(renglon.importe)})?`,
+      textoConfirmar: 'Eliminar',
       peligro: true,
     });
     if (!confirmado) {
@@ -109,7 +109,7 @@ export class LiquidacionDetalle {
         if (this.esPanelDe(renglon)) {
           this.panel.set(null);
         }
-        this.mensaje.set(`Se quitó el renglón de ${renglon.beneficiario ?? renglon.nroDoc ?? ''}.`);
+        this.mensaje.set(`Se eliminó el detalle de ${renglon.beneficiario ?? renglon.nroDoc ?? ''}.`);
         this.cargarLiquidacion();
         this.cargarRenglones();
       },

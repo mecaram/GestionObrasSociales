@@ -61,7 +61,9 @@ public record RenglonLiquidacionDto(
     decimal? ValorUnitario,
     decimal Importe,
     int? IdMedico,
-    string? Medico);
+    string? Medico,
+    int? NroComprobante,
+    decimal? Reintegrado);
 
 /// <summary>Datos que carga el usuario en un renglón. El resto (beneficiario, práctica, valores) lo completa la API.</summary>
 public class RenglonLiquidacionDatosDto
@@ -94,6 +96,13 @@ public class RenglonLiquidacionDatosDto
     /// <summary>Si se deja vacío, se usa el valor sugerido.</summary>
     [Range(typeof(decimal), "0", "922337203685477", ErrorMessage = "El valor unitario no puede ser negativo.")]
     public decimal? ValorUnitario { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "El número de comprobante debe ser mayor que cero.")]
+    public int? NroComprobante { get; set; }
+
+    /// <summary>Importe reintegrado; vacío si no hubo reintegro.</summary>
+    [Range(typeof(decimal), "0", "922337203685477", ErrorMessage = "El importe reintegrado no puede ser negativo.")]
+    public decimal? Reintegrado { get; set; }
 }
 
 /// <summary>

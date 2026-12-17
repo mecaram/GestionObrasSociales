@@ -272,11 +272,19 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasColumnType("varchar(80)")
                         .HasColumnName("Nombre");
 
+                    b.Property<int?>("NroComprobante")
+                        .HasColumnType("int")
+                        .HasColumnName("NroComprobante");
+
                     b.Property<string>("NroDoc")
                         .HasMaxLength(10)
                         .IsUnicode(false)
                         .HasColumnType("varchar(10)")
                         .HasColumnName("NroDoc");
+
+                    b.Property<decimal?>("Reintegrado")
+                        .HasColumnType("money")
+                        .HasColumnName("Reintegrado");
 
                     b.Property<decimal?>("SubTotalPrecioGastos")
                         .HasColumnType("money")

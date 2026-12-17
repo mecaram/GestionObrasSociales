@@ -30,6 +30,8 @@ public class LiquidacionDetalle
     public int? Cantidad { get; set; }
     public decimal? ValorUnitario { get; set; }
     public int? IdMedico { get; set; }
+    public int? NroComprobante { get; set; }
+    public decimal? Reintegrado { get; set; }
 
     public Medico? Medico { get; set; }
 }

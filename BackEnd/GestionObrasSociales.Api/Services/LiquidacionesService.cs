@@ -337,6 +337,8 @@ public class LiquidacionesService
         renglon.Fecha = datos.Fecha;
         renglon.IdMedico = datos.IdMedico;
         renglon.TipoPrestacion = tipoPrestacion;
+        renglon.NroComprobante = datos.NroComprobante;
+        renglon.Reintegrado = datos.Reintegrado is null ? null : Math.Round(datos.Reintegrado.Value, 2);
         renglon.Cantidad = datos.Cantidad;
         renglon.ValorUnitario = datos.ValorUnitario
             ?? (renglon.SubTotalPrecioHonorarios ?? 0) + (renglon.SubTotalPrecioGastos ?? 0);
@@ -409,5 +411,7 @@ public class LiquidacionesService
             d.ValorUnitario,
             (d.Cantidad ?? 0) * (d.ValorUnitario ?? 0),
             d.IdMedico,
-            d.Medico != null ? d.Medico.Nombre : null));
+            d.Medico != null ? d.Medico.Nombre : null,
+            d.NroComprobante,
+            d.Reintegrado));
 }

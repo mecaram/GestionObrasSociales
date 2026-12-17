@@ -61,6 +61,9 @@ export interface Renglon {
   idMedico: number | null;
   /** null si el médico no existe en la tabla de médicos. */
   medico: string | null;
+  nroComprobante: number | null;
+  /** Importe reintegrado; null si no hubo reintegro. */
+  reintegrado: number | null;
 }
 
 /** Datos que carga el usuario en un renglón; el resto lo completa la API. */
@@ -74,6 +77,8 @@ export interface RenglonDatos {
   cantidad: number;
   /** Vacío: la API usa el valor sugerido. */
   valorUnitario: number | null;
+  nroComprobante: number | null;
+  reintegrado: number | null;
 }
 
 /** Lo que la API completa para un renglón y el valor unitario sugerido. */
