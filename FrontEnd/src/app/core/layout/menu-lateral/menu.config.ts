@@ -28,7 +28,6 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Especialidades', ruta: '/archivos/especialidades' },
       { etiqueta: 'Grupos', ruta: '/archivos/grupos' },
       { etiqueta: 'Nomenclador', ruta: '/archivos/nomenclador' },
-      { etiqueta: 'Nomenclador Odontológico', ruta: '/archivos/nomenclador-odontologico' },
     ],
   },
   { id: 'procesos-diarios', etiqueta: 'Procesos Diarios', icono: 'procesos', opciones: [] },

@@ -88,18 +88,11 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 |---|---|---|
 | Archivos → Nomenclador | `/archivos/nomenclador` | `GET/POST /api/nomenclador`, `GET/PUT/DELETE /api/nomenclador/{idPractica}` |
 
-- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `idGrupo`, `repetidos=true` (solo códigos repetidos), `pagina` y `tamanioPagina`.
+- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `idGrupo`, `tipoPractica`, `repetidos=true` (solo códigos repetidos), `pagina` y `tamanioPagina`.
+- Tipo de práctica obligatorio: `Medica` u `Odontologica` (se guarda sin tilde; en pantalla se muestra con tilde).
 - Honorarios y gastos son **unidades**, no pesos; se guardan con hasta 2 decimales y vacío se guarda como `0`.
 - La tabla tiene códigos repetidos heredados. Cada práctica se maneja por su `Id`, el listado los marca, y no se pueden crear códigos repetidos nuevos (`409`).
 - La baja, o el cambio de código, se rechaza (`409`) si dejaría liquidaciones con un código que ya no está en el nomenclador. Si otra práctica tiene el mismo código, se permite.
-
-| Módulo | Pantalla | API |
-|---|---|---|
-| Archivos → Nomenclador Odontológico | `/archivos/nomenclador-odontologico` | `GET/POST /api/nomenclador-odontologico`, `GET/PUT/DELETE /api/nomenclador-odontologico/{idPractica}` |
-
-- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `pagina` y `tamanioPagina`.
-- `Total` (Arancel + Diferenciado) y `Fecha` (última modificación) los calcula la API al guardar.
-- No se permiten códigos repetidos (`409`). La baja no tiene control de movimientos: no hay tablas de liquidaciones odontológicas.
 
 ## Ejecutar
 

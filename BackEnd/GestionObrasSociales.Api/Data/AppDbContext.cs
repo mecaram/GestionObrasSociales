@@ -19,7 +19,6 @@ public class AppDbContext : DbContext
     public DbSet<Especialidad> Especialidades => Set<Especialidad>();
     public DbSet<Grupo> Grupos => Set<Grupo>();
     public DbSet<PracticaNomenclador> Nomenclador => Set<PracticaNomenclador>();
-    public DbSet<PracticaOdontologica> NomencladorOdontologico => Set<PracticaOdontologica>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -100,21 +99,6 @@ public class AppDbContext : DbContext
 
             // Sin clave foránea en la base: la relación existe solo en el modelo.
             e.HasOne(p => p.Grupo).WithMany().HasForeignKey(p => p.IdGrupo);
-        });
-
-        modelBuilder.Entity<PracticaOdontologica>(e =>
-        {
-            e.ToTable("NomencladorOdontologico", "dbo", t => t.ExcludeFromMigrations());
-
-            e.HasKey(p => p.Id).HasName("PK_NomencladorOdontologico");
-
-            e.Property(p => p.Id).HasColumnName("Id").UseIdentityColumn();
-            e.Property(p => p.Codigo).HasColumnName("Codigo").HasMaxLength(255);
-            e.Property(p => p.Nombre).HasColumnName("Nombre").HasMaxLength(255);
-            e.Property(p => p.Arancel).HasColumnName("Arancel").HasColumnType("money");
-            e.Property(p => p.Diferenciado).HasColumnName("Diferenciado").HasColumnType("money");
-            e.Property(p => p.Total).HasColumnName("Total").HasColumnType("money");
-            e.Property(p => p.Fecha).HasColumnName("Fecha").HasColumnType("datetime");
         });
     }
 }

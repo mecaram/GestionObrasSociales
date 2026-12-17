@@ -252,50 +252,6 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GestionObrasSociales.Api.Models.PracticaOdontologica", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("Id");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<decimal?>("Arancel")
-                        .HasColumnType("money")
-                        .HasColumnName("Arancel");
-
-                    b.Property<string>("Codigo")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("Codigo");
-
-                    b.Property<decimal?>("Diferenciado")
-                        .HasColumnType("money")
-                        .HasColumnName("Diferenciado");
-
-                    b.Property<DateTime?>("Fecha")
-                        .HasColumnType("datetime")
-                        .HasColumnName("Fecha");
-
-                    b.Property<string>("Nombre")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("Nombre");
-
-                    b.Property<decimal?>("Total")
-                        .HasColumnType("money")
-                        .HasColumnName("Total");
-
-                    b.HasKey("Id")
-                        .HasName("PK_NomencladorOdontologico");
-
-                    b.ToTable("NomencladorOdontologico", "dbo", t =>
-                        {
-                            t.ExcludeFromMigrations();
-                        });
-                });
-
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Medico", b =>
                 {
                     b.HasOne("GestionObrasSociales.Api.Models.Especialidad", "Especialidad")

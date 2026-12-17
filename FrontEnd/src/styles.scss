@@ -547,21 +547,3 @@ body {
 .select-ancho {
   max-width: 22rem;
 }
-
-/* Rótulo de un dato calculado que se muestra junto a los campos de un formulario. */
-.etiqueta-campo {
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.total-calculado {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 2.5rem;
-  padding: 0 0.75rem;
-  border: 1px dashed var(--menu-borde);
-  border-radius: 6px;
-  background: #f7f9fb;
-  font-weight: 600;
-}

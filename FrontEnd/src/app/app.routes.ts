@@ -23,12 +23,4 @@ export const routes: Routes = [
     path: 'archivos/nomenclador',
     loadChildren: () => import('./features/nomenclador/nomenclador.routes').then((m) => m.NOMENCLADOR_ROUTES),
   },
-  {
-    path: 'archivos/nomenclador-odontologico',
-    loadChildren: () =>
-      import('./features/nomenclador-odontologico/nomenclador-odontologico.routes').then(
-        (m) => m.NOMENCLADOR_ODONTOLOGICO_ROUTES,
-      ),
-  },
-  { path: '**', redirectTo: '' },
 ];
