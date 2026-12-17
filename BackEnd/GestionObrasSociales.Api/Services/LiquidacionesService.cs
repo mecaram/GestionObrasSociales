@@ -67,12 +67,6 @@ public class LiquidacionesService
             .OrderByDescending(a => a)
             .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<PrestadorDto>> ListarPrestadoresAsync(CancellationToken ct) =>
-        await _db.Prestadores.AsNoTracking()
-            .OrderBy(p => p.Nombre)
-            .Select(p => new PrestadorDto(p.Id, p.Nombre, p.Cuit))
-            .ToListAsync(ct);
-
     public async Task<LiquidacionDto?> ObtenerAsync(int idLiquidacion, CancellationToken ct) =>
         await ADto(_db.Liquidaciones.AsNoTracking().Where(l => l.Id == idLiquidacion)).FirstOrDefaultAsync(ct);
 

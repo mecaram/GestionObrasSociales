@@ -1,0 +1,61 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/prestadores">Archivos / Prestadores</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar prestador' : 'Nuevo prestador' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando prestador…</div>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del prestador</h3>
+      <div class="campo">
+        <label for="nombre">Nombre <span class="requerido">*</span></label>
+        <input id="nombre" formControlName="nombre" maxlength="80" [class.invalido]="invalido('nombre')" />
+        @if (invalido('nombre')) {
+          <span class="ayuda-error">El nombre es obligatorio.</span>
+        } @else if (esEdicion && cantidadLiquidaciones() > 0) {
+          <span class="ayuda">
+            El cambio se verá en {{ cantidadLiquidaciones() === 1 ? 'su liquidación' : 'sus ' + cantidadLiquidaciones() + ' liquidaciones' }}.
+          </span>
+        }
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="cuit">CUIT <span class="requerido">*</span></label>
+        <input
+          id="cuit"
+          formControlName="cuit"
+          inputmode="numeric"
+          maxlength="13"
+          autocomplete="off"
+          placeholder="30-12345678-9"
+          [class.invalido]="invalido('cuit')"
+          (blur)="formatearCuit()"
+        />
+        @if (invalido('cuit')) {
+          <span class="ayuda-error">
+            {{ form.controls.cuit.hasError('required') ? 'El CUIT es obligatorio.' : 'CUIT inválido: revisá los 11 dígitos (el último es verificador).' }}
+          </span>
+        } @else {
+          <span class="ayuda">Con o sin guiones; se guarda como 30-12345678-9.</span>
+        }
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

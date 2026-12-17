@@ -1,3 +1,5 @@
+export type { Prestador } from '../prestadores/prestador.model';
+
 export interface Liquidacion {
   idLiquidacion: number;
   periodoMes: number | null;
@@ -28,12 +30,6 @@ export interface FiltroLiquidaciones {
   idPrestador?: number | null;
   pagina: number;
   tamanioPagina: number;
-}
-
-export interface Prestador {
-  idPrestador: number;
-  nombre: string | null;
-  cuit: string | null;
 }
 
 export interface Renglon {

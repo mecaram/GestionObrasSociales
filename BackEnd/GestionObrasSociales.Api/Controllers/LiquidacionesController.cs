@@ -35,10 +35,6 @@ public class LiquidacionesController : ControllerBase
     [HttpGet("anios")]
     public async Task<IReadOnlyList<int>> Anios(CancellationToken ct) => await _service.ListarAniosAsync(ct);
 
-    /// <summary>Prestadores, para listas desplegables.</summary>
-    [HttpGet("prestadores")]
-    public async Task<IReadOnlyList<PrestadorDto>> Prestadores(CancellationToken ct) => await _service.ListarPrestadoresAsync(ct);
-
     /// <summary>Tipos de prestación y de cálculo admitidos en los renglones.</summary>
     [HttpGet("tipos")]
     public object Tipos() => new

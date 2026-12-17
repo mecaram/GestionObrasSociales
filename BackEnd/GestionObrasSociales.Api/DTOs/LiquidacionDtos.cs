@@ -114,6 +114,3 @@ public record CalculoRenglonDto(
     int CantGastos,
     decimal SubTotalGastos,
     decimal ValorSugerido);
-
-/// <summary>Opción para listas desplegables.</summary>
-public record PrestadorDto(int IdPrestador, string? Nombre, string? Cuit);

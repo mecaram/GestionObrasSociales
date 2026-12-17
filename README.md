@@ -97,10 +97,18 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
+| Archivos → Prestadores | `/archivos/prestadores` | `GET/POST /api/prestadores`, `GET/PUT/DELETE /api/prestadores/{idPrestador}`, `GET /api/prestadores/todos` |
+
+- El listado admite `busqueda` (por CUIT si son dígitos o guiones, si no por nombre), `pagina` y `tamanioPagina`, y muestra cuántas liquidaciones tiene cada prestador.
+- Nombre y CUIT obligatorios. El CUIT se valida (11 dígitos y dígito verificador), se acepta con o sin guiones y se guarda como `30-12345678-9`. No se permiten CUIT repetidos (`409`).
+- La baja se rechaza (`409`) si el prestador tiene liquidaciones.
+
+| Módulo | Pantalla | API |
+|---|---|---|
 | Procesos Diarios → Liquidaciones | `/procesos/liquidaciones` | `GET/POST /api/liquidaciones`, `GET/PUT/DELETE /api/liquidaciones/{idLiquidacion}`, `GET/POST /api/liquidaciones/{idLiquidacion}/renglones`, `GET/PUT/DELETE /api/liquidaciones/{idLiquidacion}/renglones/{idRenglon}` |
 
-- Usa `Liquidaciones` (cabecera), `LiquidacionesDetalle` (renglones) y `Prestadores` (solo lectura).
-- El listado admite `busqueda` (por título), `anio`, `idPrestador`, `pagina` y `tamanioPagina`, y muestra la cantidad de renglones y el total. Auxiliares: `GET /api/liquidaciones/anios`, `/prestadores` y `/tipos`, y `GET /api/medicos/todos`.
+- Usa `Liquidaciones` (cabecera) y `LiquidacionesDetalle` (renglones). El prestador sale de `Prestadores`.
+- El listado admite `busqueda` (por título), `anio`, `idPrestador`, `pagina` y `tamanioPagina`, y muestra la cantidad de renglones y el total. Auxiliares: `GET /api/liquidaciones/anios` y `/tipos`, `GET /api/prestadores/todos` y `GET /api/medicos/todos`.
 - Cabecera: mes, año, prestador y fecha obligatorios. Si el título queda vacío se arma con el período (`Noviembre/2026`). La baja borra la liquidación con todos sus renglones, en una transacción.
 - Renglón: se cargan fecha, documento, código de práctica, médico, prestación (`AMBULATORIO`/`INTERNACION`), tipo de cálculo (1 = honorarios y gastos, 2 = solo honorarios, 3 = solo gastos), cantidad y valor unitario. La API completa y copia en el renglón el beneficiario, la práctica, el grupo y los valores, para que la liquidación no cambie si después se modifican esas tablas.
 - **Importe del renglón = Cantidad × Valor unitario.** El total de la liquidación es la suma de los importes.

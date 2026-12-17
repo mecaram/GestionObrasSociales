@@ -1,8 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../../shared/pagina';
+import { PrestadoresService } from '../prestadores/prestadores.service';
 import {
   CalculoRenglon,
   FiltroLiquidaciones,
@@ -17,7 +18,7 @@ import {
 export class LiquidacionesService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/api/liquidaciones`;
-  private prestadores$?: Observable<Prestador[]>;
+  private readonly prestadoresService = inject(PrestadoresService);
 
   listar(filtro: FiltroLiquidaciones): Observable<Pagina<Liquidacion>> {
     let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
@@ -37,10 +38,9 @@ export class LiquidacionesService {
     return this.http.get<number[]>(`${this.url}/anios`);
   }
 
-  /** Se guarda la lista: los prestadores no se modifican desde esta aplicación. */
+  /** Viene de Prestadores, que descarta la lista guardada cuando se modifica un prestador. */
   prestadores(): Observable<Prestador[]> {
-    this.prestadores$ ??= this.http.get<Prestador[]>(`${this.url}/prestadores`).pipe(shareReplay(1));
-    return this.prestadores$;
+    return this.prestadoresService.todos();
   }
 
   obtener(idLiquidacion: number): Observable<Liquidacion> {

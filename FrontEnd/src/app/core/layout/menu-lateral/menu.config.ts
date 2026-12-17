@@ -28,6 +28,7 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Especialidades', ruta: '/archivos/especialidades' },
       { etiqueta: 'Grupos', ruta: '/archivos/grupos' },
       { etiqueta: 'Nomenclador', ruta: '/archivos/nomenclador' },
+      { etiqueta: 'Prestadores', ruta: '/archivos/prestadores' },
     ],
   },
   {

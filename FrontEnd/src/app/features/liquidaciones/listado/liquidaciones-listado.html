@@ -32,7 +32,7 @@
           }
         </select>
       </div>
-      @if (prestadores().length > 1) {
+      @if (prestadores().length > 1 || prestador.value) {
         <div class="campo">
           <label for="prestador">Prestador</label>
           <select id="prestador" class="select-ancho" [formControl]="prestador">

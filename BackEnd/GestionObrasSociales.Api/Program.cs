@@ -18,6 +18,7 @@ builder.Services.AddScoped<EspecialidadesService>();
 builder.Services.AddScoped<GruposService>();
 builder.Services.AddScoped<NomencladorService>();
 builder.Services.AddScoped<LiquidacionesService>();
+builder.Services.AddScoped<PrestadoresService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
