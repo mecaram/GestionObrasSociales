@@ -9,6 +9,8 @@ import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
 import { MedicoResumen } from '../../medicos/medico.model';
 import { MedicosService } from '../../medicos/medicos.service';
+import { MetodoPago } from '../../metodos-de-pago/metodo-pago.model';
+import { MetodosPagoService } from '../../metodos-de-pago/metodos-de-pago.service';
 import { Liquidacion, Renglon, descripcionTipoPrestacion, nombrePeriodo } from '../liquidacion.model';
 import { LiquidacionesService } from '../liquidaciones.service';
 import { RenglonFormulario } from '../renglon/renglon-formulario';
@@ -48,6 +50,11 @@ export class LiquidacionDetalle {
   protected readonly medicos = toSignal(inject(MedicosService).todos().pipe(catchError(() => of<MedicoResumen[]>([]))), {
     initialValue: [] as MedicoResumen[],
   });
+
+  protected readonly metodosPago = toSignal(
+    inject(MetodosPagoService).todos().pipe(catchError(() => of<MetodoPago[]>([]))),
+    { initialValue: [] as MetodoPago[] },
+  );
 
   constructor() {
     this.cargarLiquidacion(true);

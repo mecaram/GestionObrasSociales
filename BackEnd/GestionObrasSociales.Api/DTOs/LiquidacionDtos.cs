@@ -63,7 +63,10 @@ public record RenglonLiquidacionDto(
     int? IdMedico,
     string? Medico,
     int? NroComprobante,
-    decimal? Reintegrado);
+    decimal? Reintegrado,
+    int? IdMetodoPago,
+    // null si no tiene método de pago o si no existe en la tabla de métodos de pago.
+    string? MetodoPago);
 
 /// <summary>Datos que carga el usuario en un renglón. El resto (beneficiario, práctica, valores) lo completa la API.</summary>
 public class RenglonLiquidacionDatosDto
@@ -103,6 +106,9 @@ public class RenglonLiquidacionDatosDto
     /// <summary>Importe reintegrado; vacío si no hubo reintegro.</summary>
     [Range(typeof(decimal), "0", "922337203685477", ErrorMessage = "El importe reintegrado no puede ser negativo.")]
     public decimal? Reintegrado { get; set; }
+
+    /// <summary>Opcional; si se envía, tiene que existir en la tabla de métodos de pago.</summary>
+    public int? IdMetodoPago { get; set; }
 }
 
 /// <summary>

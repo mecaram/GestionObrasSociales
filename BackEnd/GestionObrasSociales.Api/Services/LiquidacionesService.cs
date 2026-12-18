@@ -290,6 +290,11 @@ public class LiquidacionesService
             return Invalido("El tipo de prestación debe ser Ambulatorio o Internación.");
         }
 
+
+        if (datos.IdMetodoPago is not null && !await _db.MetodosPago.AnyAsync(m => m.Id == datos.IdMetodoPago, ct))
+        {
+            return Invalido("El método de pago elegido no existe.");
+        }
         if (!await _db.Medicos.AnyAsync(m => m.Id == datos.IdMedico, ct))
         {
             return Invalido("El médico elegido no existe.");
@@ -338,6 +343,7 @@ public class LiquidacionesService
         renglon.IdMedico = datos.IdMedico;
         renglon.TipoPrestacion = tipoPrestacion;
         renglon.NroComprobante = datos.NroComprobante;
+        renglon.IdMetodoPago = datos.IdMetodoPago;
         renglon.Reintegrado = datos.Reintegrado is null ? null : Math.Round(datos.Reintegrado.Value, 2);
         renglon.Cantidad = datos.Cantidad;
         renglon.ValorUnitario = datos.ValorUnitario
@@ -413,5 +419,7 @@ public class LiquidacionesService
             d.IdMedico,
             d.Medico != null ? d.Medico.Nombre : null,
             d.NroComprobante,
-            d.Reintegrado));
+            d.Reintegrado,
+            d.IdMetodoPago,
+            d.MetodoPago != null ? d.MetodoPago.Nombre : null));
 }

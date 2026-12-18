@@ -50,6 +50,7 @@
       <app-renglon-formulario
         [idLiquidacion]="l.idLiquidacion"
         [medicos]="medicos()"
+        [metodosPago]="metodosPago()"
         [fechaInicial]="ultimaFecha()"
         (guardado)="alGuardar($event)"
         (cerrado)="panel.set(null)"
@@ -125,6 +126,9 @@
                   @if (r.reintegrado !== null) {
                     <span class="texto-secundario" title="Importe reintegrado">Reint. {{ formatearImporte(r.reintegrado) }}</span>
                   }
+                  @if (r.metodoPago) {
+                    <span class="texto-secundario" title="Método de pago">{{ r.metodoPago }}</span>
+                  }
                 </td>
                 <td class="col-acciones">
                   <button type="button" class="btn-icono" title="Modificar detalle" [attr.aria-label]="'Modificar detalle de ' + r.beneficiario" (click)="abrirEdicion(r)">
@@ -148,6 +152,7 @@
                       [idLiquidacion]="l.idLiquidacion"
                       [renglon]="renglonEnEdicion()"
                       [medicos]="medicos()"
+                      [metodosPago]="metodosPago()"
                       (guardado)="alGuardar($event)"
                       (cerrado)="panel.set(null)"
                     />

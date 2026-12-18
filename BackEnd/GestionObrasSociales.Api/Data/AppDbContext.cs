@@ -163,8 +163,10 @@ public class AppDbContext : DbContext
             e.Property(d => d.IdMedico).HasColumnName("IdMedico");
             e.Property(d => d.NroComprobante).HasColumnName("NroComprobante");
             e.Property(d => d.Reintegrado).HasColumnName("Reintegrado").HasColumnType("money");
+            e.Property(d => d.IdMetodoPago).HasColumnName("IdMetodoDePago");
 
             e.HasOne(d => d.Medico).WithMany().HasForeignKey(d => d.IdMedico);
+            e.HasOne(d => d.MetodoPago).WithMany().HasForeignKey(d => d.IdMetodoPago);
         });
 
         modelBuilder.Entity<MetodoPago>(e =>

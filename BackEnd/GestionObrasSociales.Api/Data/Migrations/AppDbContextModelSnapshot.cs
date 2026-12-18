@@ -266,6 +266,10 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("IdMedico");
 
+                    b.Property<int?>("IdMetodoPago")
+                        .HasColumnType("int")
+                        .HasColumnName("IdMetodoDePago");
+
                     b.Property<string>("Nombre")
                         .HasMaxLength(80)
                         .IsUnicode(false)
@@ -324,6 +328,8 @@ namespace GestionObrasSociales.Api.Data.Migrations
                     b.HasIndex("IdLiquidacion");
 
                     b.HasIndex("IdMedico");
+
+                    b.HasIndex("IdMetodoPago");
 
                     b.ToTable("LiquidacionesDetalle", "dbo", t =>
                         {
@@ -488,7 +494,13 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("IdMedico");
 
+                    b.HasOne("GestionObrasSociales.Api.Models.MetodoPago", "MetodoPago")
+                        .WithMany()
+                        .HasForeignKey("IdMetodoPago");
+
                     b.Navigation("Medico");
+
+                    b.Navigation("MetodoPago");
                 });
 
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Medico", b =>

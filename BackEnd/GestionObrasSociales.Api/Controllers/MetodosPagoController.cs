@@ -56,7 +56,15 @@ public class MetodosPagoController : ControllerBase
     [HttpDelete("{idMetodoPago:int}")]
     public async Task<IActionResult> Eliminar(int idMetodoPago, CancellationToken ct)
     {
-        return await _service.EliminarAsync(idMetodoPago, ct) == ResultadoOperacion.NoEncontrado ? NoEncontrado() : NoContent();
+        return await _service.EliminarAsync(idMetodoPago, ct) switch
+        {
+            ResultadoOperacion.NoEncontrado => NoEncontrado(),
+            ResultadoOperacion.TieneMovimientos => Problem(
+                title: "No se puede dar de baja",
+                detail: "El método de pago se usa en detalles de liquidaciones.",
+                statusCode: StatusCodes.Status409Conflict),
+            _ => NoContent(),
+        };
     }
 
     private ObjectResult Error(Resultado<MetodoPagoDto> resultado) => resultado.Estado switch

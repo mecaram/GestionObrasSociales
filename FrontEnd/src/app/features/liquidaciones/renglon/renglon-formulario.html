@@ -23,19 +23,58 @@
     </div>
 
     <div class="campo">
-      <label for="renglon-documento">Documento del beneficiario <span class="requerido">*</span></label>
-      <input
-        #campoDocumento
-        id="renglon-documento"
-        formControlName="nroDoc"
-        inputmode="numeric"
-        maxlength="10"
-        autocomplete="off"
-        placeholder="Sin puntos"
-        [class.invalido]="invalido('nroDoc')"
-      />
-      @if (invalido('nroDoc')) {
-        <span class="ayuda-error">Entre 6 y 10 dígitos, sin puntos.</span>
+      <label for="renglon-documento">Beneficiario <span class="requerido">*</span></label>
+      <div class="autocompletar">
+        <input
+          #campoDocumento
+          id="renglon-documento"
+          formControlName="nroDoc"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="DNI o apellido y nombre"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="sugerencias-beneficiario"
+          [attr.aria-expanded]="buscadorBeneficiario.sugerencias().length > 0"
+          [attr.aria-activedescendant]="buscadorBeneficiario.indice() >= 0 ? 'beneficiario-' + buscadorBeneficiario.indice() : null"
+          [class.invalido]="invalido('nroDoc') && !beneficiarioPorNombre()"
+          (keydown)="buscadorBeneficiario.teclear($event)"
+          (focus)="buscadorBeneficiario.abrir()"
+          (blur)="buscadorBeneficiario.cerrar()"
+        />
+        @if (buscadorBeneficiario.sugerencias().length > 0) {
+          <ul id="sugerencias-beneficiario" class="sugerencias" role="listbox">
+            @for (b of buscadorBeneficiario.sugerencias(); track b.idBeneficiario; let i = $index) {
+              <li
+                [id]="'beneficiario-' + i"
+                role="option"
+                [class.activa]="i === buscadorBeneficiario.indice()"
+                [attr.aria-selected]="i === buscadorBeneficiario.indice()"
+                (mousedown)="$event.preventDefault(); buscadorBeneficiario.elegir(b)"
+                (mouseenter)="buscadorBeneficiario.indice.set(i)"
+              >
+                <span class="sugerencia-nombre">{{ b.nombre ?? 'Sin nombre' }}</span>
+                <span class="sugerencia-dato">{{ b.tipoDoc ?? 'DNI' }} {{ b.nroDoc }}</span>
+              </li>
+            }
+            @if (buscadorBeneficiario.hayMas()) {
+              <li class="sugerencia-mas" role="presentation">Hay más resultados: seguí escribiendo para acotar.</li>
+            }
+          </ul>
+        }
+      </div>
+      @if (beneficiarioPorNombre()) {
+        @if (buscadorBeneficiario.buscando()) {
+          <span class="ayuda">Buscando…</span>
+        } @else if (buscadorBeneficiario.sinCoincidencias()) {
+          <span class="ayuda-error">No hay beneficiarios con ese nombre.</span>
+        } @else if (form.controls.nroDoc.touched && buscadorBeneficiario.sugerencias().length === 0) {
+          <span class="ayuda-error">Elegí un beneficiario de la lista.</span>
+        } @else if (buscadorBeneficiario.sugerencias().length === 0) {
+          <span class="ayuda">Escribí al menos 3 letras del apellido o el nombre.</span>
+        }
+      } @else if (invalido('nroDoc')) {
+        <span class="ayuda-error">Ingresá el DNI (6 a 10 dígitos, sin puntos) o buscá por apellido y nombre.</span>
       } @else if (calculo(); as c) {
         @if (form.controls.nroDoc.valid) {
           @if (c.beneficiario) {
@@ -48,19 +87,58 @@
     </div>
 
     <div class="campo">
-      <label for="renglon-codigo">Código de práctica <span class="requerido">*</span></label>
-      <input
-        #campoCodigo
-        id="renglon-codigo"
-        formControlName="idCodigo"
-        inputmode="numeric"
-        maxlength="10"
-        autocomplete="off"
-        placeholder="Por ejemplo 420101"
-        [class.invalido]="invalido('idCodigo')"
-      />
-      @if (invalido('idCodigo')) {
-        <span class="ayuda-error">Solo dígitos, hasta 10.</span>
+      <label for="renglon-codigo">Práctica <span class="requerido">*</span></label>
+      <div class="autocompletar">
+        <input
+          #campoCodigo
+          id="renglon-codigo"
+          formControlName="idCodigo"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="Código o nombre de la práctica"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="sugerencias-practica"
+          [attr.aria-expanded]="buscadorPractica.sugerencias().length > 0"
+          [attr.aria-activedescendant]="buscadorPractica.indice() >= 0 ? 'practica-' + buscadorPractica.indice() : null"
+          [class.invalido]="invalido('idCodigo') && !practicaPorNombre()"
+          (keydown)="buscadorPractica.teclear($event)"
+          (focus)="buscadorPractica.abrir()"
+          (blur)="buscadorPractica.cerrar()"
+        />
+        @if (buscadorPractica.sugerencias().length > 0) {
+          <ul id="sugerencias-practica" class="sugerencias" role="listbox">
+            @for (p of buscadorPractica.sugerencias(); track p.idPractica; let i = $index) {
+              <li
+                [id]="'practica-' + i"
+                role="option"
+                [class.activa]="i === buscadorPractica.indice()"
+                [attr.aria-selected]="i === buscadorPractica.indice()"
+                (mousedown)="$event.preventDefault(); buscadorPractica.elegir(p)"
+                (mouseenter)="buscadorPractica.indice.set(i)"
+              >
+                <span class="sugerencia-nombre">{{ p.nombre ?? 'Sin nombre' }}</span>
+                <span class="sugerencia-dato">{{ p.codigo }}{{ p.grupo ? ' · ' + p.grupo : '' }}</span>
+              </li>
+            }
+            @if (buscadorPractica.hayMas()) {
+              <li class="sugerencia-mas" role="presentation">Hay más resultados: seguí escribiendo para acotar.</li>
+            }
+          </ul>
+        }
+      </div>
+      @if (practicaPorNombre()) {
+        @if (buscadorPractica.buscando()) {
+          <span class="ayuda">Buscando…</span>
+        } @else if (buscadorPractica.sinCoincidencias()) {
+          <span class="ayuda-error">No hay prácticas con ese nombre.</span>
+        } @else if (form.controls.idCodigo.touched && buscadorPractica.sugerencias().length === 0) {
+          <span class="ayuda-error">Elegí una práctica de la lista.</span>
+        } @else if (buscadorPractica.sugerencias().length === 0) {
+          <span class="ayuda">Escribí al menos 3 letras del nombre.</span>
+        }
+      } @else if (invalido('idCodigo')) {
+        <span class="ayuda-error">Ingresá el código (solo dígitos, hasta 10) o buscá por nombre.</span>
       } @else if (calculo(); as c) {
         @if (form.controls.idCodigo.valid) {
           @if (c.practica) {
@@ -73,24 +151,17 @@
     </div>
 
     <div class="campo">
-      <label for="renglon-comprobante">Nro. de comprobante</label>
-      <input
-        id="renglon-comprobante"
-        type="number"
-        formControlName="nroComprobante"
-        min="1"
-        class="numero"
-        autocomplete="off"
-        [class.invalido]="invalido('nroComprobante')"
-      />
-      @if (invalido('nroComprobante')) {
-        <span class="ayuda-error">Ingresá un número entero mayor que cero.</span>
-      }
+      <label for="renglon-calculo">Se liquida <span class="requerido">*</span></label>
+      <select id="renglon-calculo" formControlName="tipoCalculo">
+        @for (t of tiposCalculo; track t.valor) {
+          <option [ngValue]="t.valor">{{ t.descripcion }}</option>
+        }
+      </select>
     </div>
 
     <div class="campo campo-ancho">
       <label for="renglon-medico">Médico <span class="requerido">*</span></label>
-      <select id="renglon-medico" formControlName="idMedico" [class.invalido]="invalido('idMedico')">
+      <select #campoMedico id="renglon-medico" formControlName="idMedico" [class.invalido]="invalido('idMedico')">
         <option [ngValue]="null" disabled>Seleccioná…</option>
         @for (m of medicos(); track m.idMedico) {
           <option [ngValue]="m.idMedico">{{ m.nombre }}</option>
@@ -115,15 +186,6 @@
       @if (invalido('tipoPrestacion')) {
         <span class="ayuda-error">Elegí el tipo de prestación.</span>
       }
-    </div>
-
-    <div class="campo">
-      <label for="renglon-calculo">Se liquida <span class="requerido">*</span></label>
-      <select id="renglon-calculo" formControlName="tipoCalculo">
-        @for (t of tiposCalculo; track t.valor) {
-          <option [ngValue]="t.valor">{{ t.descripcion }}</option>
-        }
-      </select>
     </div>
   </div>
 
@@ -160,6 +222,42 @@
     </div>
 
     <div class="campo">
+      <span class="etiqueta-campo">Importe</span>
+      <span class="importe-renglon">{{ importe() === null ? '—' : formatearImporte(importe()) }}</span>
+    </div>
+  </div>
+
+  <div class="grilla grilla-importes">
+    <div class="campo">
+      <label for="renglon-metodo">Método de pago</label>
+      <select id="renglon-metodo" formControlName="idMetodoPago">
+        <option [ngValue]="null">Sin especificar</option>
+        @for (m of metodosPago(); track m.idMetodoPago) {
+          <option [ngValue]="m.idMetodoPago">{{ m.nombre }}</option>
+        }
+      </select>
+      @if (metodoInexistente() !== null && form.controls.idMetodoPago.value === null) {
+        <span class="ayuda">El método de pago registrado (código {{ metodoInexistente() }}) no existe.</span>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="renglon-comprobante">Nro. de comprobante</label>
+      <input
+        id="renglon-comprobante"
+        type="number"
+        formControlName="nroComprobante"
+        min="1"
+        class="numero"
+        autocomplete="off"
+        [class.invalido]="invalido('nroComprobante')"
+      />
+      @if (invalido('nroComprobante')) {
+        <span class="ayuda-error">Ingresá un número entero mayor que cero.</span>
+      }
+    </div>
+
+    <div class="campo">
       <label for="renglon-reintegrado">Importe reintegrado</label>
       <input
         id="renglon-reintegrado"
@@ -172,11 +270,6 @@
       @if (invalido('reintegrado')) {
         <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
       }
-    </div>
-
-    <div class="campo">
-      <span class="etiqueta-campo">Importe</span>
-      <span class="importe-renglon">{{ importe() === null ? '—' : formatearImporte(importe()) }}</span>
     </div>
   </div>
 

@@ -32,6 +32,8 @@ public class LiquidacionDetalle
     public int? IdMedico { get; set; }
     public int? NroComprobante { get; set; }
     public decimal? Reintegrado { get; set; }
+    public int? IdMetodoPago { get; set; }
 
     public Medico? Medico { get; set; }
+    public MetodoPago? MetodoPago { get; set; }
 }

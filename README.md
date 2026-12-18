@@ -55,7 +55,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 |---|---|---|
 | Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{idBeneficiario}` |
 
-- El listado admite `busqueda` (por documento si son dígitos, si no por nombre), `tipo` (1 = Directo, 2 = No Directo), `pagina` y `tamanioPagina` (hasta 100).
+- El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `pagina` y `tamanioPagina` (hasta 100).
 - El número de documento no se puede repetir (`409`). Se puede modificar, salvo que el beneficiario tenga liquidaciones con el documento actual (`409`).
 - La baja se rechaza (`409`) si el documento figura en `LiquidacionesDetalle`.
 
@@ -89,7 +89,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 |---|---|---|
 | Archivos → Nomenclador | `/archivos/nomenclador` | `GET/POST /api/nomenclador`, `GET/PUT/DELETE /api/nomenclador/{idPractica}` |
 
-- El listado admite `busqueda` (por código si son dígitos, si no por nombre), `idGrupo`, `tipoPractica`, `repetidos=true` (solo códigos repetidos), `pagina` y `tamanioPagina`.
+- El listado admite `busqueda` (por código si son dígitos; si no, por nombre: cada palabra en cualquier orden), `idGrupo`, `tipoPractica`, `repetidos=true` (solo códigos repetidos), `pagina` y `tamanioPagina`.
 - Tipo de práctica obligatorio: `Medica` u `Odontologica` (se guarda sin tilde; en pantalla se muestra con tilde).
 - Honorarios y gastos son **unidades**, no pesos; se guardan con hasta 2 decimales y vacío se guarda como `0`.
 - La tabla tiene códigos repetidos heredados. Cada práctica se maneja por su `Id`, el listado los marca, y no se pueden crear códigos repetidos nuevos (`409`).
@@ -108,7 +108,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 | Archivos → Métodos de pago | `/archivos/metodos-de-pago` | `GET/POST /api/metodos-de-pago`, `GET/PUT/DELETE /api/metodos-de-pago/{idMetodoPago}`, `GET /api/metodos-de-pago/todos` |
 
 - Tabla `MetodosDePago` (`Id`, `Metodo`). El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`.
-- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). Ninguna otra tabla usa todavía los métodos de pago, así que la baja no tiene controles.
+- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). No se puede dar de baja un método usado en algún detalle de liquidación (`409`).
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -118,6 +118,8 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 - El listado admite `busqueda` (por título), `anio`, `idPrestador`, `pagina` y `tamanioPagina`, y muestra la cantidad de renglones y el total. Auxiliares: `GET /api/liquidaciones/anios` y `/tipos`, `GET /api/prestadores/todos` y `GET /api/medicos/todos`.
 - Cabecera: mes, año, prestador y fecha obligatorios. Si el título queda vacío se arma con el período (`Noviembre/2026`). La baja borra la liquidación con todos sus renglones, en una transacción.
 - Renglón (en pantalla, "detalle"): se cargan fecha, documento, código de práctica, médico, prestación (`AMBULATORIO`/`INTERNACION`), tipo de cálculo (1 = honorarios y gastos, 2 = solo honorarios, 3 = solo gastos), cantidad y valor unitario, y opcionalmente el número de comprobante (`NroComprobante`, entero mayor que cero) y el importe reintegrado (`Reintegrado`, no negativo; no se resta del total). La API completa y copia en el renglón el beneficiario, la práctica, el grupo y los valores, para que la liquidación no cambie si después se modifican esas tablas.
+- Método de pago del detalle (`IdMetodoDePago`, opcional): se relaciona con `MetodosDePago` (no hay clave foránea en la base; la API verifica que exista al guardar). Auxiliar: `GET /api/metodos-de-pago/todos`.
+- En el formulario del detalle, el beneficiario se busca por DNI o por apellido y nombre, y la práctica por código o por nombre: con letras aparece una lista de sugerencias (usa `GET /api/beneficiarios` y `GET /api/nomenclador` con `busqueda`).
 - **Importe del renglón = Cantidad × Valor unitario.** El total de la liquidación es la suma de los importes.
 - Valor sugerido: honorarios y/o gastos según el tipo de cálculo; cada uno es el valor por unidad del grupo (columna `D` si el beneficiario es Directo, `M` si no) por las unidades de la práctica en el nomenclador. `GET /api/liquidaciones/calculo?nroDoc=&codigo=&tipoCalculo=` lo devuelve sin guardar nada. Si el valor unitario se envía vacío, se usa el sugerido; el usuario puede cambiarlo.
 - Al modificar un renglón, los valores por unidad guardados se conservan salvo que cambien el documento, el código o el tipo de cálculo.

@@ -33,10 +33,19 @@ public class NomencladorService
         busqueda = busqueda?.Trim();
         if (!string.IsNullOrEmpty(busqueda))
         {
-            // Solo dígitos: busca por código (prefijo). Si no, por nombre (contiene).
-            consulta = busqueda.All(char.IsDigit)
-                ? consulta.Where(p => p.Codigo != null && p.Codigo.StartsWith(busqueda))
-                : consulta.Where(p => p.Nombre != null && p.Nombre.Contains(busqueda));
+            if (busqueda.All(char.IsDigit))
+            {
+                // Solo dígitos: busca por código (prefijo).
+                consulta = consulta.Where(p => p.Codigo != null && p.Codigo.StartsWith(busqueda));
+            }
+            else
+            {
+                // Por nombre: cada palabra tiene que estar en el nombre, en cualquier orden.
+                foreach (var palabra in busqueda.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    consulta = consulta.Where(p => p.Nombre != null && p.Nombre.Contains(palabra));
+                }
+            }
         }
 
         if (idGrupo is not null)

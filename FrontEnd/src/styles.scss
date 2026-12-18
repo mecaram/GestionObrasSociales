@@ -741,3 +741,55 @@ app-renglon-formulario {
 .campo-separado {
   margin-top: 1rem;
 }
+
+/* Campo con lista de sugerencias debajo (por ejemplo, buscar un beneficiario por nombre). */
+.autocompletar {
+  position: relative;
+}
+
+.sugerencias {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  min-width: 18rem;
+  max-height: 20rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow-y: auto;
+  border: 1px solid #cdd5df;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(31 58 95 / 0.15);
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    padding: 0.45rem 0.75rem;
+    cursor: pointer;
+
+    &.activa {
+      background: var(--menu-activo);
+    }
+  }
+
+  .sugerencia-nombre {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .sugerencia-dato {
+    font-size: 0.75rem;
+    color: #6b7785;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sugerencia-mas {
+    border-top: 1px solid #edf0f4;
+    font-size: 0.75rem;
+    color: #6b7785;
+    cursor: default;
+  }
+}

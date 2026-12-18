@@ -64,6 +64,9 @@ export interface Renglon {
   nroComprobante: number | null;
   /** Importe reintegrado; null si no hubo reintegro. */
   reintegrado: number | null;
+  idMetodoPago: number | null;
+  /** null si no tiene método de pago o si no existe en la tabla de métodos de pago. */
+  metodoPago: string | null;
 }
 
 /** Datos que carga el usuario en un renglón; el resto lo completa la API. */
@@ -79,6 +82,7 @@ export interface RenglonDatos {
   valorUnitario: number | null;
   nroComprobante: number | null;
   reintegrado: number | null;
+  idMetodoPago: number | null;
 }
 
 /** Lo que la API completa para un renglón y el valor unitario sugerido. */

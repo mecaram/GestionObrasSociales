@@ -81,13 +81,19 @@ public class MetodosPagoService
         return new Resultado<MetodoPagoDto>(ResultadoOperacion.Ok, new MetodoPagoDto(metodo.Id, metodo.Nombre));
     }
 
-    /// <summary>Ninguna tabla usa todavía los métodos de pago, así que la baja no tiene controles.</summary>
+    /// <summary>La baja se rechaza si algún detalle de liquidación usa el método de pago.</summary>
     public async Task<ResultadoOperacion> EliminarAsync(int idMetodoPago, CancellationToken ct)
     {
         var metodo = await _db.MetodosPago.FirstOrDefaultAsync(m => m.Id == idMetodoPago, ct);
         if (metodo is null)
         {
             return ResultadoOperacion.NoEncontrado;
+        }
+
+        // LiquidacionesDetalle no tiene clave foránea a MetodosDePago, por eso se verifica a mano.
+        if (await _db.LiquidacionesDetalle.AnyAsync(d => d.IdMetodoPago == idMetodoPago, ct))
+        {
+            return ResultadoOperacion.TieneMovimientos;
         }
 
         _db.MetodosPago.Remove(metodo);

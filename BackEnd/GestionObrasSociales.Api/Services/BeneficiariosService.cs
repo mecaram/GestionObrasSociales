@@ -29,10 +29,20 @@ public class BeneficiariosService
         busqueda = busqueda?.Trim();
         if (!string.IsNullOrEmpty(busqueda))
         {
-            // Solo dígitos: busca por documento (prefijo). Si no, por nombre (contiene).
-            consulta = busqueda.All(char.IsDigit)
-                ? consulta.Where(b => b.NroDoc.StartsWith(busqueda))
-                : consulta.Where(b => b.Nombre != null && b.Nombre.Contains(busqueda));
+            if (busqueda.All(char.IsDigit))
+            {
+                // Solo dígitos: busca por documento (prefijo).
+                consulta = consulta.Where(b => b.NroDoc.StartsWith(busqueda));
+            }
+            else
+            {
+                // Por nombre: cada palabra tiene que estar en el nombre, en cualquier orden
+                // ("alma brown" encuentra "Brown Alma Agustina").
+                foreach (var palabra in busqueda.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    consulta = consulta.Where(b => b.Nombre != null && b.Nombre.Contains(palabra));
+                }
+            }
         }
 
         if (tipo is not null)
