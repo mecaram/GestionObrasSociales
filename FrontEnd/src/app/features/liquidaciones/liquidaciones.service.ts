@@ -47,6 +47,16 @@ export class LiquidacionesService {
     return this.http.get<Liquidacion>(`${this.url}/${idLiquidacion}`);
   }
 
+  /** Dirección de la planilla Excel de la liquidación (la API la devuelve como archivo para descargar). */
+  urlExcel(idLiquidacion: number): string {
+    return `${this.url}/${idLiquidacion}/excel`;
+  }
+
+  /** Dirección de la orden de pago en PDF del reintegro de un renglón (solo si tiene importe reintegrado). */
+  urlOrdenPago(idLiquidacion: number, idRenglon: number): string {
+    return `${this.url}/${idLiquidacion}/renglones/${idRenglon}/orden-pago`;
+  }
+
   crear(datos: LiquidacionDatos): Observable<Liquidacion> {
     return this.http.post<Liquidacion>(this.url, datos);
   }

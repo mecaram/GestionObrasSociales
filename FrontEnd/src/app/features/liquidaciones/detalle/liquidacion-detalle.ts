@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { formatearImporte } from '../../../shared/importes';
 import { MedicoResumen } from '../../medicos/medico.model';
 import { MedicosService } from '../../medicos/medicos.service';
 import { MetodoPago } from '../../metodos-de-pago/metodo-pago.model';
+import { CampoOrden, ORDEN_INICIAL, Orden, ordenarRenglones } from './orden-renglones';
 import { MetodosPagoService } from '../../metodos-de-pago/metodos-de-pago.service';
 import { Liquidacion, Renglon, descripcionTipoPrestacion, nombrePeriodo } from '../liquidacion.model';
 import { LiquidacionesService } from '../liquidaciones.service';
@@ -37,7 +38,13 @@ export class LiquidacionDetalle {
   protected readonly idLiquidacion = Number(inject(ActivatedRoute).snapshot.paramMap.get('idLiquidacion'));
 
   protected readonly liquidacion = signal<Liquidacion | null>(null);
+  protected readonly urlExcel = () => this.api.urlExcel(this.idLiquidacion);
+  /** Renglón recién modificado con importe reintegrado: se ofrece su orden de pago junto al mensaje. */
+  protected readonly ordenDisponible = signal<Renglon | null>(null);
+  protected readonly urlOrdenPago = (renglon: Renglon) => this.api.urlOrdenPago(this.idLiquidacion, renglon.idRenglon);
   protected readonly renglones = signal<Renglon[]>([]);
+  protected readonly orden = signal<Orden>(ORDEN_INICIAL);
+  protected readonly renglonesOrdenados = computed(() => ordenarRenglones(this.renglones(), this.orden()));
   protected readonly cargando = signal(true);
   protected readonly cargandoRenglones = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -80,19 +87,32 @@ export class LiquidacionDetalle {
 
   protected abrirAlta(): void {
     this.mensaje.set(null);
+    this.ordenDisponible.set(null);
     this.panel.set('nuevo');
   }
 
   protected abrirEdicion(renglon: Renglon): void {
     this.mensaje.set(null);
+    this.ordenDisponible.set(null);
     this.panel.set(renglon);
   }
 
+
+  /** Clic en un título: ordena por esa columna, o invierte el sentido si ya estaba ordenada por ella. */
+  protected ordenarPor(campo: CampoOrden): void {
+    this.orden.update((o) => (o.campo === campo ? { campo, ascendente: !o.ascendente } : { campo, ascendente: true }));
+  }
+
+  protected sentidoOrden(campo: CampoOrden): 'ascending' | 'descending' | null {
+    const o = this.orden();
+    return o.campo === campo ? (o.ascendente ? 'ascending' : 'descending') : null;
+  }
   protected alGuardar(renglon: Renglon): void {
     this.ultimaFecha.set(renglon.fecha);
     if (this.panel() !== 'nuevo') {
       this.panel.set(null);
       this.mensaje.set(`Se modificó el detalle de ${renglon.beneficiario ?? renglon.nroDoc ?? ''}.`);
+      this.ordenDisponible.set(renglon.reintegrado ? renglon : null);
     }
     this.cargarLiquidacion();
     this.cargarRenglones();
@@ -110,6 +130,7 @@ export class LiquidacionDetalle {
     }
 
     this.mensaje.set(null);
+    this.ordenDisponible.set(null);
     this.error.set(null);
     this.api.eliminarRenglon(this.idLiquidacion, renglon.idRenglon).subscribe({
       next: () => {
@@ -144,6 +165,7 @@ export class LiquidacionDetalle {
     }
 
     this.mensaje.set(null);
+    this.ordenDisponible.set(null);
     this.error.set(null);
     this.api.eliminar(l.idLiquidacion).subscribe({
       next: () =>

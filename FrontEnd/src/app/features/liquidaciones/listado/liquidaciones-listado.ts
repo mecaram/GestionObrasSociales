@@ -18,6 +18,7 @@ import { LiquidacionesService } from '../liquidaciones.service';
 })
 export class LiquidacionesListado {
   private readonly api = inject(LiquidacionesService);
+  protected readonly urlExcel = (idLiquidacion: number) => this.api.urlExcel(idLiquidacion);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);

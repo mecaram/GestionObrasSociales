@@ -10,7 +10,14 @@
     <div class="alerta alerta-error" role="alert">{{ error() }}</div>
   }
   @if (ultimoGuardado()) {
-    <div class="alerta alerta-exito" role="status">{{ ultimoGuardado() }} Podés cargar el siguiente.</div>
+    <div class="alerta alerta-exito alerta-con-accion" role="status">
+      <span>{{ ultimoGuardado() }} Podés cargar el siguiente.</span>
+      @if (renglonGuardado(); as g) {
+        @if (g.reintegrado) {
+          <a class="btn btn-secundario btn-chico" [href]="urlOrdenPago(g)" download>Orden de pago (PDF)</a>
+        }
+      }
+    </div>
   }
 
   <div class="grilla">

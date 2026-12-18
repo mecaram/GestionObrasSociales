@@ -7,6 +7,7 @@
     @if (liquidacion()) {
       <div class="acciones-pagina">
         <a class="btn btn-secundario" routerLink="/procesos/liquidaciones">Volver</a>
+        <a class="btn btn-secundario" [href]="urlExcel()" download>Descargar Excel</a>
         <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
         <a class="btn btn-secundario" routerLink="editar">Modificar datos</a>
       </div>
@@ -14,7 +15,12 @@
   </div>
 
   @if (mensaje()) {
-    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+    <div class="alerta alerta-exito alerta-con-accion" role="status">
+      <span>{{ mensaje() }}</span>
+      @if (ordenDisponible(); as o) {
+        <a class="btn btn-secundario btn-chico" [href]="urlOrdenPago(o)" download>Orden de pago (PDF)</a>
+      }
+    </div>
   }
   @if (error()) {
     <div class="alerta alerta-error" role="alert">{{ error() }}</div>
@@ -81,18 +87,42 @@
         <table class="tabla tabla-renglones">
           <thead>
             <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Beneficiario</th>
-              <th scope="col">Práctica</th>
-              <th scope="col" class="ocultar-movil">Médico</th>
+              <th scope="col" [attr.aria-sort]="sentidoOrden('fecha') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('fecha') !== null" (click)="ordenarPor('fecha')" title="Ordenar por fecha">
+                  Fecha<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('fecha') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="sentidoOrden('beneficiario') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('beneficiario') !== null" (click)="ordenarPor('beneficiario')" title="Ordenar por beneficiario">
+                  Beneficiario<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('beneficiario') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
+              <th scope="col" [attr.aria-sort]="sentidoOrden('practica') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('practica') !== null" (click)="ordenarPor('practica')" title="Ordenar por práctica">
+                  Práctica<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('practica') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
+              <th scope="col" class="ocultar-movil" [attr.aria-sort]="sentidoOrden('medico') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('medico') !== null" (click)="ordenarPor('medico')" title="Ordenar por médico">
+                  Médico<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('medico') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
               <th scope="col" class="col-numero">Cant.</th>
-              <th scope="col" class="col-numero">Valor unit.</th>
-              <th scope="col" class="col-numero">Importe</th>
+              <th scope="col" class="col-numero" [attr.aria-sort]="sentidoOrden('valorUnitario') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('valorUnitario') !== null" (click)="ordenarPor('valorUnitario')" title="Ordenar por valor unit.">
+                  Valor unit.<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('valorUnitario') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
+              <th scope="col" class="col-numero" [attr.aria-sort]="sentidoOrden('importe') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('importe') !== null" (click)="ordenarPor('importe')" title="Ordenar por importe">
+                  Importe<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('importe') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
               <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
-            @for (r of renglones(); track r.idRenglon) {
+            @for (r of renglonesOrdenados(); track r.idRenglon) {
               <tr [class.fila-activa]="esPanelDe(r)">
                 <td class="numero sin-salto">
                   {{ formatearFecha(r.fecha) }}
@@ -131,6 +161,15 @@
                   }
                 </td>
                 <td class="col-acciones">
+                  @if (r.reintegrado) {
+                    <a class="btn-icono" [href]="urlOrdenPago(r)" download title="Orden de pago (PDF)" [attr.aria-label]="'Orden de pago del reintegro de ' + r.beneficiario">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg>
+                    </a>
+                  } @else {
+                    <button type="button" class="btn-icono" disabled title="Orden de pago: cargá el importe reintegrado del detalle para emitirla">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg>
+                    </button>
+                  }
                   <button type="button" class="btn-icono" title="Modificar detalle" [attr.aria-label]="'Modificar detalle de ' + r.beneficiario" (click)="abrirEdicion(r)">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
                   </button>

@@ -51,6 +51,15 @@ public class LiquidacionesController : ControllerBase
         return liquidacion is null ? LiquidacionInexistente() : liquidacion;
     }
 
+    /// <summary>Planilla Excel de la liquidación para presentar.</summary>
+    [HttpGet("{idLiquidacion:int}/excel")]
+    public async Task<IActionResult> Excel(
+        int idLiquidacion, [FromServices] LiquidacionExcelService excel, CancellationToken ct)
+    {
+        var archivo = await excel.GenerarAsync(idLiquidacion, ct);
+        return archivo is null ? LiquidacionInexistente() : File(archivo.Contenido, archivo.TipoContenido, archivo.Nombre);
+    }
+
     [HttpPost]
     public async Task<ActionResult<LiquidacionDto>> Crear(LiquidacionDatosDto datos, CancellationToken ct)
     {
@@ -102,6 +111,20 @@ public class LiquidacionesController : ControllerBase
     {
         var renglon = await _service.ObtenerRenglonAsync(idLiquidacion, idRenglon, ct);
         return renglon is null ? RenglonInexistente() : renglon;
+    }
+
+    /// <summary>Orden de pago en PDF del reintegro del renglón (409 si no tiene importe reintegrado).</summary>
+    [HttpGet("{idLiquidacion:int}/renglones/{idRenglon:int}/orden-pago")]
+    public async Task<IActionResult> OrdenPago(
+        int idLiquidacion, int idRenglon, [FromServices] OrdenPagoService ordenes, CancellationToken ct)
+    {
+        var resultado = await ordenes.GenerarAsync(idLiquidacion, idRenglon, ct);
+        return resultado.Estado switch
+        {
+            ResultadoOperacion.Ok => File(resultado.Valor!.Contenido, resultado.Valor.TipoContenido, resultado.Valor.Nombre),
+            ResultadoOperacion.NoEncontrado => RenglonInexistente(),
+            _ => Problem(title: "No se puede emitir la orden de pago", detail: resultado.Detalle, statusCode: StatusCodes.Status409Conflict),
+        };
     }
 
     [HttpPost("{idLiquidacion:int}/renglones")]

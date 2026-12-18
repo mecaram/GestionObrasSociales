@@ -18,6 +18,8 @@ builder.Services.AddScoped<EspecialidadesService>();
 builder.Services.AddScoped<GruposService>();
 builder.Services.AddScoped<NomencladorService>();
 builder.Services.AddScoped<LiquidacionesService>();
+builder.Services.AddScoped<LiquidacionExcelService>();
+builder.Services.AddScoped<OrdenPagoService>();
 builder.Services.AddScoped<PrestadoresService>();
 builder.Services.AddScoped<MetodosPagoService>();
 
@@ -32,6 +34,9 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
+
+// QuestPDF: licencia Community (gratuita para organizaciones que facturan menos de USD 1 millón por año).
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var app = builder.Build();
 

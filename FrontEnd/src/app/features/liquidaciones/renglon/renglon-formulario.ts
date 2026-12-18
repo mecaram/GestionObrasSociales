@@ -71,6 +71,8 @@ export class RenglonFormulario implements OnInit {
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly ultimoGuardado = signal<string | null>(null);
+  /** Último renglón agregado: si tiene importe reintegrado se ofrece su orden de pago. */
+  protected readonly renglonGuardado = signal<Renglon | null>(null);
   protected readonly calculo = signal<CalculoRenglon | null>(null);
   protected readonly calculando = signal(false);
   /** El usuario escribió su propio valor unitario: ya no se reemplaza por el sugerido. */
@@ -170,6 +172,10 @@ export class RenglonFormulario implements OnInit {
     return control.invalid && (control.touched || control.dirty);
   }
 
+
+  protected urlOrdenPago(renglon: Renglon): string {
+    return this.api.urlOrdenPago(this.idLiquidacion(), renglon.idRenglon);
+  }
   protected alEscribirValor(): void {
     this.valorManual.set(this.form.controls.valorUnitario.value.trim() !== '');
   }
@@ -226,6 +232,7 @@ export class RenglonFormulario implements OnInit {
 
   /** Deja fecha, beneficiario, médico, tipos y método de pago para cargar otra práctica del mismo paciente. */
   private prepararSiguiente(guardado: Renglon): void {
+    this.renglonGuardado.set(guardado);
     this.ultimoGuardado.set(
       `Se agregó ${guardado.idCodigo ?? ''} ${guardado.practica ?? ''} a ${guardado.beneficiario ?? guardado.nroDoc ?? ''}.`,
     );
