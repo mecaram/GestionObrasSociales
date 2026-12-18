@@ -67,6 +67,8 @@ export interface Renglon {
   idMetodoPago: number | null;
   /** null si no tiene método de pago o si no existe en la tabla de métodos de pago. */
   metodoPago: string | null;
+  /** Posición en la liquidación según el orden de carga (1, 2, 3…). */
+  nroOrden: number;
 }
 
 /** Datos que carga el usuario en un renglón; el resto lo completa la API. */

@@ -50,8 +50,8 @@ export class LiquidacionDetalle {
   protected readonly error = signal<string | null>(null);
   protected readonly mensaje = signal((history.state as { mensaje?: string } | null)?.mensaje ?? null);
   protected readonly panel = signal<Panel>(null);
-  /** Fecha del último renglón guardado, para proponerla en el siguiente. */
-  protected readonly ultimaFecha = signal<string | null>(null);
+  /** Último detalle cargado en la liquidación (el de número más alto): base para el próximo alta. */
+  protected readonly ultimoCargado = signal<Renglon | null>(null);
   protected readonly busqueda = new FormControl('', { nonNullable: true });
 
   protected readonly medicos = toSignal(inject(MedicosService).todos().pipe(catchError(() => of<MedicoResumen[]>([]))), {
@@ -108,7 +108,9 @@ export class LiquidacionDetalle {
     return o.campo === campo ? (o.ascendente ? 'ascending' : 'descending') : null;
   }
   protected alGuardar(renglon: Renglon): void {
-    this.ultimaFecha.set(renglon.fecha);
+    if (renglon.idRenglon >= (this.ultimoCargado()?.idRenglon ?? 0)) {
+      this.ultimoCargado.set(renglon);
+    }
     if (this.panel() !== 'nuevo') {
       this.panel.set(null);
       this.mensaje.set(`Se modificó el detalle de ${renglon.beneficiario ?? renglon.nroDoc ?? ''}.`);
@@ -203,6 +205,10 @@ export class LiquidacionDetalle {
       .subscribe({
         next: (r) => {
           this.renglones.set(r);
+          // Solo sin búsqueda la lista está completa y el de número más alto es el último cargado.
+          if (!this.busqueda.value.trim()) {
+            this.ultimoCargado.set(r.reduce<Renglon | null>((ultimo, x) => (!ultimo || x.idRenglon > ultimo.idRenglon ? x : ultimo), null));
+          }
           this.cargandoRenglones.set(false);
         },
         error: () => {

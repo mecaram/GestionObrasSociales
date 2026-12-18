@@ -57,7 +57,7 @@
         [idLiquidacion]="l.idLiquidacion"
         [medicos]="medicos()"
         [metodosPago]="metodosPago()"
-        [fechaInicial]="ultimaFecha()"
+        [renglonBase]="ultimoCargado()"
         (guardado)="alGuardar($event)"
         (cerrado)="panel.set(null)"
       />
@@ -87,6 +87,11 @@
         <table class="tabla tabla-renglones">
           <thead>
             <tr>
+              <th scope="col" class="col-numero col-orden" [attr.aria-sort]="sentidoOrden('nroOrden') ?? 'none'">
+                <button type="button" class="orden-columna" [class.activa]="sentidoOrden('nroOrden') !== null" (click)="ordenarPor('nroOrden')" title="Ordenar por orden de carga">
+                  N.º<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('nroOrden') === 'descending' ? '▼' : '▲' }}</span>
+                </button>
+              </th>
               <th scope="col" [attr.aria-sort]="sentidoOrden('fecha') ?? 'none'">
                 <button type="button" class="orden-columna" [class.activa]="sentidoOrden('fecha') !== null" (click)="ordenarPor('fecha')" title="Ordenar por fecha">
                   Fecha<span class="flecha-orden" aria-hidden="true">{{ sentidoOrden('fecha') === 'descending' ? '▼' : '▲' }}</span>
@@ -124,6 +129,7 @@
           <tbody>
             @for (r of renglonesOrdenados(); track r.idRenglon) {
               <tr [class.fila-activa]="esPanelDe(r)">
+                <td class="numero col-orden" title="Orden de carga">{{ r.nroOrden }}</td>
                 <td class="numero sin-salto">
                   {{ formatearFecha(r.fecha) }}
                   @if (r.nroComprobante !== null) {
@@ -186,7 +192,7 @@
               </tr>
               @if (esPanelDe(r)) {
                 <tr class="fila-panel">
-                  <td colspan="8">
+                  <td colspan="9">
                     <app-renglon-formulario
                       [idLiquidacion]="l.idLiquidacion"
                       [renglon]="renglonEnEdicion()"
@@ -200,7 +206,7 @@
               }
             } @empty {
               <tr>
-                <td colspan="8" class="sin-datos">
+                <td colspan="9" class="sin-datos">
                   @if (cargandoRenglones()) {
                     Cargando renglones…
                   } @else if (busqueda.value) {
@@ -215,7 +221,7 @@
           @if (renglones().length > 0 && busqueda.value) {
             <tfoot>
               <tr>
-                <td colspan="6">{{ renglones().length }} renglones coinciden con la búsqueda</td>
+                <td colspan="7">{{ renglones().length }} renglones coinciden con la búsqueda</td>
                 <td class="numero col-numero sin-salto">{{ formatearImporte(subtotalBusqueda()) }}</td>
                 <td></td>
               </tr>

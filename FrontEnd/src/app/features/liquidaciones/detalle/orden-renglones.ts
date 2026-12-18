@@ -1,6 +1,6 @@
 import { Renglon } from '../liquidacion.model';
 
-export type CampoOrden = 'fecha' | 'beneficiario' | 'practica' | 'medico' | 'valorUnitario' | 'importe';
+export type CampoOrden = 'nroOrden' | 'fecha' | 'beneficiario' | 'practica' | 'medico' | 'valorUnitario' | 'importe';
 
 export interface Orden {
   campo: CampoOrden;

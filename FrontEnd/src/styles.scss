@@ -688,6 +688,13 @@ body {
 }
 
 .tabla-renglones {
+  /* Celdas más angostas: la tabla tiene muchas columnas y tiene que entrar sin barra horizontal. */
+  th,
+  td {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
   .importe-fila {
     font-weight: 600;
 
@@ -844,4 +851,12 @@ app-renglon-formulario {
 
 .col-numero .orden-columna {
   flex-direction: row-reverse;
+}
+
+/* Columna con el orden de carga del detalle de una liquidación. */
+.col-orden {
+  width: 1%;
+  color: #6b7785;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

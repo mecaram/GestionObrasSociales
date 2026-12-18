@@ -66,7 +66,9 @@ public record RenglonLiquidacionDto(
     decimal? Reintegrado,
     int? IdMetodoPago,
     // null si no tiene método de pago o si no existe en la tabla de métodos de pago.
-    string? MetodoPago);
+    string? MetodoPago,
+    // Posición del renglón en su liquidación según el orden de carga (1, 2, 3…), aunque se hayan borrado otros.
+    int NroOrden);
 
 /// <summary>Datos que carga el usuario en un renglón. El resto (beneficiario, práctica, valores) lo completa la API.</summary>
 public class RenglonLiquidacionDatosDto

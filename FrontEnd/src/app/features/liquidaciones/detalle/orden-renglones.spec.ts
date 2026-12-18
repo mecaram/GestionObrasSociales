@@ -31,3 +31,11 @@ describe('ordenarRenglones', () => {
     expect(ids(lista)).toEqual([1, 2, 3]);
   });
 });
+
+describe('ordenarRenglones por orden de carga', () => {
+  it('ordena por número de orden en los dos sentidos', () => {
+    const lista = [3, 1, 2].map((n) => ({ idRenglon: n * 10, nroOrden: n, importe: 0 }) as Renglon);
+    expect(ordenarRenglones(lista, { campo: 'nroOrden', ascendente: true }).map((r) => r.nroOrden)).toEqual([1, 2, 3]);
+    expect(ordenarRenglones(lista, { campo: 'nroOrden', ascendente: false }).map((r) => r.nroOrden)).toEqual([3, 2, 1]);
+  });
+});

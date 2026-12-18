@@ -389,7 +389,7 @@ public class LiquidacionesService
     private static string? Recortar(string? texto, int largo) =>
         texto is null || texto.Length <= largo ? texto : texto[..largo];
 
-    private static IQueryable<RenglonLiquidacionDto> ARenglonDto(IQueryable<LiquidacionDetalle> consulta) =>
+    private IQueryable<RenglonLiquidacionDto> ARenglonDto(IQueryable<LiquidacionDetalle> consulta) =>
         consulta.Select(d => new RenglonLiquidacionDto(
             d.Id,
             d.IdLiquidacion,
@@ -421,5 +421,6 @@ public class LiquidacionesService
             d.NroComprobante,
             d.Reintegrado,
             d.IdMetodoPago,
-            d.MetodoPago != null ? d.MetodoPago.Nombre : null));
+            d.MetodoPago != null ? d.MetodoPago.Nombre : null,
+            _db.LiquidacionesDetalle.Count(o => o.IdLiquidacion == d.IdLiquidacion && o.Id <= d.Id)));
 }

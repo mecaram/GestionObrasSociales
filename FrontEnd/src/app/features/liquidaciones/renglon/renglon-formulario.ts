@@ -58,8 +58,11 @@ export class RenglonFormulario implements OnInit {
   readonly renglon = input<Renglon | null>(null);
   readonly medicos = input<MedicoResumen[]>([]);
   readonly metodosPago = input<MetodoPago[]>([]);
-  /** Fecha propuesta en un alta (por ejemplo, la del último renglón cargado). */
-  readonly fechaInicial = input<string | null>(null);
+  /**
+   * En un alta, último detalle cargado en la liquidación: se proponen su fecha, beneficiario, médico,
+   * prestación, tipo de cálculo y método de pago. Práctica, cantidad, valor, comprobante y reintegro quedan vacíos.
+   */
+  readonly renglonBase = input<Renglon | null>(null);
 
   /** Se guardó un renglón. En un alta el formulario queda abierto para el siguiente. */
   readonly guardado = output<Renglon>();
@@ -162,11 +165,30 @@ export class RenglonFormulario implements OnInit {
       );
       this.calcular();
     } else {
-      this.form.controls.fecha.setValue(this.fechaInicial() ?? hoy());
-      setTimeout(() => this.campoDocumento()?.nativeElement.focus());
+      this.proponerDesde(this.renglonBase());
     }
   }
 
+
+  /** Alta: copia del último detalle los datos que suelen repetirse y deja el foco en el primer campo a completar. */
+  private proponerDesde(base: Renglon | null): void {
+    if (!base) {
+      this.form.controls.fecha.setValue(hoy());
+      setTimeout(() => this.campoDocumento()?.nativeElement.focus());
+      return;
+    }
+
+    // Médico o método de pago que ya no existen en sus tablas no se proponen.
+    this.form.patchValue({
+      fecha: base.fecha ?? hoy(),
+      nroDoc: base.nroDoc ?? '',
+      idMedico: base.medico !== null ? base.idMedico : null,
+      tipoPrestacion: base.tipoPrestacion ?? 'AMBULATORIO',
+      tipoCalculo: base.tipoCalculo ?? 1,
+      idMetodoPago: base.metodoPago !== null ? base.idMetodoPago : null,
+    });
+    setTimeout(() => (base.nroDoc ? this.campoCodigo() : this.campoDocumento())?.nativeElement.focus());
+  }
   protected invalido(campo: CampoRenglon): boolean {
     const control = this.form.controls[campo];
     return control.invalid && (control.touched || control.dirty);
