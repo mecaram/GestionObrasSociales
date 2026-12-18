@@ -11,6 +11,8 @@ export interface Practica {
   tipoPractica: string | null;
   /** Otra práctica tiene el mismo código (dato heredado de la base). */
   codigoRepetido: boolean;
+  /** Otra práctica tiene el mismo nombre. */
+  nombreRepetido: boolean;
 }
 
 export interface PracticaDatos {

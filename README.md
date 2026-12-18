@@ -55,7 +55,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 |---|---|---|
 | Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{idBeneficiario}` |
 
-- El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `pagina` y `tamanioPagina` (hasta 100).
+- El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `repetidos=true` (solo beneficiarios con el mismo documento o el mismo apellido y nombres que otro; casilla "Solo repetidos" en pantalla), `pagina` y `tamanioPagina` (hasta 100). Cada fila indica si su documento o su nombre se repite (`documentoRepetido`, `nombreRepetido`).
 - El número de documento no se puede repetir (`409`). Se puede modificar, salvo que el beneficiario tenga liquidaciones con el documento actual (`409`).
 - La baja se rechaza (`409`) si el documento figura en `LiquidacionesDetalle`.
 
@@ -89,7 +89,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 |---|---|---|
 | Archivos → Nomenclador | `/archivos/nomenclador` | `GET/POST /api/nomenclador`, `GET/PUT/DELETE /api/nomenclador/{idPractica}` |
 
-- El listado admite `busqueda` (por código si son dígitos; si no, por nombre: cada palabra en cualquier orden), `idGrupo`, `tipoPractica`, `repetidos=true` (solo códigos repetidos), `pagina` y `tamanioPagina`.
+- El listado admite `busqueda` (por código si son dígitos; si no, por nombre: cada palabra en cualquier orden), `idGrupo`, `tipoPractica`, `repetidos=true` (solo prácticas con el mismo código o el mismo nombre que otra, ordenadas por nombre; casilla "Solo repetidos" en pantalla; cada fila indica qué se repite con `codigoRepetido` y `nombreRepetido`), `pagina` y `tamanioPagina`.
 - Tipo de práctica obligatorio: `Medica` u `Odontologica` (se guarda sin tilde; en pantalla se muestra con tilde).
 - Honorarios y gastos son **unidades**, no pesos; se guardan con hasta 2 decimales y vacío se guarda como `0`.
 - La tabla tiene códigos repetidos heredados. Cada práctica se maneja por su `Id`, el listado los marca, y no se pueden crear códigos repetidos nuevos (`409`).

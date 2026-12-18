@@ -15,7 +15,10 @@ public record BeneficiarioDto(
     string? TelefonoCelular,
     string? CorreoElectronico,
     string? Modalidad,
-    bool? Titular);
+    bool? Titular,
+    // Solo en el listado: otro beneficiario tiene el mismo documento / el mismo apellido y nombres.
+    bool DocumentoRepetido = false,
+    bool NombreRepetido = false);
 
 /// <summary>Datos editables de un beneficiario (alta y modificación).</summary>
 public class BeneficiarioDatosDto

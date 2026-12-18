@@ -41,9 +41,9 @@
           }
         </select>
       </div>
-      <label class="casilla">
+      <label class="casilla" title="Prácticas con el mismo código o el mismo nombre que otra">
         <input type="checkbox" [formControl]="soloRepetidos" />
-        Solo códigos repetidos
+        Solo repetidos
       </label>
       @if (hayFiltros()) {
         <button type="button" class="btn btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
@@ -74,6 +74,9 @@
               </td>
               <td>
                 <a class="enlace-fila" [routerLink]="[p.idPractica]">{{ p.nombre ?? 'Sin nombre' }}</a>
+                @if (p.nombreRepetido) {
+                  <span class="etiqueta etiqueta-alerta" title="Otra práctica tiene el mismo nombre">Repetido</span>
+                }
               </td>
               <td>
                 @if (p.tipoPractica) {

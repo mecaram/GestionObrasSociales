@@ -61,12 +61,19 @@ public class NomencladorService
 
         if (soloRepetidos)
         {
-            consulta = consulta.Where(p => _db.Nomenclador.Count(o => o.Codigo == p.Codigo) > 1);
+            // Otra práctica con el mismo código o con el mismo nombre.
+            consulta = consulta.Where(p =>
+                (p.Codigo != null && _db.Nomenclador.Count(o => o.Codigo == p.Codigo) > 1) ||
+                (p.Nombre != null && _db.Nomenclador.Count(o => o.Nombre == p.Nombre) > 1));
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(p => p.Codigo).ThenBy(p => p.Id)
+
+        // Con el filtro de repetidos se ordena por nombre, para que queden juntas las prácticas que se repiten.
+        var ordenada = soloRepetidos
+            ? consulta.OrderBy(p => p.Nombre).ThenBy(p => p.Codigo).ThenBy(p => p.Id)
+            : consulta.OrderBy(p => p.Codigo).ThenBy(p => p.Id);
+        var elementos = await ADto(ordenada
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
@@ -218,5 +225,6 @@ public class NomencladorService
             p.Honorarios,
             p.Gastos,
             p.TipoPractica,
-            p.Codigo != null && _db.Nomenclador.Count(o => o.Codigo == p.Codigo) > 1));
+            p.Codigo != null && _db.Nomenclador.Count(o => o.Codigo == p.Codigo) > 1,
+            p.Nombre != null && _db.Nomenclador.Count(o => o.Nombre == p.Nombre) > 1));
 }

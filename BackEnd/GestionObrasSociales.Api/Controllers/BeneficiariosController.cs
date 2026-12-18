@@ -20,11 +20,12 @@ public class BeneficiariosController : ControllerBase
     public async Task<ActionResult<PaginaDto<BeneficiarioDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] int? tipo,
+        [FromQuery] bool repetidos,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, tipo, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, tipo, repetidos, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idBeneficiario:int}")]

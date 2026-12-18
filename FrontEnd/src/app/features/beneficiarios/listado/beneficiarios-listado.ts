@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal, viewChild } from '@ang
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged, merge } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { Pagina } from '../../../shared/pagina';
@@ -27,6 +27,7 @@ export class BeneficiariosListado {
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly tipo = new FormControl('', { nonNullable: true });
+  protected readonly soloRepetidos = new FormControl(false, { nonNullable: true });
 
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Beneficiario> | null>(null);
@@ -52,13 +53,16 @@ export class BeneficiariosListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.tipo.setValue(parametros.get('tipo') ?? '', { emitEvent: false });
+    this.soloRepetidos.setValue(parametros.get('repetidos') === 'true', { emitEvent: false });
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
     this.busqueda.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
-    this.tipo.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.irAPagina(1));
+    merge(this.tipo.valueChanges, this.soloRepetidos.valueChanges)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.irAPagina(1));
 
     // En la carga inicial la URL ya refleja los filtros: no se navega mientras
     // el router todavía está resolviendo la navegación hacia esta pantalla.
@@ -73,6 +77,7 @@ export class BeneficiariosListado {
   protected limpiarFiltros(): void {
     this.busqueda.setValue('', { emitEvent: false });
     this.tipo.setValue('', { emitEvent: false });
+    this.soloRepetidos.setValue(false, { emitEvent: false });
     this.irAPagina(1);
   }
 
@@ -102,13 +107,14 @@ export class BeneficiariosListado {
   private cargar(actualizarUrl = true): void {
     const busqueda = this.busqueda.value.trim();
     const tipo = Number(this.tipo.value) || null;
+    const repetidos = this.soloRepetidos.value;
     const pagina = this.pagina();
 
     if (actualizarUrl) {
       // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, tipo, pagina: pagina > 1 ? pagina : null },
+        queryParams: { busqueda: busqueda || null, tipo, repetidos: repetidos || null, pagina: pagina > 1 ? pagina : null },
         replaceUrl: true,
         state: {},
       });
@@ -117,7 +123,7 @@ export class BeneficiariosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, tipo, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, tipo, repetidos, pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

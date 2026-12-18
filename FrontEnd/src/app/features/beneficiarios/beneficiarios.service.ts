@@ -18,6 +18,9 @@ export class BeneficiariosService {
     if (filtro.tipo) {
       params = params.set('tipo', filtro.tipo);
     }
+    if (filtro.repetidos) {
+      params = params.set('repetidos', true);
+    }
     return this.http.get<Pagina<Beneficiario>>(this.url, { params });
   }
 

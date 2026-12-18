@@ -19,7 +19,7 @@ public class BeneficiariosService
     }
 
     public async Task<PaginaDto<BeneficiarioDto>> ListarAsync(
-        string? busqueda, int? tipo, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? tipo, bool repetidos, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -50,6 +50,15 @@ public class BeneficiariosService
             consulta = consulta.Where(b => b.TipoBeneficiario == tipo);
         }
 
+        if (repetidos)
+        {
+            // Otro beneficiario con el mismo documento o con el mismo apellido y nombres (sin distinguir
+            // mayúsculas, según la intercalación de la base).
+            consulta = consulta.Where(b =>
+                _db.Beneficiarios.Count(o => o.NroDoc == b.NroDoc) > 1 ||
+                (b.Nombre != null && _db.Beneficiarios.Count(o => o.Nombre == b.Nombre) > 1));
+        }
+
         var total = await consulta.CountAsync(ct);
         var elementos = await consulta
             .OrderBy(b => b.Nombre).ThenBy(b => b.NroDoc)
@@ -57,7 +66,42 @@ public class BeneficiariosService
             .Take(tamanioPagina)
             .ToListAsync(ct);
 
-        return new PaginaDto<BeneficiarioDto>(elementos.Select(ADto).ToList(), total, pagina, tamanioPagina);
+        var (documentos, nombres) = await RepetidosAsync(elementos, ct);
+        var dtos = elementos
+            .Select(b => ADto(b) with
+            {
+                DocumentoRepetido = documentos.Contains(b.NroDoc.Trim()),
+                NombreRepetido = b.Nombre is not null && nombres.Contains(b.Nombre.Trim()),
+            })
+            .ToList();
+
+        return new PaginaDto<BeneficiarioDto>(dtos, total, pagina, tamanioPagina);
+    }
+
+    /// <summary>Documentos y nombres de la página que tienen más de un beneficiario en toda la tabla.</summary>
+    private async Task<(HashSet<string> Documentos, HashSet<string> Nombres)> RepetidosAsync(
+        List<Beneficiario> elementos, CancellationToken ct)
+    {
+        var documentos = elementos.Select(b => b.NroDoc).Distinct().ToList();
+        var nombres = elementos.Where(b => b.Nombre != null).Select(b => b.Nombre!).Distinct().ToList();
+
+        var documentosRepetidos = await _db.Beneficiarios.AsNoTracking()
+            .Where(b => documentos.Contains(b.NroDoc))
+            .GroupBy(b => b.NroDoc)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToListAsync(ct);
+        var nombresRepetidos = await _db.Beneficiarios.AsNoTracking()
+            .Where(b => b.Nombre != null && nombres.Contains(b.Nombre))
+            .GroupBy(b => b.Nombre!)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToListAsync(ct);
+
+        // La base compara sin distinguir mayúsculas ni espacios finales: aquí se hace igual.
+        return (
+            new HashSet<string>(documentosRepetidos.Select(d => d.Trim()), StringComparer.OrdinalIgnoreCase),
+            new HashSet<string>(nombresRepetidos.Select(n => n.Trim()), StringComparer.OrdinalIgnoreCase));
     }
 
     public async Task<BeneficiarioDto?> ObtenerAsync(int idBeneficiario, CancellationToken ct)

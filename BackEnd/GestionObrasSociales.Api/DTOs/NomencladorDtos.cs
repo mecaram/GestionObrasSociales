@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GestionObrasSociales.Api.DTOs;
 
-/// <summary>Práctica del nomenclador médico. "CodigoRepetido" indica que otra práctica tiene el mismo código.</summary>
+/// <summary>Práctica del nomenclador médico. "CodigoRepetido" / "NombreRepetido" indican que otra práctica tiene el mismo código / el mismo nombre.</summary>
 public record PracticaNomencladorDto(
     int IdPractica,
     string? Codigo,
@@ -12,7 +12,8 @@ public record PracticaNomencladorDto(
     double? Honorarios,
     double? Gastos,
     string? TipoPractica,
-    bool CodigoRepetido);
+    bool CodigoRepetido,
+    bool NombreRepetido);
 
 /// <summary>Datos editables de una práctica del nomenclador médico.</summary>
 public class PracticaNomencladorDatosDto

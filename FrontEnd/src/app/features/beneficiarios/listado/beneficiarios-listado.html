@@ -38,7 +38,11 @@
           }
         </select>
       </div>
-      @if (busqueda.value || tipo.value) {
+      <label class="casilla" title="Beneficiarios con el mismo documento o el mismo apellido y nombres que otro">
+        <input type="checkbox" [formControl]="soloRepetidos" />
+        Solo repetidos (documento o nombre)
+      </label>
+      @if (busqueda.value || tipo.value || soloRepetidos.value) {
         <button type="button" class="btn btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
       }
     </div>
@@ -58,9 +62,17 @@
         <tbody>
           @for (b of resultado()?.elementos ?? []; track b.idBeneficiario) {
             <tr>
-              <td class="numero">{{ b.nroDoc }}</td>
+              <td class="numero">
+                {{ b.nroDoc }}
+                @if (b.documentoRepetido) {
+                  <span class="etiqueta etiqueta-alerta" title="Otro beneficiario tiene el mismo documento">Repetido</span>
+                }
+              </td>
               <td>
                 <a class="enlace-fila" [routerLink]="[b.idBeneficiario]">{{ b.nombre }}</a>
+                @if (b.nombreRepetido) {
+                  <span class="etiqueta etiqueta-alerta" title="Otro beneficiario tiene el mismo apellido y nombres">Repetido</span>
+                }
               </td>
               <td>
                 @if (b.tipoBeneficiarioDescripcion) {

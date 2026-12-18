@@ -12,6 +12,10 @@ export interface Beneficiario {
   correoElectronico: string | null;
   modalidad: string | null;
   titular: boolean | null;
+  /** Solo en el listado: otro beneficiario tiene el mismo documento. */
+  documentoRepetido?: boolean;
+  /** Solo en el listado: otro beneficiario tiene el mismo apellido y nombres. */
+  nombreRepetido?: boolean;
 }
 
 /** Datos editables (alta y modificación). */
@@ -31,6 +35,8 @@ export interface BeneficiarioDatos {
 export interface FiltroBeneficiarios {
   busqueda?: string;
   tipo?: number | null;
+  /** Solo beneficiarios con documento o apellido y nombres repetidos. */
+  repetidos?: boolean;
   pagina: number;
   tamanioPagina: number;
 }

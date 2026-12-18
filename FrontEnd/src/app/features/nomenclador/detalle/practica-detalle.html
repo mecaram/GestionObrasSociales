@@ -29,6 +29,12 @@
         <a [routerLink]="['/archivos/nomenclador']" [queryParams]="{ busqueda: p.codigo }">Ver las prácticas con este código</a>
       </div>
     }
+    @if (p.nombreRepetido) {
+      <div class="alerta alerta-aviso" role="status">
+        Otra práctica tiene el mismo nombre.
+        <a [routerLink]="['/archivos/nomenclador']" [queryParams]="{ busqueda: p.nombre, repetidos: true }">Ver las prácticas con este nombre</a>
+      </div>
+    }
     <div class="tarjeta">
       <h3 class="titulo-seccion">Datos de la práctica</h3>
       <dl class="datos">
