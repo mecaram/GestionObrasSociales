@@ -49,13 +49,19 @@ if (app.Environment.IsDevelopment())
     });
     app.UseCors(PoliticaCorsFrontEnd);
 }
-else
-{
-    app.UseHttpsRedirection();
-}
+
+// Aplicación publicada (ver publicar.ps1): la API también sirve el frontend compilado desde wwwroot.
+// Corre en la misma computadora por http://localhost, por eso no redirige a https.
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Rutas de la API inexistentes: 404. Cualquier otra ruta (por ejemplo /procesos/liquidaciones/1137)
+// es una pantalla de Angular: se devuelve index.html y el router del frontend la resuelve.
+app.Map("api/{**resto}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();

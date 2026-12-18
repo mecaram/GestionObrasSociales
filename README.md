@@ -159,3 +159,18 @@ cd FrontEnd; npm run build
 ```
 
 > En PowerShell, si `npm` o `ng` fallan por la política de ejecución de scripts, usá `npm.cmd` y `ng.cmd`.
+
+## Publicar para usar con un acceso directo
+
+Desde la raíz del repositorio, en una consola (`cmd`):
+
+```
+publicar.cmd
+```
+
+- Compila el frontend en modo producción y publica la API en `C:\GestionObrasSociales` (otra carpeta: `publicar.cmd D:\Carpeta`). La API sirve también las pantallas, desde `wwwroot`, en http://localhost:5200 (configurado en `appsettings.Production.json`, que tiene la cadena de conexión con autenticación de Windows, sin contraseñas).
+- Copia `Publicacion\Iniciar.cmd` y el ícono, y crea en el escritorio el acceso directo **Gestión de Obras Sociales** (con `Publicacion\crear-acceso-directo.vbs`).
+- El acceso directo levanta la aplicación en una ventana minimizada, "Gestion de Obras Sociales - no cerrar esta ventana", y abre el navegador. Si la aplicación ya estaba corriendo, solo abre el navegador. Cerrar esa ventana detiene la aplicación.
+- Volver a ejecutar `publicar.cmd` después de cada cambio: detiene la versión publicada si está corriendo y la reemplaza. No toca la base de datos ni aplica migraciones.
+- Es un `.cmd` y no un script de PowerShell porque en esta computadora la directiva de grupo solo permite ejecutar scripts `.ps1` firmados.
+- La versión publicada usa el puerto 5200 y la de desarrollo el 5116, así que pueden correr a la vez. Fuera de desarrollo no se publica Swagger.

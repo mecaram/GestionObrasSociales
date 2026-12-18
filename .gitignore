@@ -47,3 +47,8 @@ Thumbs.db
 Desktop.ini
 *.swp
 .history/
+
+# Archivos descargados o de trabajo en la raíz del proyecto (órdenes de pago, copia del logo).
+# El logo que usa la API está en BackEnd/GestionObrasSociales.Api/Recursos/.
+/*.pdf
+/LogoCECDolores.jpg
