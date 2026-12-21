@@ -98,15 +98,15 @@ public class RenglonLiquidacionDatosDto
     [Range(1, 9999, ErrorMessage = "La cantidad debe estar entre 1 y 9999.")]
     public int? Cantidad { get; set; }
 
-    /// <summary>Si se deja vacío, se usa el valor sugerido.</summary>
-    [Range(typeof(decimal), "0", "922337203685477", ErrorMessage = "El valor unitario no puede ser negativo.")]
+    /// <summary>Mayor que cero. Si se deja vacío, se usa el valor sugerido (que también tiene que ser mayor que cero).</summary>
+    [Range(typeof(decimal), "0.01", "922337203685477", ErrorMessage = "El valor unitario debe ser mayor que cero.")]
     public decimal? ValorUnitario { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "El número de comprobante debe ser mayor que cero.")]
     public int? NroComprobante { get; set; }
 
-    /// <summary>Importe reintegrado; vacío si no hubo reintegro.</summary>
-    [Range(typeof(decimal), "0", "922337203685477", ErrorMessage = "El importe reintegrado no puede ser negativo.")]
+    /// <summary>Importe reintegrado, mayor que cero; vacío si no hubo reintegro.</summary>
+    [Range(typeof(decimal), "0.01", "922337203685477", ErrorMessage = "El importe reintegrado debe ser mayor que cero; si no hubo reintegro, dejalo vacío.")]
     public decimal? Reintegrado { get; set; }
 
     /// <summary>Opcional; si se envía, tiene que existir en la tabla de métodos de pago.</summary>

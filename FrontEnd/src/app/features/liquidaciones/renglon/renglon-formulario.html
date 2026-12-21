@@ -9,16 +9,6 @@
   @if (error()) {
     <div class="alerta alerta-error" role="alert">{{ error() }}</div>
   }
-  @if (ultimoGuardado()) {
-    <div class="alerta alerta-exito alerta-con-accion" role="status">
-      <span>{{ ultimoGuardado() }} Podés cargar el siguiente.</span>
-      @if (renglonGuardado(); as g) {
-        @if (g.reintegrado) {
-          <a class="btn btn-secundario btn-chico" [href]="urlOrdenPago(g)" download>Orden de pago (PDF)</a>
-        }
-      }
-    </div>
-  }
 
   <div class="grilla">
     <div class="campo">
@@ -168,23 +158,67 @@
 
     <div class="campo campo-ancho">
       <label for="renglon-medico">Médico <span class="requerido">*</span></label>
-      <select #campoMedico id="renglon-medico" formControlName="idMedico" [class.invalido]="invalido('idMedico')">
-        <option [ngValue]="null" disabled>Seleccioná…</option>
-        @for (m of medicos(); track m.idMedico) {
-          <option [ngValue]="m.idMedico">{{ m.nombre }}</option>
+      <div class="autocompletar">
+        <input
+          #campoMedico
+          id="renglon-medico"
+          formControlName="textoMedico"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="Apellido y nombre del médico"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="sugerencias-medico"
+          [attr.aria-expanded]="buscadorMedico.sugerencias().length > 0"
+          [attr.aria-activedescendant]="buscadorMedico.indice() >= 0 ? 'medico-' + buscadorMedico.indice() : null"
+          [class.invalido]="invalido('idMedico')"
+          (keydown)="buscadorMedico.teclear($event)"
+          (focus)="buscadorMedico.abrir()"
+          (blur)="buscadorMedico.cerrar()"
+        />
+        @if (buscadorMedico.sugerencias().length > 0) {
+          <ul id="sugerencias-medico" class="sugerencias" role="listbox">
+            @for (m of buscadorMedico.sugerencias(); track m.idMedico; let i = $index) {
+              <li
+                [id]="'medico-' + i"
+                role="option"
+                [class.activa]="i === buscadorMedico.indice()"
+                [attr.aria-selected]="i === buscadorMedico.indice()"
+                (mousedown)="$event.preventDefault(); buscadorMedico.elegir(m)"
+                (mouseenter)="buscadorMedico.indice.set(i)"
+              >
+                <span class="sugerencia-nombre">{{ m.nombre ?? 'Sin nombre' }}</span>
+                <span class="sugerencia-dato">{{ m.especialidad ?? '' }}{{ m.matriculaProvincial ? ' · MP ' + m.matriculaProvincial : '' }}</span>
+              </li>
+            }
+            @if (buscadorMedico.hayMas()) {
+              <li class="sugerencia-mas" role="presentation">Hay más resultados: seguí escribiendo para acotar.</li>
+            }
+          </ul>
         }
-      </select>
+      </div>
+      @if (form.controls.idMedico.value === null && form.controls.textoMedico.value.trim() !== '') {
+        @if (buscadorMedico.buscando()) {
+          <span class="ayuda">Buscando…</span>
+        } @else if (buscadorMedico.sinCoincidencias()) {
+          <span class="ayuda-error">No hay médicos con ese nombre.</span>
+        } @else if (form.controls.textoMedico.touched && buscadorMedico.sugerencias().length === 0) {
+          <span class="ayuda-error">Elegí un médico de la lista.</span>
+        } @else if (buscadorMedico.sugerencias().length === 0) {
+          <span class="ayuda">Escribí al menos 3 letras del apellido o el nombre.</span>
+        }
+      }
       @if (medicoInexistente() !== null && form.controls.idMedico.value === null) {
         <span class="ayuda">El médico registrado (código {{ medicoInexistente() }}) no existe. Elegí uno.</span>
       }
-      @if (invalido('idMedico')) {
-        <span class="ayuda-error">Elegí el médico.</span>
+      @if (invalido('idMedico') && form.controls.textoMedico.value.trim() === '') {
+        <span class="ayuda-error">Buscá y elegí el médico.</span>
       }
     </div>
 
     <div class="campo">
       <label for="renglon-prestacion">Prestación <span class="requerido">*</span></label>
-      <select id="renglon-prestacion" formControlName="tipoPrestacion" [class.invalido]="invalido('tipoPrestacion')">
+      <select #campoPrestacion id="renglon-prestacion" formControlName="tipoPrestacion" [class.invalido]="invalido('tipoPrestacion')">
         <option value="" disabled>Seleccioná…</option>
         @for (t of tiposPrestacion; track t.valor) {
           <option [value]="t.valor">{{ t.descripcion }}</option>
@@ -216,7 +250,11 @@
         [class.invalido]="invalido('valorUnitario')"
         (input)="alEscribirValor()"
       />
-      @if (invalido('valorUnitario')) {
+      @if (form.controls.valorUnitario.hasError('sinValorSugerido')) {
+        <span class="ayuda-error">La práctica no tiene valor sugerido: ingresá un valor mayor que cero.</span>
+      } @else if (form.controls.valorUnitario.hasError('mayorQueCero') && invalido('valorUnitario')) {
+        <span class="ayuda-error">El valor unitario debe ser mayor que cero.</span>
+      } @else if (invalido('valorUnitario')) {
         <span class="ayuda-error">Ingresá un importe válido, por ejemplo 40000,50.</span>
       } @else if (calculo()?.practica) {
         <span class="ayuda">
@@ -270,11 +308,13 @@
         id="renglon-reintegrado"
         formControlName="reintegrado"
         inputmode="decimal"
-        placeholder="0"
+        placeholder="Sin reintegro"
         class="numero"
         [class.invalido]="invalido('reintegrado')"
       />
-      @if (invalido('reintegrado')) {
+      @if (form.controls.reintegrado.hasError('mayorQueCero') && invalido('reintegrado')) {
+        <span class="ayuda-error">Debe ser mayor que cero. Si no hubo reintegro, dejalo vacío.</span>
+      } @else if (invalido('reintegrado')) {
         <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
       }
     </div>
@@ -297,3 +337,38 @@
     </button>
   </div>
 </form>
+
+<!-- Confirmación del alta, con la orden de pago en PDF si el detalle tiene reintegro. -->
+<dialog #dialogoGuardado class="dialogo-guardado" aria-labelledby="dialogo-guardado-titulo" (close)="alCerrarDialogoGuardado()">
+  @if (renglonGuardado(); as g) {
+    <div class="dialogo-guardado-encabezado">
+      <span class="icono-exito" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </span>
+      <h2 id="dialogo-guardado-titulo">Detalle agregado</h2>
+    </div>
+    <p>
+      Se agregó {{ g.idCodigo }} {{ g.practica ?? '' }} a {{ g.beneficiario ?? g.nroDoc }}. Podés cargar el siguiente.
+    </p>
+    <dl class="dialogo-guardado-datos">
+      <div><dt>N.º</dt><dd>{{ g.nroOrden }}</dd></div>
+      <div><dt>Importe</dt><dd>{{ formatearImporte(g.importe) }}</dd></div>
+      <div><dt>Reintegrado</dt><dd>{{ g.reintegrado ? formatearImporte(g.reintegrado) : '—' }}</dd></div>
+    </dl>
+    @if (!g.reintegrado) {
+      <p class="ayuda">Sin importe reintegrado no se emite orden de pago.</p>
+    }
+    <div class="acciones">
+      @if (g.reintegrado) {
+        <a class="btn btn-secundario" [href]="urlOrdenPago(g)" download (click)="cerrarDialogoGuardado()">
+          Descargar orden de pago (PDF)
+        </a>
+      } @else {
+        <button type="button" class="btn btn-secundario" disabled title="Cargá el importe reintegrado para emitir la orden de pago">
+          Descargar orden de pago (PDF)
+        </button>
+      }
+      <button type="button" class="btn btn-primario" (click)="cerrarDialogoGuardado()">Cargar otro detalle</button>
+    </div>
+  }
+</dialog>

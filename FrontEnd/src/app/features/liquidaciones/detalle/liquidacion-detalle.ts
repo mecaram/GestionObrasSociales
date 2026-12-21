@@ -7,8 +7,6 @@ import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialog
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
-import { MedicoResumen } from '../../medicos/medico.model';
-import { MedicosService } from '../../medicos/medicos.service';
 import { MetodoPago } from '../../metodos-de-pago/metodo-pago.model';
 import { CampoOrden, ORDEN_INICIAL, Orden, ordenarRenglones } from './orden-renglones';
 import { MetodosPagoService } from '../../metodos-de-pago/metodos-de-pago.service';
@@ -53,10 +51,6 @@ export class LiquidacionDetalle {
   /** Último detalle cargado en la liquidación (el de número más alto): base para el próximo alta. */
   protected readonly ultimoCargado = signal<Renglon | null>(null);
   protected readonly busqueda = new FormControl('', { nonNullable: true });
-
-  protected readonly medicos = toSignal(inject(MedicosService).todos().pipe(catchError(() => of<MedicoResumen[]>([]))), {
-    initialValue: [] as MedicoResumen[],
-  });
 
   protected readonly metodosPago = toSignal(
     inject(MetodosPagoService).todos().pipe(catchError(() => of<MetodoPago[]>([]))),

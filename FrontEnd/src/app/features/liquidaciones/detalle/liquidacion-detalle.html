@@ -55,7 +55,6 @@
     @if (panel() === 'nuevo') {
       <app-renglon-formulario
         [idLiquidacion]="l.idLiquidacion"
-        [medicos]="medicos()"
         [metodosPago]="metodosPago()"
         [renglonBase]="ultimoCargado()"
         (guardado)="alGuardar($event)"
@@ -196,7 +195,6 @@
                     <app-renglon-formulario
                       [idLiquidacion]="l.idLiquidacion"
                       [renglon]="renglonEnEdicion()"
-                      [medicos]="medicos()"
                       [metodosPago]="metodosPago()"
                       (guardado)="alGuardar($event)"
                       (cerrado)="panel.set(null)"

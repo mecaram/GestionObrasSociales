@@ -339,6 +339,14 @@ public class LiquidacionesService
             renglon.SubTotalPrecioGastos = valores.SubTotalGastos;
         }
 
+        // Valor unitario: el ingresado o, si quedó vacío, el sugerido. Tiene que ser mayor que cero.
+        var valorUnitario = datos.ValorUnitario
+            ?? (renglon.SubTotalPrecioHonorarios ?? 0) + (renglon.SubTotalPrecioGastos ?? 0);
+        if (valorUnitario <= 0)
+        {
+            return Invalido("El valor unitario debe ser mayor que cero. La práctica no tiene valor sugerido: ingresalo.");
+        }
+
         renglon.Fecha = datos.Fecha;
         renglon.IdMedico = datos.IdMedico;
         renglon.TipoPrestacion = tipoPrestacion;
@@ -346,8 +354,7 @@ public class LiquidacionesService
         renglon.IdMetodoPago = datos.IdMetodoPago;
         renglon.Reintegrado = datos.Reintegrado is null ? null : Math.Round(datos.Reintegrado.Value, 2);
         renglon.Cantidad = datos.Cantidad;
-        renglon.ValorUnitario = datos.ValorUnitario
-            ?? (renglon.SubTotalPrecioHonorarios ?? 0) + (renglon.SubTotalPrecioGastos ?? 0);
+        renglon.ValorUnitario = valorUnitario;
 
         return null;
     }

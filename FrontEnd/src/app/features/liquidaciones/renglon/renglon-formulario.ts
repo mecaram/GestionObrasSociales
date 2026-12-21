@@ -5,10 +5,11 @@ import { Subscription, debounceTime, merge } from 'rxjs';
 import { mensajeDeError } from '../../../shared/errores';
 import { hoy } from '../../../shared/fechas';
 import { formatearImporte, importeParaEditar, leerImporte } from '../../../shared/importes';
-import { validarImporte } from '../../../shared/validadores';
+import { validarImportePositivo } from '../../../shared/validadores';
 import { Beneficiario } from '../../beneficiarios/beneficiario.model';
 import { BeneficiariosService } from '../../beneficiarios/beneficiarios.service';
-import { MedicoResumen } from '../../medicos/medico.model';
+import { Medico } from '../../medicos/medico.model';
+import { MedicosService } from '../../medicos/medicos.service';
 import { MetodoPago } from '../../metodos-de-pago/metodo-pago.model';
 import { NomencladorService } from '../../nomenclador/nomenclador.service';
 import { Practica } from '../../nomenclador/practica.model';
@@ -36,6 +37,7 @@ const PATRON_CODIGO = /^\d{1,10}$/;
  * Alta o modificación de un renglón. El beneficiario se busca por DNI o por apellido y nombre, y la
  * práctica por código o por nombre (con lista de sugerencias). Con el documento y el código elegidos
  * muestra el beneficiario, la práctica y el valor sugerido. Si el usuario no escribió un valor propio, se usa el sugerido.
+ * El médico se busca por apellido y nombre.
  * Número de comprobante, importe reintegrado y método de pago son opcionales.
  */
 @Component({
@@ -48,15 +50,17 @@ export class RenglonFormulario implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly beneficiarios = inject(BeneficiariosService);
   private readonly nomenclador = inject(NomencladorService);
+  private readonly medicosApi = inject(MedicosService);
   private readonly campoDocumento = viewChild<ElementRef<HTMLInputElement>>('campoDocumento');
   private readonly campoCodigo = viewChild<ElementRef<HTMLInputElement>>('campoCodigo');
-  private readonly campoMedico = viewChild<ElementRef<HTMLSelectElement>>('campoMedico');
+  private readonly campoMedico = viewChild<ElementRef<HTMLInputElement>>('campoMedico');
+  private readonly campoPrestacion = viewChild<ElementRef<HTMLSelectElement>>('campoPrestacion');
+  private readonly dialogoGuardado = viewChild<ElementRef<HTMLDialogElement>>('dialogoGuardado');
   private consultaCalculo?: Subscription;
 
   readonly idLiquidacion = input.required<number>();
   /** Renglón a modificar; null para un alta. */
   readonly renglon = input<Renglon | null>(null);
-  readonly medicos = input<MedicoResumen[]>([]);
   readonly metodosPago = input<MetodoPago[]>([]);
   /**
    * En un alta, último detalle cargado en la liquidación: se proponen su fecha, beneficiario, médico,
@@ -73,7 +77,6 @@ export class RenglonFormulario implements OnInit {
   protected readonly tiposCalculo = TIPOS_CALCULO;
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly ultimoGuardado = signal<string | null>(null);
   /** Último renglón agregado: si tiene importe reintegrado se ofrece su orden de pago. */
   protected readonly renglonGuardado = signal<Renglon | null>(null);
   protected readonly calculo = signal<CalculoRenglon | null>(null);
@@ -91,12 +94,14 @@ export class RenglonFormulario implements OnInit {
     nroDoc: ['', [Validators.required, Validators.pattern(PATRON_DOCUMENTO)]],
     idCodigo: ['', [Validators.required, Validators.pattern(PATRON_CODIGO)]],
     idMedico: this.fb.control<number | null>(null, Validators.required),
+    /** Texto del buscador de médico; el que se guarda es idMedico. */
+    textoMedico: [''],
     tipoPrestacion: ['AMBULATORIO', [Validators.required]],
     tipoCalculo: this.fb.control<number>(1, Validators.required),
     cantidad: this.fb.control<number | null>(1, [Validators.required, Validators.min(1), Validators.max(9999)]),
-    valorUnitario: ['', [validarImporte]],
+    valorUnitario: ['', [validarImportePositivo]],
     nroComprobante: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(2147483647)]),
-    reintegrado: ['', [validarImporte]],
+    reintegrado: ['', [validarImportePositivo]],
     idMetodoPago: this.fb.control<number | null>(null),
   });
 
@@ -122,6 +127,16 @@ export class RenglonFormulario implements OnInit {
     },
   );
 
+  /** Médico por apellido y nombre: al elegirlo, el campo queda con su nombre y se pasa a la prestación. */
+  protected readonly buscadorMedico = new BuscadorSugerencias<Medico>(
+    this.form.controls.textoMedico,
+    (texto) => this.medicosApi.listar({ busqueda: texto, pagina: 1, tamanioPagina: MAX_SUGERENCIAS }),
+    (m) => {
+      this.mostrarMedico(m.idMedico, m.nombre);
+      this.campoPrestacion()?.nativeElement.focus();
+    },
+  );
+
   /** El campo tiene letras: se busca por nombre en vez de por número. */
   protected readonly beneficiarioPorNombre = computed(() => tieneLetras(this.valores().nroDoc));
   protected readonly practicaPorNombre = computed(() => tieneLetras(this.valores().idCodigo));
@@ -137,6 +152,19 @@ export class RenglonFormulario implements OnInit {
     merge(nroDoc.valueChanges, idCodigo.valueChanges, tipoCalculo.valueChanges)
       .pipe(debounceTime(400), takeUntilDestroyed())
       .subscribe(() => this.calcular());
+
+    // Si el usuario cambia el texto del médico elegido, el médico deja de estar elegido hasta que elija otro.
+    this.form.controls.textoMedico.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.form.controls.idMedico.value !== null) {
+        this.form.controls.idMedico.setValue(null);
+      }
+    });
+  }
+
+  /** Deja elegido el médico y muestra su nombre sin disparar una nueva búsqueda. */
+  private mostrarMedico(idMedico: number | null, nombre: string | null): void {
+    this.form.controls.idMedico.setValue(idMedico);
+    this.form.controls.textoMedico.setValue(idMedico !== null ? (nombre ?? `Código ${idMedico}`) : '', { emitEvent: false });
   }
 
   ngOnInit(): void {
@@ -163,6 +191,7 @@ export class RenglonFormulario implements OnInit {
         },
         { emitEvent: false },
       );
+      this.mostrarMedico(medicoValido ? r.idMedico : null, r.medico);
       this.calcular();
     } else {
       this.proponerDesde(this.renglonBase());
@@ -182,11 +211,11 @@ export class RenglonFormulario implements OnInit {
     this.form.patchValue({
       fecha: base.fecha ?? hoy(),
       nroDoc: base.nroDoc ?? '',
-      idMedico: base.medico !== null ? base.idMedico : null,
       tipoPrestacion: base.tipoPrestacion ?? 'AMBULATORIO',
       tipoCalculo: base.tipoCalculo ?? 1,
       idMetodoPago: base.metodoPago !== null ? base.idMetodoPago : null,
     });
+    this.mostrarMedico(base.medico !== null ? base.idMedico : null, base.medico);
     setTimeout(() => (base.nroDoc ? this.campoCodigo() : this.campoDocumento())?.nativeElement.focus());
   }
   protected invalido(campo: CampoRenglon): boolean {
@@ -197,6 +226,15 @@ export class RenglonFormulario implements OnInit {
 
   protected urlOrdenPago(renglon: Renglon): string {
     return this.api.urlOrdenPago(this.idLiquidacion(), renglon.idRenglon);
+  }
+
+  protected cerrarDialogoGuardado(): void {
+    this.dialogoGuardado()?.nativeElement.close();
+  }
+
+  /** Al cerrar el aviso (botón, descarga o Escape) se sigue cargando: foco en la práctica. */
+  protected alCerrarDialogoGuardado(): void {
+    setTimeout(() => this.campoCodigo()?.nativeElement.focus());
   }
   protected alEscribirValor(): void {
     this.valorManual.set(this.form.controls.valorUnitario.value.trim() !== '');
@@ -211,6 +249,13 @@ export class RenglonFormulario implements OnInit {
   }
 
   protected guardar(): void {
+    // Valor unitario vacío: se usa el sugerido, que tampoco puede ser cero.
+    const { valorUnitario } = this.form.controls;
+    const sugerido = this.calculo();
+    if (valorUnitario.value.trim() === '' && sugerido?.practica && sugerido.valorSugerido <= 0) {
+      valorUnitario.setErrors({ sinValorSugerido: true });
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -255,9 +300,6 @@ export class RenglonFormulario implements OnInit {
   /** Deja fecha, beneficiario, médico, tipos y método de pago para cargar otra práctica del mismo paciente. */
   private prepararSiguiente(guardado: Renglon): void {
     this.renglonGuardado.set(guardado);
-    this.ultimoGuardado.set(
-      `Se agregó ${guardado.idCodigo ?? ''} ${guardado.practica ?? ''} a ${guardado.beneficiario ?? guardado.nroDoc ?? ''}.`,
-    );
     this.form.controls.idCodigo.reset('');
     this.form.controls.cantidad.reset(1);
     this.form.controls.valorUnitario.reset('');
@@ -265,7 +307,7 @@ export class RenglonFormulario implements OnInit {
     this.form.controls.reintegrado.reset('');
     this.valorManual.set(false);
     this.calculo.update((c) => (c ? { ...c, practica: null, grupo: null, valorSugerido: 0 } : c));
-    setTimeout(() => this.campoCodigo()?.nativeElement.focus());
+    this.dialogoGuardado()?.nativeElement.showModal();
   }
 
   private calcular(): void {
