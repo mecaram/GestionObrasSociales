@@ -1,0 +1,83 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/empresas">Archivos / Empresas</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar empresa' : 'Nueva empresa' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando empresa…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la empresa</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="empresa">Empresa <span class="requerido">*</span></label>
+          <input id="empresa" formControlName="empresa" maxlength="50" [class.invalido]="invalido('empresa')" />
+          @if (invalido('empresa')) {
+            <span class="ayuda-error">El nombre de la empresa es obligatorio.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="cuit">CUIT</label>
+          <input
+            id="cuit"
+            formControlName="cuit"
+            maxlength="13"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="30-12345678-9"
+            [class.invalido]="invalido('cuit')"
+            (blur)="formatearCuit()"
+          />
+          @if (invalido('cuit')) {
+            <span class="ayuda-error">CUIT inválido: revisá los 11 dígitos (el último es verificador).</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Contacto</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="domicilio">Domicilio</label>
+          <input id="domicilio" formControlName="domicilio" maxlength="50" />
+        </div>
+
+        <div class="campo">
+          <label for="idLocalidad">Localidad</label>
+          <select id="idLocalidad" formControlName="idLocalidad">
+            <option [ngValue]="null">Sin localidad</option>
+            @for (l of localidades(); track l.idLocalidad) {
+              <option [ngValue]="l.idLocalidad">{{ l.nombre }}</option>
+            }
+          </select>
+          @if (localidadInexistente() !== null && form.controls.idLocalidad.value === null) {
+            <span class="ayuda">La localidad registrada (código {{ localidadInexistente() }}) no existe.</span>
+          } @else if (localidades().length === 0) {
+            <span class="ayuda">No hay localidades cargadas. <a routerLink="/archivos/localidades/nuevo">Dar de alta una localidad</a>.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" formControlName="telefono" maxlength="50" inputmode="tel" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

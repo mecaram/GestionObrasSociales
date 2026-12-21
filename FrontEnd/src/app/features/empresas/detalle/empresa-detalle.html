@@ -1,0 +1,53 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/empresas">Archivos / Empresas</a> / Consulta</p>
+      <h2>{{ empresa()?.empresa ?? 'Empresa' }}</h2>
+    </div>
+    @if (empresa()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/empresas">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando empresa…</div>
+  } @else if (empresa(); as e) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos de la empresa</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ e.idEmpresa }}</dd></div>
+        <div><dt>Empresa</dt><dd>{{ e.empresa }}</dd></div>
+        <div><dt>CUIT</dt><dd>{{ e.cuit ?? '—' }}</dd></div>
+        <div><dt>Domicilio</dt><dd>{{ e.domicilio ?? '—' }}</dd></div>
+        <div>
+          <dt>Localidad</dt>
+          <dd>
+            @if (e.localidad) {
+              {{ e.localidad }}
+            } @else if (e.idLocalidad !== null) {
+              <span class="sin-dato">Código {{ e.idLocalidad }} (no existe)</span>
+            } @else {
+              <span class="sin-dato">Sin localidad</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Teléfono</dt><dd>{{ e.telefono ?? '—' }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/empresas">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

@@ -1,0 +1,62 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/servicios">Archivos / Servicios</a> / Consulta</p>
+      <h2>{{ servicio()?.servicio ?? 'Servicio' }}</h2>
+    </div>
+    @if (servicio()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/servicios">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando servicio…</div>
+  } @else if (servicio(); as s) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del servicio</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ s.idServicio }}</dd></div>
+        <div><dt>Servicio</dt><dd>{{ s.servicio }}</dd></div>
+        <div>
+          <dt>Consultorio</dt>
+          <dd>
+            @if (s.consultorio) {
+              <a [routerLink]="['/archivos/consultorios', s.idConsultorio]">{{ s.consultorio }}</a>
+            } @else {
+              <span class="sin-dato">Código {{ s.idConsultorio ?? '—' }} (no existe)</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Profesional</dt>
+          <dd>
+            @if (s.profesional) {
+              {{ s.profesional }}
+            } @else {
+              <span class="sin-dato">Sin profesional</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Importe</dt><dd class="numero">{{ formatearImporte(s.importe) }}</dd></div>
+        <div><dt>Cantidad</dt><dd class="numero">{{ s.cantidad ?? '—' }}</dd></div>
+        <div><dt>Total</dt><dd class="numero">{{ formatearImporte(s.total) }}</dd></div>
+        <div><dt>Última actualización</dt><dd>{{ formatearFecha(s.actualizacion) }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/servicios">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

@@ -16,6 +16,10 @@ public record BeneficiarioDto(
     string? CorreoElectronico,
     string? Modalidad,
     bool? Titular,
+    // Adhesiones: adherido a la obra social, al sindicato y/o al panteón (NULL en la base = false).
+    bool ObraSocial,
+    bool Sindicato,
+    bool Panteon,
     // Solo en el listado: otro beneficiario tiene el mismo documento / el mismo apellido y nombres.
     bool DocumentoRepetido = false,
     bool NombreRepetido = false);
@@ -54,4 +58,13 @@ public class BeneficiarioDatosDto
     public string? Modalidad { get; set; }
 
     public bool? Titular { get; set; }
+
+    /// <summary>Adherido a la obra social. Si no se envía, falso.</summary>
+    public bool ObraSocial { get; set; }
+
+    /// <summary>Adherido al sindicato. Si no se envía, falso.</summary>
+    public bool Sindicato { get; set; }
+
+    /// <summary>Adherido al panteón. Si no se envía, falso.</summary>
+    public bool Panteon { get; set; }
 }

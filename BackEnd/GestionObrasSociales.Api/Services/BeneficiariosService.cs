@@ -214,6 +214,9 @@ public class BeneficiariosService
         destino.CorreoElectronico = Limpiar(origen.CorreoElectronico);
         destino.Modalidad = Limpiar(origen.Modalidad);
         destino.Titular = origen.Titular;
+        destino.ObraSocial = origen.ObraSocial;
+        destino.Sindicato = origen.Sindicato;
+        destino.Panteon = origen.Panteon;
     }
 
     private static string? Limpiar(string? valor) =>
@@ -231,5 +234,8 @@ public class BeneficiariosService
         b.TelefonoCelular,
         b.CorreoElectronico,
         b.Modalidad,
-        b.Titular);
+        b.Titular,
+        b.ObraSocial == true,
+        b.Sindicato == true,
+        b.Panteon == true);
 }

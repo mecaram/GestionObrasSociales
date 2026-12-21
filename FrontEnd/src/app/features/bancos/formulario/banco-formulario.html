@@ -1,0 +1,63 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/bancos">Archivos / Bancos</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar banco' : 'Nuevo banco' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando banco…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del banco</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="banco">Banco <span class="requerido">*</span></label>
+          <input id="banco" formControlName="banco" maxlength="50" [class.invalido]="invalido()" />
+          @if (invalido()) {
+            <span class="ayuda-error">El banco es obligatorio.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="sucursal">Sucursal</label>
+          <input id="sucursal" formControlName="sucursal" maxlength="50" />
+        </div>
+
+        <div class="campo">
+          <label for="nroCuenta">Nro. de cuenta</label>
+          <input id="nroCuenta" formControlName="nroCuenta" maxlength="50" autocomplete="off" />
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="idCuenta">Cuenta</label>
+          <select id="idCuenta" formControlName="idCuenta">
+            <option [ngValue]="null">Sin cuenta</option>
+            @for (c of cuentas(); track c.idCuenta) {
+              <option [ngValue]="c.idCuenta">{{ describirCuenta(c) }}</option>
+            }
+          </select>
+          @if (cuentaInexistente() !== null && form.controls.idCuenta.value === null) {
+            <span class="ayuda">La cuenta registrada (código {{ cuentaInexistente() }}) no existe.</span>
+          } @else if (cuentas().length === 0) {
+            <span class="ayuda">No hay cuentas cargadas. <a routerLink="/archivos/cuentas/nueva">Dar de alta una cuenta</a>.</span>
+          }
+        </div>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

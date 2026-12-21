@@ -22,6 +22,13 @@ builder.Services.AddScoped<LiquidacionExcelService>();
 builder.Services.AddScoped<OrdenPagoService>();
 builder.Services.AddScoped<PrestadoresService>();
 builder.Services.AddScoped<MetodosPagoService>();
+builder.Services.AddScoped<ConsultoriosService>();
+builder.Services.AddScoped<ServiciosService>();
+builder.Services.AddScoped<LocalidadesService>();
+builder.Services.AddScoped<CuentasService>();
+builder.Services.AddScoped<BancosService>();
+builder.Services.AddScoped<EmpresasService>();
+builder.Services.AddScoped<ProveedoresService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();

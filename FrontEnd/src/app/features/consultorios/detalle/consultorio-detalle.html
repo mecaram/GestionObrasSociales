@@ -1,0 +1,58 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/consultorios">Archivos / Consultorios</a> / Consulta</p>
+      <h2>{{ consultorio()?.consultorio ?? 'Consultorio' }}</h2>
+    </div>
+    @if (consultorio()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/consultorios">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando consultorio…</div>
+  } @else if (consultorio(); as c) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del consultorio</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ c.idConsultorio }}</dd></div>
+        <div><dt>Consultorio</dt><dd>{{ c.consultorio }}</dd></div>
+        <div>
+          <dt>Profesional</dt>
+          <dd>
+            @if (c.profesional) {
+              {{ c.profesional }}
+            } @else {
+              <span class="sin-dato">Sin profesional</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Importe</dt>
+          <dd class="numero">
+            @if (c.importe !== null) {
+              {{ formatearImporte(c.importe) }}
+            } @else {
+              <span class="sin-dato">Sin importe</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/consultorios">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

@@ -56,6 +56,9 @@ export class BeneficiarioFormulario {
     correoElectronico: ['', [Validators.email, Validators.maxLength(200)]],
     modalidad: ['', [Validators.maxLength(200)]],
     titular: ['' as '' | 'si' | 'no'],
+    obraSocial: [false],
+    sindicato: [false],
+    panteon: [false],
   });
 
   constructor() {
@@ -76,6 +79,9 @@ export class BeneficiarioFormulario {
               correoElectronico: b.correoElectronico ?? '',
               modalidad: b.modalidad ?? '',
               titular: b.titular === null ? '' : b.titular ? 'si' : 'no',
+              obraSocial: b.obraSocial,
+              sindicato: b.sindicato,
+              panteon: b.panteon,
             });
             this.cargando.set(false);
           },
@@ -111,6 +117,9 @@ export class BeneficiarioFormulario {
       correoElectronico: texto(v.correoElectronico),
       modalidad: texto(v.modalidad),
       titular: v.titular === '' ? null : v.titular === 'si',
+      obraSocial: v.obraSocial,
+      sindicato: v.sindicato,
+      panteon: v.panteon,
     };
 
     const operacion =

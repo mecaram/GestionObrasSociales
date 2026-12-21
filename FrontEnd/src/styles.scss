@@ -543,6 +543,48 @@ body {
   cursor: pointer;
 }
 
+/* Casilla dentro de un campo de formulario (por ejemplo, "Comprobante parcial" debajo del número):
+   alineada a la izquierda y sin los estilos de las cajas de texto. */
+.campo .casilla {
+  align-self: flex-start;
+  min-height: auto;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #3b4756;
+  user-select: none;
+
+  input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    accent-color: var(--color-acento);
+    cursor: pointer;
+  }
+}
+
+/* Varias casillas en fila dentro de un formulario (por ejemplo, las adhesiones del beneficiario). */
+.grupo-casillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+
+  .casilla {
+    font-weight: 500;
+    color: #3b4756;
+  }
+
+  input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--color-acento);
+    cursor: pointer;
+  }
+}
+
 /* Desplegable con opciones largas (por ejemplo, nombres de grupos). */
 .select-ancho {
   max-width: 22rem;

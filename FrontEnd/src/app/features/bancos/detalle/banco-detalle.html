@@ -1,0 +1,52 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/bancos">Archivos / Bancos</a> / Consulta</p>
+      <h2>{{ banco()?.banco ?? 'Banco' }}</h2>
+    </div>
+    @if (banco()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/bancos">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando banco…</div>
+  } @else if (banco(); as b) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del banco</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ b.idBanco }}</dd></div>
+        <div><dt>Banco</dt><dd>{{ b.banco }}</dd></div>
+        <div><dt>Sucursal</dt><dd>{{ b.sucursal ?? '—' }}</dd></div>
+        <div><dt>Nro. de cuenta</dt><dd>{{ b.nroCuenta ?? '—' }}</dd></div>
+        <div>
+          <dt>Cuenta</dt>
+          <dd>
+            @if (b.cuenta) {
+              <a [routerLink]="['/archivos/cuentas', b.idCuenta]">{{ b.cuenta }}</a>{{ b.grupoCuenta ? ' (' + b.grupoCuenta + ')' : '' }}
+            } @else if (b.idCuenta !== null) {
+              <span class="sin-dato">Código {{ b.idCuenta }} (no existe)</span>
+            } @else {
+              <span class="sin-dato">Sin cuenta</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/bancos">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

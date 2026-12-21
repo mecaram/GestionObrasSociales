@@ -1,0 +1,58 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/consultorios">Archivos / Consultorios</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar consultorio' : 'Nuevo consultorio' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando consultorio…</div>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del consultorio</h3>
+      <div class="campo">
+        <label for="consultorio">Consultorio <span class="requerido">*</span></label>
+        <input id="consultorio" formControlName="consultorio" maxlength="50" [class.invalido]="invalido('consultorio')" />
+        @if (invalido('consultorio')) {
+          <span class="ayuda-error">El consultorio es obligatorio.</span>
+        }
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="profesional">Profesional</label>
+        <input id="profesional" formControlName="profesional" maxlength="50" placeholder="Sin profesional" />
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="importe">Importe</label>
+        <input
+          id="importe"
+          formControlName="importe"
+          inputmode="decimal"
+          class="numero"
+          placeholder="Sin importe"
+          [class.invalido]="invalido('importe')"
+        />
+        @if (form.controls.importe.hasError('mayorQueCero') && invalido('importe')) {
+          <span class="ayuda-error">Debe ser mayor que cero. Si no tiene importe, dejalo vacío.</span>
+        } @else if (invalido('importe')) {
+          <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
+        }
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

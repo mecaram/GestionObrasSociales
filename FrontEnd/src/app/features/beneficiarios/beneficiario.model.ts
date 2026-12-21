@@ -12,6 +12,12 @@ export interface Beneficiario {
   correoElectronico: string | null;
   modalidad: string | null;
   titular: boolean | null;
+  /** Adherido a la obra social. */
+  obraSocial: boolean;
+  /** Adherido al sindicato. */
+  sindicato: boolean;
+  /** Adherido al panteón. */
+  panteon: boolean;
   /** Solo en el listado: otro beneficiario tiene el mismo documento. */
   documentoRepetido?: boolean;
   /** Solo en el listado: otro beneficiario tiene el mismo apellido y nombres. */
@@ -30,6 +36,9 @@ export interface BeneficiarioDatos {
   correoElectronico: string | null;
   modalidad: string | null;
   titular: boolean | null;
+  obraSocial: boolean;
+  sindicato: boolean;
+  panteon: boolean;
 }
 
 export interface FiltroBeneficiarios {

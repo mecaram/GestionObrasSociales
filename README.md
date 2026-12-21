@@ -58,6 +58,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 - El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `repetidos=true` (solo beneficiarios con el mismo documento o el mismo apellido y nombres que otro; casilla "Solo repetidos" en pantalla), `pagina` y `tamanioPagina` (hasta 100). Cada fila indica si su documento o su nombre se repite (`documentoRepetido`, `nombreRepetido`).
 - El número de documento no se puede repetir (`409`). Se puede modificar, salvo que el beneficiario tenga liquidaciones con el documento actual (`409`).
 - La baja se rechaza (`409`) si el documento figura en `LiquidacionesDetalle`.
+- Adhesiones: `ObraSocial`, `Sindicato` y `Panteon` (`bit`, casillas en el formulario). Indican si el beneficiario está adherido a cada uno. Falsas por defecto; un NULL en la base se toma como falso.
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -109,6 +110,57 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 - Tabla `MetodosDePago` (`Id`, `Metodo`). El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`.
 - Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). No se puede dar de baja un método usado en algún detalle de liquidación (`409`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Consultorios | `/archivos/consultorios` | `GET/POST /api/consultorios`, `GET/PUT/DELETE /api/consultorios/{idConsultorio}` |
+
+- Tabla `Consultorios` (`Id`, `Consultorio`, `Profesional`, `Importe`). El listado admite `busqueda` (por consultorio o profesional), `pagina` y `tamanioPagina`.
+- Consultorio obligatorio y profesional opcional, hasta 50 caracteres cada uno. El importe es opcional y, si se carga, mayor que cero. Un consultorio puede tener varios profesionales, pero no se repite el mismo consultorio con el mismo profesional (`409`).
+- Auxiliar: `GET /api/consultorios/todos` (lista para elegir el consultorio de un servicio). No se puede dar de baja un consultorio que tenga servicios (`409`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Servicios | `/archivos/servicios` | `GET/POST /api/servicios`, `GET/PUT/DELETE /api/servicios/{idServicio}` |
+
+- Tabla `Servicios` (`Id`, `Servicio`, `IdConsultorio`, `Importe`, `Cantidad`, `Total`, `Actualizacion`). El listado admite `busqueda` (por servicio, consultorio o profesional), `idConsultorio`, `pagina` y `tamanioPagina`.
+- Servicio (hasta 50 caracteres), consultorio, importe (mayor que cero) y cantidad (1 a 9999) son obligatorios. El consultorio tiene que existir: no hay clave foránea en la base, la API lo verifica. Un consultorio no repite el mismo servicio (`409`).
+- La API calcula **Total = Importe × Cantidad** y, en cada alta o modificación, pone en `Actualizacion` la fecha del día.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Localidades | `/archivos/localidades` | `GET/POST /api/localidades`, `GET/PUT/DELETE /api/localidades/{idLocalidad}`, `GET /api/localidades/todos` |
+
+- Tabla `Localidades` (`Id`, `Localidad`). El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`.
+- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). No se puede dar de baja una localidad asignada a empresas (`409`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Empresas | `/archivos/empresas` | `GET/POST /api/empresas`, `GET/PUT/DELETE /api/empresas/{idEmpresa}` |
+
+- Tabla `Empresas` (`Id`, `Empresa`, `CUIT`, `Domicilio`, `Telefono`, `IdLocalidad`). El listado admite `busqueda` (por CUIT si son dígitos o guiones, si no por nombre o domicilio), `idLocalidad`, `pagina` y `tamanioPagina`.
+- Nombre obligatorio. El CUIT es opcional: si se carga se valida como en Prestadores, se guarda con guiones y no se repite (`409`). La localidad es opcional y tiene que existir (no hay clave foránea en la base; la API lo verifica).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Proveedores | `/archivos/proveedores` | `GET/POST /api/proveedores`, `GET/PUT/DELETE /api/proveedores/{idProveedor}`, `GET /api/proveedores/todos` |
+
+- Tabla `Proveedores` (`Id`, `Proveedor`). El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`.
+- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). Por ahora ninguna otra tabla usa los proveedores, así que la baja no tiene restricciones.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Cuentas | `/archivos/cuentas` | `GET/POST /api/cuentas`, `GET/PUT/DELETE /api/cuentas/{idCuenta}`, `GET /api/cuentas/todas`, `GET /api/cuentas/grupos` |
+
+- Tabla `Cuentas` (`Id`, `Cuenta`, `Grupo`). El listado admite `busqueda` (por cuenta o grupo), `grupo` (exacto), `pagina` y `tamanioPagina`.
+- Cuenta obligatoria y grupo opcional (texto libre; el formulario sugiere los grupos ya usados, `GET /api/cuentas/grupos`). No se repite la misma cuenta en el mismo grupo (`409`). No se puede dar de baja una cuenta asignada a bancos (`409`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Bancos | `/archivos/bancos` | `GET/POST /api/bancos`, `GET/PUT/DELETE /api/bancos/{idBanco}` |
+
+- Tabla `Bancos` (`Id`, `Banco`, `Sucursal`, `NroCuenta`, `IdCuenta`). El listado admite `busqueda` (por banco, sucursal, número de cuenta o cuenta), `pagina` y `tamanioPagina`.
+- Banco obligatorio; sucursal, número de cuenta (texto) y cuenta opcionales. La cuenta tiene que existir en `Cuentas` (no hay clave foránea; la API lo verifica). No se repite el mismo banco con la misma sucursal y número de cuenta (`409`).
 
 | Módulo | Pantalla | API |
 |---|---|---|

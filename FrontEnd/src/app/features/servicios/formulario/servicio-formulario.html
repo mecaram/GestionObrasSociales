@@ -1,0 +1,93 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/servicios">Archivos / Servicios</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar servicio' : 'Nuevo servicio' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando servicio…</div>
+  } @else {
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del servicio</h3>
+      <div class="grilla">
+        <div class="campo campo-ancho">
+          <label for="servicio">Servicio <span class="requerido">*</span></label>
+          <input id="servicio" formControlName="servicio" maxlength="50" [class.invalido]="invalido('servicio')" />
+          @if (invalido('servicio')) {
+            <span class="ayuda-error">El servicio es obligatorio.</span>
+          }
+        </div>
+
+        <div class="campo campo-ancho">
+          <label for="idConsultorio">Consultorio <span class="requerido">*</span></label>
+          <select id="idConsultorio" formControlName="idConsultorio" [class.invalido]="invalido('idConsultorio')">
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (c of consultorios(); track c.idConsultorio) {
+              <option [ngValue]="c.idConsultorio">{{ describirConsultorio(c) }}</option>
+            }
+          </select>
+          @if (consultorioInexistente() !== null && form.controls.idConsultorio.value === null) {
+            <span class="ayuda">El consultorio registrado (código {{ consultorioInexistente() }}) no existe. Elegí uno.</span>
+          }
+          @if (invalido('idConsultorio')) {
+            <span class="ayuda-error">Elegí el consultorio.</span>
+          } @else if (consultorios().length === 0) {
+            <span class="ayuda">No hay consultorios cargados. <a routerLink="/archivos/consultorios/nuevo">Dar de alta un consultorio</a>.</span>
+          }
+        </div>
+      </div>
+
+      <h3 class="titulo-seccion">Importes</h3>
+      <div class="grilla">
+        <div class="campo">
+          <label for="importe">Importe <span class="requerido">*</span></label>
+          <input id="importe" formControlName="importe" inputmode="decimal" class="numero" [class.invalido]="invalido('importe')" />
+          @if (form.controls.importe.hasError('required') && invalido('importe')) {
+            <span class="ayuda-error">Ingresá el importe.</span>
+          } @else if (form.controls.importe.hasError('mayorQueCero') && invalido('importe')) {
+            <span class="ayuda-error">El importe debe ser mayor que cero.</span>
+          } @else if (invalido('importe')) {
+            <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="cantidad">Cantidad <span class="requerido">*</span></label>
+          <input id="cantidad" type="number" formControlName="cantidad" min="1" max="9999" class="numero" [class.invalido]="invalido('cantidad')" />
+          @if (invalido('cantidad')) {
+            <span class="ayuda-error">Entre 1 y 9999.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta-campo">Total</span>
+          <span class="importe-renglon">{{ total() === null ? '—' : formatearImporte(total()) }}</span>
+          <span class="ayuda">Importe × cantidad.</span>
+        </div>
+      </div>
+
+      <p class="ayuda nota">
+        @if (actualizacion(); as fecha) {
+          Última actualización: {{ formatearFecha(fecha) }}. Al guardar, pasa a ser la fecha de hoy.
+        } @else {
+          Al guardar se registra la fecha de hoy como fecha de actualización.
+        }
+      </p>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

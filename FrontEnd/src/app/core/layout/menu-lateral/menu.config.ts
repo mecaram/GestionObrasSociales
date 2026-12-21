@@ -30,6 +30,13 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Nomenclador', ruta: '/archivos/nomenclador' },
       { etiqueta: 'Prestadores', ruta: '/archivos/prestadores' },
       { etiqueta: 'Métodos de pago', ruta: '/archivos/metodos-de-pago' },
+      { etiqueta: 'Consultorios', ruta: '/archivos/consultorios' },
+      { etiqueta: 'Servicios', ruta: '/archivos/servicios' },
+      { etiqueta: 'Localidades', ruta: '/archivos/localidades' },
+      { etiqueta: 'Empresas', ruta: '/archivos/empresas' },
+      { etiqueta: 'Proveedores', ruta: '/archivos/proveedores' },
+      { etiqueta: 'Cuentas', ruta: '/archivos/cuentas' },
+      { etiqueta: 'Bancos', ruta: '/archivos/bancos' },
     ],
   },
   {

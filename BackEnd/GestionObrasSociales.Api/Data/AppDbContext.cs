@@ -23,6 +23,13 @@ public class AppDbContext : DbContext
     public DbSet<Liquidacion> Liquidaciones => Set<Liquidacion>();
     public DbSet<LiquidacionDetalle> LiquidacionesDetalle => Set<LiquidacionDetalle>();
     public DbSet<MetodoPago> MetodosPago => Set<MetodoPago>();
+    public DbSet<Consultorio> Consultorios => Set<Consultorio>();
+    public DbSet<Servicio> Servicios => Set<Servicio>();
+    public DbSet<Localidad> Localidades => Set<Localidad>();
+    public DbSet<Cuenta> Cuentas => Set<Cuenta>();
+    public DbSet<Banco> Bancos => Set<Banco>();
+    public DbSet<Empresa> Empresas => Set<Empresa>();
+    public DbSet<Proveedor> Proveedores => Set<Proveedor>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,6 +51,9 @@ public class AppDbContext : DbContext
             e.Property(b => b.CorreoElectronico).HasColumnName("CorreoElectronico").HasMaxLength(200).IsUnicode(false);
             e.Property(b => b.Modalidad).HasColumnName("ModalidadBeneficiario").HasMaxLength(200).IsUnicode(false);
             e.Property(b => b.Titular).HasColumnName("Titular");
+            e.Property(b => b.ObraSocial).HasColumnName("ObraSocial");
+            e.Property(b => b.Sindicato).HasColumnName("Sindicato");
+            e.Property(b => b.Panteon).HasColumnName("Panteon");
         });
 
         modelBuilder.Entity<Medico>(e =>
@@ -178,6 +188,97 @@ public class AppDbContext : DbContext
 
             e.Property(m => m.Id).HasColumnName("Id").UseIdentityColumn();
             e.Property(m => m.Nombre).HasColumnName("Metodo").HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<Consultorio>(e =>
+        {
+            e.ToTable("Consultorios", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(c => c.Id).HasName("PK_Consultorios");
+
+            e.Property(c => c.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(c => c.Nombre).HasColumnName("Consultorio").HasMaxLength(50);
+            e.Property(c => c.Profesional).HasColumnName("Profesional").HasMaxLength(50);
+            e.Property(c => c.Importe).HasColumnName("Importe").HasColumnType("money");
+        });
+
+        modelBuilder.Entity<Servicio>(e =>
+        {
+            e.ToTable("Servicios", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(s => s.Id).HasName("PK_Servicios");
+
+            e.Property(s => s.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(s => s.Nombre).HasColumnName("Servicio").HasMaxLength(50);
+            e.Property(s => s.IdConsultorio).HasColumnName("IdConsultorio");
+            e.Property(s => s.Importe).HasColumnName("Importe").HasColumnType("money");
+            e.Property(s => s.Cantidad).HasColumnName("Cantidad");
+            e.Property(s => s.Total).HasColumnName("Total").HasColumnType("money");
+            e.Property(s => s.Actualizacion).HasColumnName("Actualizacion");
+
+            e.HasOne(s => s.Consultorio).WithMany().HasForeignKey(s => s.IdConsultorio);
+        });
+
+        modelBuilder.Entity<Localidad>(e =>
+        {
+            e.ToTable("Localidades", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(l => l.Id).HasName("PK_Localidades");
+
+            e.Property(l => l.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(l => l.Nombre).HasColumnName("Localidad").HasMaxLength(50).IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Cuenta>(e =>
+        {
+            e.ToTable("Cuentas", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(c => c.Id).HasName("PK_Cuentas");
+
+            e.Property(c => c.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(c => c.Nombre).HasColumnName("Cuenta").HasMaxLength(50).IsUnicode(false);
+            e.Property(c => c.Grupo).HasColumnName("Grupo").HasMaxLength(50).IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Banco>(e =>
+        {
+            e.ToTable("Bancos", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(b => b.Id).HasName("PK_Bancos");
+
+            e.Property(b => b.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(b => b.Nombre).HasColumnName("Banco").HasMaxLength(50).IsUnicode(false);
+            e.Property(b => b.Sucursal).HasColumnName("Sucursal").HasMaxLength(50).IsUnicode(false);
+            e.Property(b => b.NroCuenta).HasColumnName("NroCuenta").HasMaxLength(50).IsUnicode(false);
+            e.Property(b => b.IdCuenta).HasColumnName("IdCuenta");
+
+            e.HasOne(b => b.Cuenta).WithMany().HasForeignKey(b => b.IdCuenta);
+        });
+
+        modelBuilder.Entity<Empresa>(e =>
+        {
+            e.ToTable("Empresas", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(x => x.Id).HasName("PK_Empresas");
+
+            e.Property(x => x.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(x => x.Nombre).HasColumnName("Empresa").HasMaxLength(50).IsUnicode(false);
+            e.Property(x => x.Cuit).HasColumnName("CUIT").HasMaxLength(50).IsUnicode(false);
+            e.Property(x => x.Domicilio).HasColumnName("Domicilio").HasMaxLength(50).IsUnicode(false);
+            e.Property(x => x.Telefono).HasColumnName("Telefono").HasMaxLength(50).IsUnicode(false);
+            e.Property(x => x.IdLocalidad).HasColumnName("IdLocalidad");
+
+            e.HasOne(x => x.Localidad).WithMany().HasForeignKey(x => x.IdLocalidad);
+        });
+
+        modelBuilder.Entity<Proveedor>(e =>
+        {
+            e.ToTable("Proveedores", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(p => p.Id).HasName("PK_Proveedores");
+
+            e.Property(p => p.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(p => p.Nombre).HasColumnName("Proveedor").HasMaxLength(50);
         });
     }
 }

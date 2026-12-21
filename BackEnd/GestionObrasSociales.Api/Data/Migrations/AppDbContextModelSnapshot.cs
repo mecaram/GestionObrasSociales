@@ -22,6 +22,48 @@ namespace GestionObrasSociales.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Banco", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("IdCuenta")
+                        .HasColumnType("int")
+                        .HasColumnName("IdCuenta");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Banco");
+
+                    b.Property<string>("NroCuenta")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("NroCuenta");
+
+                    b.Property<string>("Sucursal")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Sucursal");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Bancos");
+
+                    b.HasIndex("IdCuenta");
+
+                    b.ToTable("Bancos", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Beneficiario", b =>
                 {
                     b.Property<int>("Id")
@@ -60,6 +102,18 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasColumnType("varchar(10)")
                         .HasColumnName("NroDoc");
 
+                    b.Property<bool?>("ObraSocial")
+                        .HasColumnType("bit")
+                        .HasColumnName("ObraSocial");
+
+                    b.Property<bool?>("Panteon")
+                        .HasColumnType("bit")
+                        .HasColumnName("Panteon");
+
+                    b.Property<bool?>("Sindicato")
+                        .HasColumnType("bit")
+                        .HasColumnName("Sindicato");
+
                     b.Property<string>("TelefonoCelular")
                         .HasMaxLength(80)
                         .IsUnicode(false)
@@ -92,6 +146,116 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasName("PK_Beneficiarios");
 
                     b.ToTable("Beneficiarios", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Consultorio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Importe")
+                        .HasColumnType("money")
+                        .HasColumnName("Importe");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Consultorio");
+
+                    b.Property<string>("Profesional")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Profesional");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Consultorios");
+
+                    b.ToTable("Consultorios", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Cuenta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Grupo")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Grupo");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Cuenta");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Cuentas");
+
+                    b.ToTable("Cuentas", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Empresa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Cuit")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("CUIT");
+
+                    b.Property<string>("Domicilio")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Domicilio");
+
+                    b.Property<int?>("IdLocalidad")
+                        .HasColumnType("int")
+                        .HasColumnName("IdLocalidad");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Empresa");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Telefono");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Empresas");
+
+                    b.HasIndex("IdLocalidad");
+
+                    b.ToTable("Empresas", "dbo", t =>
                         {
                             t.ExcludeFromMigrations();
                         });
@@ -341,6 +505,30 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Localidad", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Localidad");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Localidades");
+
+                    b.ToTable("Localidades", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Medico", b =>
                 {
                     b.Property<int>("Id")
@@ -479,6 +667,92 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Proveedor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Proveedor");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Proveedores");
+
+                    b.ToTable("Proveedores", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Servicio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly?>("Actualizacion")
+                        .HasColumnType("date")
+                        .HasColumnName("Actualizacion");
+
+                    b.Property<int?>("Cantidad")
+                        .HasColumnType("int")
+                        .HasColumnName("Cantidad");
+
+                    b.Property<int?>("IdConsultorio")
+                        .HasColumnType("int")
+                        .HasColumnName("IdConsultorio");
+
+                    b.Property<decimal?>("Importe")
+                        .HasColumnType("money")
+                        .HasColumnName("Importe");
+
+                    b.Property<string>("Nombre")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Servicio");
+
+                    b.Property<decimal?>("Total")
+                        .HasColumnType("money")
+                        .HasColumnName("Total");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Servicios");
+
+                    b.HasIndex("IdConsultorio");
+
+                    b.ToTable("Servicios", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Banco", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Cuenta", "Cuenta")
+                        .WithMany()
+                        .HasForeignKey("IdCuenta");
+
+                    b.Navigation("Cuenta");
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Empresa", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Localidad", "Localidad")
+                        .WithMany()
+                        .HasForeignKey("IdLocalidad");
+
+                    b.Navigation("Localidad");
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>
                 {
                     b.HasOne("GestionObrasSociales.Api.Models.Prestador", "Prestador")
@@ -523,6 +797,15 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasForeignKey("IdGrupo");
 
                     b.Navigation("Grupo");
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Servicio", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Consultorio", "Consultorio")
+                        .WithMany()
+                        .HasForeignKey("IdConsultorio");
+
+                    b.Navigation("Consultorio");
                 });
 
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>

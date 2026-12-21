@@ -1,0 +1,48 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/cuentas">Archivos / Cuentas</a> / Consulta</p>
+      <h2>{{ cuenta()?.cuenta ?? 'Cuenta' }}</h2>
+    </div>
+    @if (cuenta()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/cuentas">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando cuenta…</div>
+  } @else if (cuenta(); as c) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos de la cuenta</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ c.idCuenta }}</dd></div>
+        <div><dt>Cuenta</dt><dd>{{ c.cuenta }}</dd></div>
+        <div>
+          <dt>Grupo</dt>
+          <dd>
+            @if (c.grupo) {
+              {{ c.grupo }}
+            } @else {
+              <span class="sin-dato">Sin grupo</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/cuentas">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

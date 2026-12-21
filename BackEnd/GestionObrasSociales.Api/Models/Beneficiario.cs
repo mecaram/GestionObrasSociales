@@ -18,4 +18,9 @@ public class Beneficiario
     public string? CorreoElectronico { get; set; }
     public string? Modalidad { get; set; }
     public bool? Titular { get; set; }
+
+    // Adhesiones. Las columnas admiten NULL, que se toma como "no adherido".
+    public bool? ObraSocial { get; set; }
+    public bool? Sindicato { get; set; }
+    public bool? Panteon { get; set; }
 }

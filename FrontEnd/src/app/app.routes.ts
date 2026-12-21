@@ -32,6 +32,34 @@ export const routes: Routes = [
     loadChildren: () => import('./features/metodos-de-pago/metodos-de-pago.routes').then((m) => m.METODOS_PAGO_ROUTES),
   },
   {
+    path: 'archivos/consultorios',
+    loadChildren: () => import('./features/consultorios/consultorios.routes').then((m) => m.CONSULTORIOS_ROUTES),
+  },
+  {
+    path: 'archivos/servicios',
+    loadChildren: () => import('./features/servicios/servicios.routes').then((m) => m.SERVICIOS_ROUTES),
+  },
+  {
+    path: 'archivos/localidades',
+    loadChildren: () => import('./features/localidades/localidades.routes').then((m) => m.LOCALIDADES_ROUTES),
+  },
+  {
+    path: 'archivos/cuentas',
+    loadChildren: () => import('./features/cuentas/cuentas.routes').then((m) => m.CUENTAS_ROUTES),
+  },
+  {
+    path: 'archivos/bancos',
+    loadChildren: () => import('./features/bancos/bancos.routes').then((m) => m.BANCOS_ROUTES),
+  },
+  {
+    path: 'archivos/empresas',
+    loadChildren: () => import('./features/empresas/empresas.routes').then((m) => m.EMPRESAS_ROUTES),
+  },
+  {
+    path: 'archivos/proveedores',
+    loadChildren: () => import('./features/proveedores/proveedores.routes').then((m) => m.PROVEEDORES_ROUTES),
+  },
+  {
     path: 'procesos/liquidaciones',
     loadChildren: () => import('./features/liquidaciones/liquidaciones.routes').then((m) => m.LIQUIDACIONES_ROUTES),
   },

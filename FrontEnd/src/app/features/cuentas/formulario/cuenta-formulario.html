@@ -1,0 +1,47 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/cuentas">Archivos / Cuentas</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar cuenta' : 'Nueva cuenta' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando cuenta…</div>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la cuenta</h3>
+      <div class="campo">
+        <label for="cuenta">Cuenta <span class="requerido">*</span></label>
+        <input id="cuenta" formControlName="cuenta" maxlength="50" [class.invalido]="invalido()" />
+        @if (invalido()) {
+          <span class="ayuda-error">La cuenta es obligatoria.</span>
+        }
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="grupo">Grupo</label>
+        <input id="grupo" formControlName="grupo" maxlength="50" list="grupos-cuentas" autocomplete="off" placeholder="Sin grupo" />
+        <datalist id="grupos-cuentas">
+          @for (g of grupos(); track g) {
+            <option [value]="g"></option>
+          }
+        </datalist>
+        <span class="ayuda">Elegí uno de los grupos ya usados o escribí uno nuevo.</span>
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
