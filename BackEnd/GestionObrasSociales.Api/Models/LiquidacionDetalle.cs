@@ -31,6 +31,8 @@ public class LiquidacionDetalle
     public decimal? ValorUnitario { get; set; }
     public int? IdMedico { get; set; }
     public int? NroComprobante { get; set; }
+    /// <summary>El comprobante cubre solo una parte de la práctica. La columna admite NULL, que se toma como falso.</summary>
+    public bool? ComprobanteParcial { get; set; }
     public decimal? Reintegrado { get; set; }
     public int? IdMetodoPago { get; set; }
 

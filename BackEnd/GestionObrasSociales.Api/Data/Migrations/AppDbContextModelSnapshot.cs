@@ -236,6 +236,10 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("Cantidad");
 
+                    b.Property<bool?>("ComprobanteParcial")
+                        .HasColumnType("bit")
+                        .HasColumnName("ComprobanteParcial");
+
                     b.Property<DateOnly?>("Fecha")
                         .HasColumnType("date")
                         .HasColumnName("Fecha");

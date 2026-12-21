@@ -1,0 +1,18 @@
+<dialog
+  #dialogo
+  class="aviso-actualizacion"
+  aria-labelledby="aviso-actualizacion-titulo"
+  aria-describedby="aviso-actualizacion-texto"
+  (cancel)="alCancelar($event)"
+>
+  <span class="icono" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4" /></svg>
+  </span>
+  <h2 id="aviso-actualizacion-titulo">Hay una nueva versión del sistema</h2>
+  <p id="aviso-actualizacion-texto">
+    Se instaló una actualización de Gestión de Obras Sociales. Presioná <strong>Actualizar</strong> para empezar a usar la versión nueva.
+  </p>
+  <button type="button" class="btn btn-primario" [disabled]="actualizando()" (click)="actualizar()" autofocus>
+    {{ actualizando() ? 'Actualizando…' : 'Actualizar' }}
+  </button>
+</dialog>

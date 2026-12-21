@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AvisoActualizacion } from './core/actualizacion/aviso-actualizacion';
 import { MenuLateral } from './core/layout/menu-lateral/menu-lateral';
 
 @Component({
-  imports: [RouterOutlet, MenuLateral],
+  imports: [RouterOutlet, MenuLateral, AvisoActualizacion],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

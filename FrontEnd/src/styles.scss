@@ -754,6 +754,43 @@ app-renglon-formulario {
   position: relative;
 }
 
+/* Campo con botón X para borrar lo elegido. */
+.autocompletar.con-limpiar input {
+  padding-right: 2.25rem;
+}
+
+.btn-limpiar {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #5b6878;
+  cursor: pointer;
+  transform: translateY(-50%);
+
+  &:hover,
+  &:focus-visible {
+    background: #eef1f5;
+    color: #1f2a37;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
 .sugerencias {
   position: absolute;
   z-index: 20;

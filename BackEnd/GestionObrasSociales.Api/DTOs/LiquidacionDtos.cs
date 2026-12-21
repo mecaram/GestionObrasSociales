@@ -63,6 +63,7 @@ public record RenglonLiquidacionDto(
     int? IdMedico,
     string? Medico,
     int? NroComprobante,
+    bool ComprobanteParcial,
     decimal? Reintegrado,
     int? IdMetodoPago,
     // null si no tiene método de pago o si no existe en la tabla de métodos de pago.
@@ -104,6 +105,9 @@ public class RenglonLiquidacionDatosDto
 
     [Range(1, int.MaxValue, ErrorMessage = "El número de comprobante debe ser mayor que cero.")]
     public int? NroComprobante { get; set; }
+
+    /// <summary>El comprobante es parcial. Si no se envía, falso.</summary>
+    public bool ComprobanteParcial { get; set; }
 
     /// <summary>Importe reintegrado, mayor que cero; vacío si no hubo reintegro.</summary>
     [Range(typeof(decimal), "0.01", "922337203685477", ErrorMessage = "El importe reintegrado debe ser mayor que cero; si no hubo reintegro, dejalo vacío.")]

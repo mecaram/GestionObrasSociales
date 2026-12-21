@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, computed, inject, input, output, signal,
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subscription, debounceTime, merge } from 'rxjs';
+import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { hoy } from '../../../shared/fechas';
 import { formatearImporte, importeParaEditar, leerImporte } from '../../../shared/importes';
@@ -38,11 +39,11 @@ const PATRON_CODIGO = /^\d{1,10}$/;
  * práctica por código o por nombre (con lista de sugerencias). Con el documento y el código elegidos
  * muestra el beneficiario, la práctica y el valor sugerido. Si el usuario no escribió un valor propio, se usa el sugerido.
  * El médico se busca por apellido y nombre.
- * Número de comprobante, importe reintegrado y método de pago son opcionales.
+ * Número de comprobante, comprobante parcial (falso por defecto), importe reintegrado y método de pago son opcionales.
  */
 @Component({
   selector: 'app-renglon-formulario',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DialogoConfirmacion],
   templateUrl: './renglon-formulario.html',
 })
 export class RenglonFormulario implements OnInit {
@@ -55,6 +56,7 @@ export class RenglonFormulario implements OnInit {
   private readonly campoCodigo = viewChild<ElementRef<HTMLInputElement>>('campoCodigo');
   private readonly campoMedico = viewChild<ElementRef<HTMLInputElement>>('campoMedico');
   private readonly campoPrestacion = viewChild<ElementRef<HTMLSelectElement>>('campoPrestacion');
+  private readonly confirmacion = viewChild.required(DialogoConfirmacion);
   private readonly dialogoGuardado = viewChild<ElementRef<HTMLDialogElement>>('dialogoGuardado');
   private consultaCalculo?: Subscription;
 
@@ -101,6 +103,7 @@ export class RenglonFormulario implements OnInit {
     cantidad: this.fb.control<number | null>(1, [Validators.required, Validators.min(1), Validators.max(9999)]),
     valorUnitario: ['', [validarImportePositivo]],
     nroComprobante: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(2147483647)]),
+    comprobanteParcial: [false],
     reintegrado: ['', [validarImportePositivo]],
     idMetodoPago: this.fb.control<number | null>(null),
   });
@@ -186,6 +189,7 @@ export class RenglonFormulario implements OnInit {
           cantidad: r.cantidad ?? 1,
           valorUnitario: importeParaEditar(r.valorUnitario),
           nroComprobante: r.nroComprobante,
+          comprobanteParcial: r.comprobanteParcial,
           reintegrado: importeParaEditar(r.reintegrado),
           idMetodoPago: metodoValido ? r.idMetodoPago : null,
         },
@@ -218,6 +222,28 @@ export class RenglonFormulario implements OnInit {
     this.mostrarMedico(base.medico !== null ? base.idMedico : null, base.medico);
     setTimeout(() => (base.nroDoc ? this.campoCodigo() : this.campoDocumento())?.nativeElement.focus());
   }
+  /** Botón X del beneficiario: borra el DNI o el texto y deja el campo listo para buscar otro. */
+  protected limpiarBeneficiario(): void {
+    this.form.controls.nroDoc.setValue('');
+    this.buscadorBeneficiario.cerrar();
+    this.campoDocumento()?.nativeElement.focus();
+  }
+
+  /** Botón X de la práctica: borra el código o el texto y deja el campo listo para buscar otra. */
+  protected limpiarPractica(): void {
+    this.form.controls.idCodigo.setValue('');
+    this.buscadorPractica.cerrar();
+    this.campoCodigo()?.nativeElement.focus();
+  }
+
+  /** Botón X del médico: quita el elegido (o el texto escrito) y deja el campo listo para buscar otro. */
+  protected limpiarMedico(): void {
+    this.form.controls.idMedico.setValue(null);
+    this.form.controls.textoMedico.setValue('');
+    this.buscadorMedico.cerrar();
+    this.campoMedico()?.nativeElement.focus();
+  }
+
   protected invalido(campo: CampoRenglon): boolean {
     const control = this.form.controls[campo];
     return control.invalid && (control.touched || control.dirty);
@@ -248,7 +274,22 @@ export class RenglonFormulario implements OnInit {
     }
   }
 
-  protected guardar(): void {
+  /** Antes de validar y guardar, pide confirmación en un diálogo modal. */
+  protected async guardar(): Promise<void> {
+    if (this.guardando()) {
+      return;
+    }
+    const confirmado = await this.confirmacion().abrir(
+      this.esEdicion()
+        ? { titulo: 'Guardar cambios', mensaje: '¿Desea guardar los cambios del detalle?', textoConfirmar: 'Guardar cambios' }
+        : { titulo: 'Agregar detalle', mensaje: '¿Desea agregar el detalle a la liquidación?', textoConfirmar: 'Agregar detalle' },
+    );
+    if (confirmado) {
+      this.validarYGuardar();
+    }
+  }
+
+  private validarYGuardar(): void {
     // Valor unitario vacío: se usa el sugerido, que tampoco puede ser cero.
     const { valorUnitario } = this.form.controls;
     const sugerido = this.calculo();
@@ -272,6 +313,7 @@ export class RenglonFormulario implements OnInit {
       cantidad: v.cantidad!,
       valorUnitario: leerImporte(v.valorUnitario),
       nroComprobante: v.nroComprobante,
+      comprobanteParcial: v.comprobanteParcial,
       reintegrado: leerImporte(v.reintegrado),
       idMetodoPago: v.idMetodoPago,
     };
@@ -304,6 +346,7 @@ export class RenglonFormulario implements OnInit {
     this.form.controls.cantidad.reset(1);
     this.form.controls.valorUnitario.reset('');
     this.form.controls.nroComprobante.reset(null);
+    this.form.controls.comprobanteParcial.reset(false);
     this.form.controls.reintegrado.reset('');
     this.valorManual.set(false);
     this.calculo.update((c) => (c ? { ...c, practica: null, grupo: null, valorSugerido: 0 } : c));

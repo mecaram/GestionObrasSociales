@@ -62,6 +62,8 @@ export interface Renglon {
   /** null si el médico no existe en la tabla de médicos. */
   medico: string | null;
   nroComprobante: number | null;
+  /** El comprobante cubre solo una parte de la práctica. */
+  comprobanteParcial: boolean;
   /** Importe reintegrado; null si no hubo reintegro. */
   reintegrado: number | null;
   idMetodoPago: number | null;
@@ -83,6 +85,7 @@ export interface RenglonDatos {
   /** Vacío: la API usa el valor sugerido. */
   valorUnitario: number | null;
   nroComprobante: number | null;
+  comprobanteParcial: boolean;
   reintegrado: number | null;
   idMetodoPago: number | null;
 }

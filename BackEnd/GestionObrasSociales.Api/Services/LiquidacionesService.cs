@@ -351,6 +351,7 @@ public class LiquidacionesService
         renglon.IdMedico = datos.IdMedico;
         renglon.TipoPrestacion = tipoPrestacion;
         renglon.NroComprobante = datos.NroComprobante;
+        renglon.ComprobanteParcial = datos.ComprobanteParcial;
         renglon.IdMetodoPago = datos.IdMetodoPago;
         renglon.Reintegrado = datos.Reintegrado is null ? null : Math.Round(datos.Reintegrado.Value, 2);
         renglon.Cantidad = datos.Cantidad;
@@ -426,6 +427,7 @@ public class LiquidacionesService
             d.IdMedico,
             d.Medico != null ? d.Medico.Nombre : null,
             d.NroComprobante,
+            d.ComprobanteParcial == true,
             d.Reintegrado,
             d.IdMetodoPago,
             d.MetodoPago != null ? d.MetodoPago.Nombre : null,
