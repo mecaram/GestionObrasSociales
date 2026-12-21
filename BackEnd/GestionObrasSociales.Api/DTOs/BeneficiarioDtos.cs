@@ -54,7 +54,8 @@ public class BeneficiarioDatosDto
     [EmailAddress(ErrorMessage = "El correo electrónico no es válido.")]
     public string? CorreoElectronico { get; set; }
 
-    [StringLength(200, ErrorMessage = "La modalidad admite hasta 200 caracteres.")]
+    /// <summary>Opcional: Activo o Jubilado.</summary>
+    [RegularExpression("^(Activo|Jubilado)$", ErrorMessage = "La modalidad debe ser Activo o Jubilado.")]
     public string? Modalidad { get; set; }
 
     public bool? Titular { get; set; }

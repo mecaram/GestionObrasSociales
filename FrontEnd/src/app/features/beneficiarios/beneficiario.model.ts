@@ -10,6 +10,7 @@ export interface Beneficiario {
   telefonoFijo: string | null;
   telefonoCelular: string | null;
   correoElectronico: string | null;
+  /** Activo o Jubilado; null si no tiene dato. */
   modalidad: string | null;
   titular: boolean | null;
   /** Adherido a la obra social. */
@@ -63,3 +64,6 @@ export function formatearFecha(iso: string | null): string {
   const [anio, mes, dia] = iso.split('-');
   return `${dia}/${mes}/${anio}`;
 }
+
+/** Modalidades de beneficiario que se pueden elegir (se guardan tal cual en ModalidadBeneficiario). */
+export const MODALIDADES_BENEFICIARIO = ['Activo', 'Jubilado'] as const;

@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { mensajeDeError } from '../../../shared/errores';
-import { BeneficiarioDatos, TIPOS_BENEFICIARIO } from '../beneficiario.model';
+import { BeneficiarioDatos, MODALIDADES_BENEFICIARIO, TIPOS_BENEFICIARIO } from '../beneficiario.model';
 import { BeneficiariosService } from '../beneficiarios.service';
 
 /** Fecha de hoy en formato yyyy-MM-dd (hora local). */
@@ -37,6 +37,7 @@ export class BeneficiarioFormulario {
   protected readonly esEdicion = this.idEdicion !== null;
   protected readonly tipos = TIPOS_BENEFICIARIO;
   protected readonly hoy = hoyIso();
+  protected readonly modalidades = MODALIDADES_BENEFICIARIO;
 
   protected readonly cargando = signal(this.esEdicion);
   protected readonly guardando = signal(false);
@@ -54,7 +55,7 @@ export class BeneficiarioFormulario {
     telefonoFijo: ['', [Validators.maxLength(80)]],
     telefonoCelular: ['', [Validators.maxLength(80)]],
     correoElectronico: ['', [Validators.email, Validators.maxLength(200)]],
-    modalidad: ['', [Validators.maxLength(200)]],
+    modalidad: [''],
     titular: ['' as '' | 'si' | 'no'],
     obraSocial: [false],
     sindicato: [false],

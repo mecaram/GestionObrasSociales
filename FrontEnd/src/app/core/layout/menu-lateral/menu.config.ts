@@ -19,6 +19,12 @@ export interface GrupoMenu {
  */
 export const MENU: GrupoMenu[] = [
   {
+    id: 'procesos-diarios',
+    etiqueta: 'Procesos Diarios',
+    icono: 'procesos',
+    opciones: [{ etiqueta: 'Liquidaciones', ruta: '/procesos/liquidaciones' }],
+  },
+  {
     id: 'archivos',
     etiqueta: 'Archivos',
     icono: 'archivos',
@@ -37,12 +43,7 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Proveedores', ruta: '/archivos/proveedores' },
       { etiqueta: 'Cuentas', ruta: '/archivos/cuentas' },
       { etiqueta: 'Bancos', ruta: '/archivos/bancos' },
+      { etiqueta: 'Importes de cuota', ruta: '/archivos/importes-cuota' },
     ],
-  },
-  {
-    id: 'procesos-diarios',
-    etiqueta: 'Procesos Diarios',
-    icono: 'procesos',
-    opciones: [{ etiqueta: 'Liquidaciones', ruta: '/procesos/liquidaciones' }],
   },
 ];

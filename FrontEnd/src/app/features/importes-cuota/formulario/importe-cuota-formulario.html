@@ -1,0 +1,76 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/archivos/importes-cuota">Archivos / Importes de cuota</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar importe de cuota' : 'Nuevo importe de cuota' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando importe de cuota…</div>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos del importe de cuota</h3>
+
+      <div class="campo">
+        <label for="suscripcion">Suscripción <span class="requerido">*</span></label>
+        <select id="suscripcion" formControlName="suscripcion" [class.invalido]="invalido('suscripcion')">
+          <option value="" disabled>Seleccioná…</option>
+          @for (s of suscripciones; track s.valor) {
+            <option [value]="s.valor">{{ s.descripcion }}</option>
+          }
+        </select>
+        @if (invalido('suscripcion')) {
+          <span class="ayuda-error">Elegí la suscripción.</span>
+        }
+      </div>
+
+      <div class="grilla campo-separado">
+        <div class="campo">
+          <label for="periodoMes">Mes <span class="requerido">*</span></label>
+          <select id="periodoMes" formControlName="periodoMes" [class.invalido]="invalido('periodoMes')">
+            @for (m of meses; track m; let i = $index) {
+              <option [ngValue]="i + 1">{{ m }}</option>
+            }
+          </select>
+          @if (invalido('periodoMes')) {
+            <span class="ayuda-error">Elegí el mes.</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="periodoAnio">Año <span class="requerido">*</span></label>
+          <input id="periodoAnio" type="number" formControlName="periodoAnio" min="2000" max="2100" class="numero" [class.invalido]="invalido('periodoAnio')" />
+          @if (invalido('periodoAnio')) {
+            <span class="ayuda-error">Entre 2000 y 2100.</span>
+          }
+        </div>
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="importe">Importe <span class="requerido">*</span></label>
+        <input id="importe" formControlName="importe" inputmode="decimal" class="numero" [class.invalido]="invalido('importe')" />
+        @if (form.controls.importe.hasError('required') && invalido('importe')) {
+          <span class="ayuda-error">Ingresá el importe.</span>
+        } @else if (form.controls.importe.hasError('mayorQueCero') && invalido('importe')) {
+          <span class="ayuda-error">El importe debe ser mayor que cero.</span>
+        } @else if (invalido('importe')) {
+          <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
+        }
+      </div>
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

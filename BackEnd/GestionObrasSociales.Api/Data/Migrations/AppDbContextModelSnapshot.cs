@@ -331,6 +331,42 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.ImporteCuota", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Importe")
+                        .HasColumnType("money")
+                        .HasColumnName("Importe");
+
+                    b.Property<int?>("PeriodoAnio")
+                        .HasColumnType("int")
+                        .HasColumnName("PeriodoAnio");
+
+                    b.Property<int?>("PeriodoMes")
+                        .HasColumnType("int")
+                        .HasColumnName("PeriodoMes");
+
+                    b.Property<string>("Suscripcion")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("Suscripcion");
+
+                    b.HasKey("Id")
+                        .HasName("PK_ImportesCuota");
+
+                    b.ToTable("ImportesCuota", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>
                 {
                     b.Property<int>("Id")

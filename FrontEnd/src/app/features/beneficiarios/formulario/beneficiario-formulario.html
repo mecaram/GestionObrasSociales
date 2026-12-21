@@ -73,7 +73,12 @@
 
         <div class="campo">
           <label for="modalidad">Modalidad</label>
-          <input id="modalidad" formControlName="modalidad" maxlength="200" />
+          <select id="modalidad" formControlName="modalidad">
+            <option value="">Sin dato</option>
+            @for (m of modalidades; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
         </div>
       </div>
 

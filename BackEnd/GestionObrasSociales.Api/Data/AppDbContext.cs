@@ -30,6 +30,7 @@ public class AppDbContext : DbContext
     public DbSet<Banco> Bancos => Set<Banco>();
     public DbSet<Empresa> Empresas => Set<Empresa>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+    public DbSet<ImporteCuota> ImportesCuota => Set<ImporteCuota>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -279,6 +280,19 @@ public class AppDbContext : DbContext
 
             e.Property(p => p.Id).HasColumnName("Id").UseIdentityColumn();
             e.Property(p => p.Nombre).HasColumnName("Proveedor").HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<ImporteCuota>(e =>
+        {
+            e.ToTable("ImportesCuota", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(i => i.Id).HasName("PK_ImportesCuota");
+
+            e.Property(i => i.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(i => i.Suscripcion).HasColumnName("Suscripcion").HasMaxLength(50).IsUnicode(false);
+            e.Property(i => i.PeriodoAnio).HasColumnName("PeriodoAnio");
+            e.Property(i => i.PeriodoMes).HasColumnName("PeriodoMes");
+            e.Property(i => i.Importe).HasColumnName("Importe").HasColumnType("money");
         });
     }
 }

@@ -58,6 +58,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 - El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `repetidos=true` (solo beneficiarios con el mismo documento o el mismo apellido y nombres que otro; casilla "Solo repetidos" en pantalla), `pagina` y `tamanioPagina` (hasta 100). Cada fila indica si su documento o su nombre se repite (`documentoRepetido`, `nombreRepetido`).
 - El número de documento no se puede repetir (`409`). Se puede modificar, salvo que el beneficiario tenga liquidaciones con el documento actual (`409`).
 - La baja se rechaza (`409`) si el documento figura en `LiquidacionesDetalle`.
+- Modalidad (`ModalidadBeneficiario`): se elige entre Activo y Jubilado, o queda sin dato. La API rechaza otros valores (`400`).
 - Adhesiones: `ObraSocial`, `Sindicato` y `Panteon` (`bit`, casillas en el formulario). Indican si el beneficiario está adherido a cada uno. Falsas por defecto; un NULL en la base se toma como falso.
 
 | Módulo | Pantalla | API |
@@ -154,6 +155,13 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 - Tabla `Cuentas` (`Id`, `Cuenta`, `Grupo`). El listado admite `busqueda` (por cuenta o grupo), `grupo` (exacto), `pagina` y `tamanioPagina`.
 - Cuenta obligatoria y grupo opcional (texto libre; el formulario sugiere los grupos ya usados, `GET /api/cuentas/grupos`). No se repite la misma cuenta en el mismo grupo (`409`). No se puede dar de baja una cuenta asignada a bancos (`409`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Importes de cuota | `/archivos/importes-cuota` | `GET/POST /api/importes-cuota`, `GET/PUT/DELETE /api/importes-cuota/{idImporteCuota}`, `GET /api/importes-cuota/anios` |
+
+- Tabla `ImportesCuota` (`Id`, `Suscripcion`, `PeriodoAnio`, `PeriodoMes`, `Importe`). El listado va del período más reciente al más viejo y admite `suscripcion`, `anio`, `pagina` y `tamanioPagina`.
+- Suscripción obligatoria: `Panteon` o `Sindicato` (en pantalla, Panteón o Sindicato). Mes (1 a 12), año (2000 a 2100) e importe (mayor que cero) obligatorios. No puede haber dos importes de la misma suscripción para el mismo período (`409`).
 
 | Módulo | Pantalla | API |
 |---|---|---|
