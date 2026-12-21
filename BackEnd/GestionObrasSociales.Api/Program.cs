@@ -52,8 +52,20 @@ if (app.Environment.IsDevelopment())
 
 // Aplicación publicada (ver publicar.ps1): la API también sirve el frontend compilado desde wwwroot.
 // Corre en la misma computadora por http://localhost, por eso no redirige a https.
+// index.html no se guarda en la caché del navegador: después de publicar una versión nueva, al abrir
+// o recargar la página se toma la nueva. Los .js y .css llevan un hash en el nombre y sí se cachean.
+var archivosFrontEnd = new StaticFileOptions
+{
+    OnPrepareResponse = contexto =>
+    {
+        if (contexto.File.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase))
+        {
+            contexto.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+        }
+    },
+};
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(archivosFrontEnd);
 
 app.UseAuthorization();
 
@@ -62,6 +74,6 @@ app.MapControllers();
 // Rutas de la API inexistentes: 404. Cualquier otra ruta (por ejemplo /procesos/liquidaciones/1137)
 // es una pantalla de Angular: se devuelve index.html y el router del frontend la resuelve.
 app.Map("api/{**resto}", () => Results.NotFound());
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", archivosFrontEnd);
 
 app.Run();
