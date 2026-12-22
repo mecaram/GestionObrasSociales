@@ -7,6 +7,7 @@
     @if (beneficiario()) {
       <div class="acciones-pagina">
         <a class="btn btn-secundario" routerLink="/archivos/beneficiarios">Volver</a>
+        <a class="btn btn-secundario" routerLink="/archivos/familiares" [queryParams]="{ idBeneficiario: idBeneficiario }">Familiares</a>
         <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
         <a class="btn btn-primario" routerLink="editar">Modificar</a>
       </div>

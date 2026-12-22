@@ -158,6 +158,14 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
+| Archivos → Familiares | `/archivos/familiares` | `GET/POST /api/familiares`, `GET/PUT/DELETE /api/familiares/{id}`, `GET /api/familiares/parentescos` |
+
+- Tabla `Familiares` (`Id`, `IdBeneficiario`, `IdFamiliar`, `Parentesco`): vincula dos beneficiarios. `IdBeneficiario` es del que depende e `IdFamiliar` el beneficiario que es su familiar (los dos apuntan a `Beneficiarios.Id`). El listado admite `busqueda` (documento o nombre del beneficiario o del familiar), `idBeneficiario`, `pagina` y `tamanioPagina`, y devuelve nombre y documento de los dos.
+- Obligatorios: beneficiario y familiar (en pantalla se buscan por apellido y nombre; tienen que existir y ser distintos). Parentesco es texto libre con sugerencias. El mismo familiar no puede cargarse dos veces para el mismo beneficiario (`409`). La baja borra solo el vínculo.
+- Un beneficiario que figura en Familiares (como beneficiario o como familiar) no se puede dar de baja (`409`). La consulta del beneficiario tiene el botón **Familiares**, que abre el listado filtrado y permite dar de alta un familiar con el beneficiario ya elegido.
+
+| Módulo | Pantalla | API |
+|---|---|---|
 | Archivos → Importes de cuota | `/archivos/importes-cuota` | `GET/POST /api/importes-cuota`, `GET/PUT/DELETE /api/importes-cuota/{idImporteCuota}`, `GET /api/importes-cuota/anios` |
 
 - Tabla `ImportesCuota` (`Id`, `Suscripcion`, `PeriodoAnio`, `PeriodoMes`, `Importe`). El listado va del período más reciente al más viejo y admite `suscripcion`, `anio`, `pagina` y `tamanioPagina`.

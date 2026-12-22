@@ -62,6 +62,10 @@ public class BeneficiariosController : ControllerBase
                 title: "No se puede dar de baja",
                 detail: "El beneficiario tiene liquidaciones registradas.",
                 statusCode: StatusCodes.Status409Conflict),
+            ResultadoOperacion.TieneDependientes => Problem(
+                title: "No se puede dar de baja",
+                detail: "El beneficiario figura en Familiares (tiene familiares o es familiar de otro beneficiario). Quitá esos vínculos primero.",
+                statusCode: StatusCodes.Status409Conflict),
             _ => NoContent(),
         };
     }

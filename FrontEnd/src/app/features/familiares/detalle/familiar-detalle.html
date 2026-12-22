@@ -1,0 +1,58 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/familiares">Archivos / Familiares</a> / Consulta</p>
+      <h2>{{ familiar()?.familiar ?? 'Familiar' }}</h2>
+    </div>
+    @if (familiar()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/familiares">Volver</a>
+        <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Quitar familiar</button>
+        <a class="btn btn-primario" routerLink="editar">Modificar</a>
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando familiar…</div>
+  } @else if (familiar(); as f) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Vínculo familiar</h3>
+      <dl class="datos">
+        <div>
+          <dt>Beneficiario</dt>
+          <dd>
+            @if (f.idBeneficiario !== null && f.beneficiarioNroDoc !== null) {
+              <a [routerLink]="['/archivos/beneficiarios', f.idBeneficiario]">{{ describirPersona(f.idBeneficiario, f.beneficiario, f.beneficiarioNroDoc) }}</a>
+            } @else {
+              {{ describirPersona(f.idBeneficiario, f.beneficiario, f.beneficiarioNroDoc) }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Familiar</dt>
+          <dd>
+            @if (f.familiarNroDoc !== null) {
+              <a [routerLink]="['/archivos/beneficiarios', f.idFamiliar]">{{ describirPersona(f.idFamiliar, f.familiar, f.familiarNroDoc) }}</a>
+            } @else {
+              {{ describirPersona(f.idFamiliar, f.familiar, f.familiarNroDoc) }}
+            }
+          </dd>
+        </div>
+        <div><dt>Parentesco</dt><dd>{{ f.parentesco ?? '—' }}</dd></div>
+        <div><dt>Nacimiento del familiar</dt><dd>{{ formatearFecha(f.familiarFechaNacimiento) }}</dd></div>
+      </dl>
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/familiares">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

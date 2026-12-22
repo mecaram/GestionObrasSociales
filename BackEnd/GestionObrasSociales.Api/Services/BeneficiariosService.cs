@@ -172,6 +172,12 @@ public class BeneficiariosService
             return ResultadoOperacion.TieneMovimientos;
         }
 
+        // Familiares no tiene clave foránea a Beneficiarios: se verifica a mano.
+        if (await _db.Familiares.AnyAsync(f => f.IdBeneficiario == idBeneficiario || f.IdFamiliar == idBeneficiario, ct))
+        {
+            return ResultadoOperacion.TieneDependientes;
+        }
+
         _db.Beneficiarios.Remove(beneficiario);
         await _db.SaveChangesAsync(ct);
         return ResultadoOperacion.Ok;

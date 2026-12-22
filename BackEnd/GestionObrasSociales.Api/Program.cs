@@ -30,6 +30,7 @@ builder.Services.AddScoped<BancosService>();
 builder.Services.AddScoped<EmpresasService>();
 builder.Services.AddScoped<ProveedoresService>();
 builder.Services.AddScoped<ImportesCuotaService>();
+builder.Services.AddScoped<FamiliaresService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();

@@ -60,6 +60,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/proveedores/proveedores.routes').then((m) => m.PROVEEDORES_ROUTES),
   },
   {
+    path: 'archivos/familiares',
+    loadChildren: () => import('./features/familiares/familiares.routes').then((m) => m.FAMILIARES_ROUTES),
+  },
+  {
     path: 'archivos/importes-cuota',
     loadChildren: () => import('./features/importes-cuota/importes-cuota.routes').then((m) => m.IMPORTES_CUOTA_ROUTES),
   },

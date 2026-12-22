@@ -30,6 +30,7 @@ export const MENU: GrupoMenu[] = [
     icono: 'archivos',
     opciones: [
       { etiqueta: 'Beneficiarios', ruta: '/archivos/beneficiarios' },
+      { etiqueta: 'Familiares', ruta: '/archivos/familiares' },
       { etiqueta: 'Médicos', ruta: '/archivos/medicos' },
       { etiqueta: 'Especialidades', ruta: '/archivos/especialidades' },
       { etiqueta: 'Grupos', ruta: '/archivos/grupos' },

@@ -285,6 +285,38 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Familiar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("IdBeneficiario")
+                        .HasColumnType("int")
+                        .HasColumnName("IdBeneficiario");
+
+                    b.Property<int>("IdFamiliar")
+                        .HasColumnType("int")
+                        .HasColumnName("IdFamiliar");
+
+                    b.Property<string>("Parentesco")
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("Parentesco");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Familiares");
+
+                    b.ToTable("Familiares", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Grupo", b =>
                 {
                     b.Property<int>("Id")

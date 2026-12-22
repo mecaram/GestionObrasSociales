@@ -6,6 +6,8 @@ public enum ResultadoOperacion
     NoEncontrado,
     YaExiste,
     TieneMovimientos,
+    /// <summary>Otros registros dependen de este (por ejemplo, familiares de un beneficiario).</summary>
+    TieneDependientes,
     DatosInvalidos,
 }
 

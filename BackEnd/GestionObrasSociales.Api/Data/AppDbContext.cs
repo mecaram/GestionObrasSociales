@@ -31,6 +31,7 @@ public class AppDbContext : DbContext
     public DbSet<Empresa> Empresas => Set<Empresa>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
     public DbSet<ImporteCuota> ImportesCuota => Set<ImporteCuota>();
+    public DbSet<Familiar> Familiares => Set<Familiar>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -293,6 +294,18 @@ public class AppDbContext : DbContext
             e.Property(i => i.PeriodoAnio).HasColumnName("PeriodoAnio");
             e.Property(i => i.PeriodoMes).HasColumnName("PeriodoMes");
             e.Property(i => i.Importe).HasColumnName("Importe").HasColumnType("money");
+        });
+
+        modelBuilder.Entity<Familiar>(e =>
+        {
+            e.ToTable("Familiares", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(f => f.Id).HasName("PK_Familiares");
+
+            e.Property(f => f.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(f => f.IdBeneficiario).HasColumnName("IdBeneficiario");
+            e.Property(f => f.IdFamiliar).HasColumnName("IdFamiliar");
+            e.Property(f => f.Parentesco).HasColumnName("Parentesco").HasMaxLength(200).IsUnicode(false);
         });
     }
 }
