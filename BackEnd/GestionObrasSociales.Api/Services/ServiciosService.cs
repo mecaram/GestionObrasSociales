@@ -21,7 +21,7 @@ public class ServiciosService
     /// el profesional; idConsultorio filtra por consultorio.
     /// </summary>
     public async Task<PaginaDto<ServicioDto>> ListarAsync(
-        string? busqueda, int? idConsultorio, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idConsultorio, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -43,16 +43,30 @@ public class ServiciosService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(s => s.Nombre)
-                .ThenBy(s => s.Consultorio != null ? s.Consultorio.Nombre : null)
-                .ThenBy(s => s.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<ServicioDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Servicio> Ordenar(IQueryable<Servicio> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(s => s.Nombre, descendente),
+            "consultorio" => consulta.Por(s => s.Consultorio!.Nombre, descendente),
+            "importe" => consulta.Por(s => s.Importe, descendente),
+            "cantidad" => consulta.Por(s => s.Cantidad, descendente),
+            "total" => consulta.Por(s => s.Total, descendente),
+            "actualizacion" => consulta.Por(s => s.Actualizacion, descendente),
+            _ => consulta.OrderBy(s => s.Nombre),
+        })
+        .ThenBy(s => s.Nombre).ThenBy(s => s.Consultorio!.Nombre).ThenBy(s => s.Id);
 
     public async Task<ServicioDto?> ObtenerAsync(int idServicio, CancellationToken ct) =>
         await ADto(_db.Servicios.AsNoTracking().Where(s => s.Id == idServicio)).FirstOrDefaultAsync(ct);

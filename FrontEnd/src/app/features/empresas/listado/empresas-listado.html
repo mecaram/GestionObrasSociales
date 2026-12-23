@@ -41,11 +41,11 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Empresa</th>
-            <th scope="col">CUIT</th>
-            <th scope="col" class="ocultar-movil">Domicilio</th>
-            <th scope="col">Localidad</th>
-            <th scope="col" class="ocultar-movil">Teléfono</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Empresa</th>
+            <th scope="col" appColumnaOrden="cuit" [orden]="orden">CUIT</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="domicilio" [orden]="orden">Domicilio</th>
+            <th scope="col" appColumnaOrden="localidad" [orden]="orden">Localidad</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="telefono" [orden]="orden">Teléfono</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

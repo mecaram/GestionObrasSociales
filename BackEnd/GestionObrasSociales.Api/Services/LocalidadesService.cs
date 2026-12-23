@@ -16,7 +16,7 @@ public class LocalidadesService
         _db = db;
     }
 
-    public async Task<PaginaDto<LocalidadDto>> ListarAsync(string? busqueda, int pagina, int tamanioPagina, CancellationToken ct)
+    public async Task<PaginaDto<LocalidadDto>> ListarAsync(string? busqueda, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -30,14 +30,25 @@ public class LocalidadesService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(l => l.Nombre).ThenBy(l => l.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<LocalidadDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Localidad> Ordenar(IQueryable<Localidad> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(l => l.Nombre, descendente),
+            _ => consulta.OrderBy(l => l.Nombre),
+        })
+        .ThenBy(l => l.Nombre).ThenBy(l => l.Id);
 
     /// <summary>Todas las localidades, para listas desplegables.</summary>
     public async Task<IReadOnlyList<LocalidadDto>> ListarTodasAsync(CancellationToken ct) =>

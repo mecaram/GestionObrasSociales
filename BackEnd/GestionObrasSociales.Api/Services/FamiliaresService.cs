@@ -21,7 +21,7 @@ public class FamiliaresService
     /// prefijo) o por palabras del nombre, del beneficiario o del familiar; se puede filtrar por beneficiario.
     /// </summary>
     public async Task<PaginaDto<FamiliarDto>> ListarAsync(
-        string? busqueda, int? idBeneficiario, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idBeneficiario, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -54,8 +54,7 @@ public class FamiliaresService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = (await consulta
-                .OrderBy(f => f.Beneficiario).ThenBy(f => f.Familiar).ThenBy(f => f.Id)
+        var elementos = (await Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina)
                 .ToListAsync(ct))
@@ -64,6 +63,20 @@ public class FamiliaresService
 
         return new PaginaDto<FamiliarDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "beneficiario".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<FilaFamiliar> Ordenar(IQueryable<FilaFamiliar> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "beneficiario" => consulta.Por(f => f.Beneficiario, descendente),
+            "familiar" => consulta.Por(f => f.Familiar, descendente),
+            "parentesco" => consulta.Por(f => f.Parentesco, descendente),
+            _ => consulta.OrderBy(f => f.Beneficiario),
+        })
+        .ThenBy(f => f.Beneficiario).ThenBy(f => f.Familiar).ThenBy(f => f.Id);
 
     /// <summary>Parentescos ya cargados, para sugerirlos en el formulario.</summary>
     public async Task<IReadOnlyList<string>> ListarParentescosAsync(CancellationToken ct) =>

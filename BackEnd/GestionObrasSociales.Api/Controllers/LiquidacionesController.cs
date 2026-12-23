@@ -24,11 +24,13 @@ public class LiquidacionesController : ControllerBase
         [FromQuery] string? busqueda,
         [FromQuery] int? anio,
         [FromQuery] int? idPrestador,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, anio, idPrestador, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, anio, idPrestador, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     /// <summary>Años con liquidaciones, para el filtro del listado.</summary>

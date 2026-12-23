@@ -23,7 +23,7 @@ public class BeneficiariosService
     /// tienen que estar adheridos a todos.
     /// </summary>
     public async Task<PaginaDto<BeneficiarioDto>> ListarAsync(
-        string? busqueda, int? tipo, bool obraSocial, bool sindicato, bool panteon, bool repetidos, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? tipo, bool obraSocial, bool sindicato, bool panteon, bool repetidos, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -79,8 +79,7 @@ public class BeneficiariosService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await consulta
-            .OrderBy(b => b.Nombre).ThenBy(b => b.NroDoc)
+        var elementos = await Ordenar(consulta, orden, descendente)
             .Skip((pagina - 1) * tamanioPagina)
             .Take(tamanioPagina)
             .ToListAsync(ct);
@@ -96,6 +95,23 @@ public class BeneficiariosService
 
         return new PaginaDto<BeneficiarioDto>(dtos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Beneficiario> Ordenar(IQueryable<Beneficiario> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            // El documento es texto: primero por largo, para que 9.000.000 quede antes que 10.000.000.
+            "nroDoc" => consulta.Por(b => b.NroDoc.Trim().Length, descendente).LuegoPor(b => b.NroDoc, descendente),
+            "nombre" => consulta.Por(b => b.Nombre, descendente),
+            "tipo" => consulta.Por(b => b.TipoBeneficiario, descendente),
+            "celular" => consulta.Por(b => b.TelefonoCelular, descendente),
+            "correo" => consulta.Por(b => b.CorreoElectronico, descendente),
+            _ => consulta.OrderBy(b => b.Nombre),
+        })
+        .ThenBy(b => b.Nombre).ThenBy(b => b.NroDoc).ThenBy(b => b.Id);
 
     /// <summary>Documentos y nombres de la página que tienen más de un beneficiario en toda la tabla.</summary>
     private async Task<(HashSet<string> Documentos, HashSet<string> Nombres)> RepetidosAsync(

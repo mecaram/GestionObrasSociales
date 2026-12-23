@@ -22,7 +22,7 @@ export function pagina<T>(elementos: T[], total = elementos.length, tamanioPagin
 }
 
 /** Listas que la app espera como arreglo (no como página): si nadie las simula, devuelven []. */
-const LISTAS = /\/(anios|parentescos|todos|todas|grupos)$/;
+const LISTAS = /\/(anios|parentescos|tipos|todos|todas|grupos)$/;
 
 /**
  * Intercepta todos los pedidos a la API y responde con las reglas dadas.

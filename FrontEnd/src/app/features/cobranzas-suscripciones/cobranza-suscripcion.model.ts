@@ -1,8 +1,11 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
 import { describirPeriodo } from '../importes-suscripciones/importe-suscripcion.model';
 
 /** Cobranza a un beneficiario de una suscripción (Panteón o Sindicato) por un período. */
 export interface CobranzaSuscripcion {
   idCobranzaSuscripcion: number;
+  /** Número de recibo, generado por la API: agrupa los períodos que se pagaron juntos. */
+  idRecibo: number | null;
   /** Año-mes-día. */
   fechaCobranza: string | null;
   idBeneficiario: number | null;
@@ -23,6 +26,13 @@ export interface CobranzaSuscripcion {
   cierreCerrado: boolean;
 }
 
+/** Alta: los períodos que un beneficiario paga juntos, en un mismo recibo. */
+export interface ReciboDatos {
+  fechaCobranza: string;
+  idBeneficiario: number;
+  periodos: { idImporteSuscripcion: number; importe: number }[];
+}
+
 export interface CobranzaSuscripcionDatos {
   fechaCobranza: string;
   idBeneficiario: number;
@@ -30,10 +40,11 @@ export interface CobranzaSuscripcionDatos {
   importe: number;
 }
 
-export interface FiltroCobranzasSuscripciones {
+export interface FiltroCobranzasSuscripciones extends FiltroOrden {
   busqueda?: string;
   suscripcion?: string;
   anio?: number | null;
+  recibo?: number | null;
   pagina: number;
   tamanioPagina: number;
 }

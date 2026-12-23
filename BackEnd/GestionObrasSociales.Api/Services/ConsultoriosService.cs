@@ -17,7 +17,7 @@ public class ConsultoriosService
     }
 
     /// <summary>Listado paginado, ordenado por consultorio y profesional. La búsqueda mira los dos campos.</summary>
-    public async Task<PaginaDto<ConsultorioDto>> ListarAsync(string? busqueda, int pagina, int tamanioPagina, CancellationToken ct)
+    public async Task<PaginaDto<ConsultorioDto>> ListarAsync(string? busqueda, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -33,14 +33,27 @@ public class ConsultoriosService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(c => c.Nombre).ThenBy(c => c.Profesional).ThenBy(c => c.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<ConsultorioDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Consultorio> Ordenar(IQueryable<Consultorio> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(c => c.Nombre, descendente),
+            "profesional" => consulta.Por(c => c.Profesional, descendente),
+            "importe" => consulta.Por(c => c.Importe, descendente),
+            _ => consulta.OrderBy(c => c.Nombre),
+        })
+        .ThenBy(c => c.Nombre).ThenBy(c => c.Profesional).ThenBy(c => c.Id);
 
     /// <summary>Todos los consultorios, para listas desplegables.</summary>
     public async Task<IReadOnlyList<ConsultorioDto>> ListarTodosAsync(CancellationToken ct) =>

@@ -344,6 +344,7 @@ public class AppDbContext : DbContext
             e.Property(c => c.IdImporteSuscripcion).HasColumnName("IdImporteSuscripcion");
             e.Property(c => c.Importe).HasColumnName("Importe").HasColumnType("money");
             e.Property(c => c.IdCierre).HasColumnName("IdCierre");
+            e.Property(c => c.IdRecibo).HasColumnName("IdRecibo");
 
             e.HasOne(c => c.Beneficiario).WithMany().HasForeignKey(c => c.IdBeneficiario);
             e.HasOne(c => c.ImporteSuscripcion).WithMany().HasForeignKey(c => c.IdImporteSuscripcion);

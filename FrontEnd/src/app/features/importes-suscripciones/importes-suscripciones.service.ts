@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { parametrosDeListado } from '../../shared/orden/orden-listado';
 import { Pagina } from '../../shared/pagina';
-import { FiltroImportesSuscripciones, ImporteSuscripcion, ImporteSuscripcionDatos } from './importe-suscripcion.model';
+import { FiltroImportesSuscripciones, ImporteSuscripcion, ImporteSuscripcionDatos, ImporteSuscripcionRango } from './importe-suscripcion.model';
 
 @Injectable({ providedIn: 'root' })
 export class ImportesSuscripcionesService {
@@ -11,7 +12,7 @@ export class ImportesSuscripcionesService {
   private readonly url = `${environment.apiUrl}/api/importes-suscripciones`;
 
   listar(filtro: FiltroImportesSuscripciones): Observable<Pagina<ImporteSuscripcion>> {
-    let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
+    let params = parametrosDeListado(filtro);
     if (filtro.suscripcion) {
       params = params.set('suscripcion', filtro.suscripcion);
     }
@@ -37,6 +38,11 @@ export class ImportesSuscripcionesService {
 
   crear(datos: ImporteSuscripcionDatos): Observable<ImporteSuscripcion> {
     return this.http.post<ImporteSuscripcion>(this.url, datos);
+  }
+
+  /** Genera un importe por cada mes del rango; todos o ninguno. */
+  crearRango(datos: ImporteSuscripcionRango): Observable<ImporteSuscripcion[]> {
+    return this.http.post<ImporteSuscripcion[]>(`${this.url}/rango`, datos);
   }
 
   actualizar(idImporteSuscripcion: number, datos: ImporteSuscripcionDatos): Observable<ImporteSuscripcion> {

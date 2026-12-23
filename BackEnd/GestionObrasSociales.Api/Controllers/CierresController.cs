@@ -18,9 +18,13 @@ public class CierresController : ControllerBase
     /// <summary>Listado paginado, del más nuevo al más viejo.</summary>
     [HttpGet]
     public async Task<ActionResult<PaginaDto<CierreDto>>> Listar(
-        [FromQuery] int pagina = 1, [FromQuery] int tamanioPagina = 20, CancellationToken ct = default)
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
+        [FromQuery] int pagina = 1,
+        [FromQuery] int tamanioPagina = 20,
+        CancellationToken ct = default)
     {
-        return await _service.ListarAsync(pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(orden, descendente, pagina, tamanioPagina, ct);
     }
 
     /// <summary>Abre un cierre nuevo con la fecha y hora actuales y cierra el que estaba activo.</summary>

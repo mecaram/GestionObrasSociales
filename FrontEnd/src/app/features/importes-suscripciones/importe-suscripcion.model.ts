@@ -1,3 +1,4 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
 import { MESES } from '../liquidaciones/liquidacion.model';
 
 export interface ImporteSuscripcion {
@@ -18,7 +19,20 @@ export interface ImporteSuscripcionDatos {
   importe: number;
 }
 
-export interface FiltroImportesSuscripciones {
+/** Alta del mismo importe para cada mes del rango, ambos extremos incluidos. */
+export interface ImporteSuscripcionRango {
+  suscripcion: string;
+  mesDesde: number;
+  anioDesde: number;
+  mesHasta: number;
+  anioHasta: number;
+  importe: number;
+}
+
+/** Máximo de meses por rango; el mismo tope que controla la API. */
+export const MAX_PERIODOS_RANGO = 60;
+
+export interface FiltroImportesSuscripciones extends FiltroOrden {
   suscripcion?: string;
   anio?: number | null;
   pagina: number;

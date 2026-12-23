@@ -7,6 +7,8 @@ import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialog
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Consultorio } from '../../consultorios/consultorio.model';
 import { ConsultoriosService } from '../../consultorios/consultorios.service';
@@ -15,7 +17,7 @@ import { ServiciosService } from '../servicios.service';
 
 @Component({
   selector: 'app-servicios-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './servicios-listado.html',
 })
 export class ServiciosListado {
@@ -38,6 +40,11 @@ export class ServiciosListado {
     { initialValue: [] as Consultorio[] },
   );
 
+  protected readonly orden = new OrdenListado(
+    ['nombre', 'consultorio', 'importe', 'cantidad', 'total', 'actualizacion'],
+    () => ({ campo: 'nombre', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Servicio> | null>(null);
   protected readonly cargando = signal(false);
@@ -62,6 +69,7 @@ export class ServiciosListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.consultorio.setValue(parametros.get('consultorio') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -119,10 +127,15 @@ export class ServiciosListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, consultorio: idConsultorio, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          busqueda: busqueda || null,
+          consultorio: idConsultorio,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -131,7 +144,7 @@ export class ServiciosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idConsultorio, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idConsultorio, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

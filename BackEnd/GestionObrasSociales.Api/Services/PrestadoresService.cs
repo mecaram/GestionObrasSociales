@@ -18,7 +18,7 @@ public class PrestadoresService
 
     /// <summary>"busqueda" filtra por CUIT si son dígitos o guiones, si no por nombre.</summary>
     public async Task<PaginaDto<PrestadorResumenDto>> ListarAsync(
-        string? busqueda, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -41,14 +41,27 @@ public class PrestadoresService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await AResumen(consulta
-                .OrderBy(p => p.Nombre).ThenBy(p => p.Id)
+        var elementos = await AResumen(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<PrestadorResumenDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private IQueryable<Prestador> Ordenar(IQueryable<Prestador> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(p => p.Nombre, descendente),
+            "cuit" => consulta.Por(p => p.Cuit, descendente),
+            "liquidaciones" => consulta.Por(p => _db.Liquidaciones.Count(l => l.IdPrestador == p.Id), descendente),
+            _ => consulta.OrderBy(p => p.Nombre),
+        })
+        .ThenBy(p => p.Nombre).ThenBy(p => p.Id);
 
     /// <summary>Todos los prestadores, para listas desplegables.</summary>
     public async Task<IReadOnlyList<PrestadorDto>> ListarTodosAsync(CancellationToken ct) =>

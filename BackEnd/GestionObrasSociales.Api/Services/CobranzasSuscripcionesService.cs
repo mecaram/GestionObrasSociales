@@ -19,11 +19,14 @@ public class CobranzasSuscripcionesService
     }
 
     /// <summary>
-    /// Listado paginado, de la cobranza más reciente a la más vieja. La búsqueda es por documento (si son dígitos) o
-    /// por nombre del beneficiario (cada palabra, en cualquier orden); filtra por suscripción y por año del período.
+    /// Listado paginado. La búsqueda es por documento (si son dígitos) o
+    /// por nombre del beneficiario (cada palabra, en cualquier orden); filtra por suscripción, por año del
+    /// período y por recibo. Ordena por "recibo", "fecha", "beneficiario", "suscripcion", "periodo" o "importe"; si no se
+    /// indica (o no es ninguno de esos), de la cobranza más reciente a la más vieja.
     /// </summary>
     public async Task<PaginaDto<CobranzaSuscripcionDto>> ListarAsync(
-        string? busqueda, string? suscripcion, int? anio, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, string? suscripcion, int? anio, int? recibo, string? orden, bool descendente,
+        int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -58,9 +61,13 @@ public class CobranzasSuscripcionesService
             consulta = consulta.Where(c => c.ImporteSuscripcion != null && c.ImporteSuscripcion.PeriodoAnio == anio);
         }
 
+        if (recibo is not null)
+        {
+            consulta = consulta.Where(c => c.IdRecibo == recibo);
+        }
+
         var total = await consulta.CountAsync(ct);
-        var elementos = await Incluir(consulta)
-            .OrderByDescending(c => c.FechaCobranza).ThenByDescending(c => c.Id)
+        var elementos = await Ordenar(Incluir(consulta), orden, descendente)
             .Skip((pagina - 1) * tamanioPagina)
             .Take(tamanioPagina)
             .ToListAsync(ct);
@@ -68,27 +75,122 @@ public class CobranzasSuscripcionesService
         return new PaginaDto<CobranzaSuscripcionDto>(elementos.Select(ADto).ToList(), total, pagina, tamanioPagina);
     }
 
+    /// <summary>
+    /// A igual valor, de la cobranza más reciente a la más vieja y, dentro de un recibo, por período. El Id al final fija
+    /// el orden entre páginas.
+    /// </summary>
+    private static IQueryable<CobranzaSuscripcion> Ordenar(IQueryable<CobranzaSuscripcion> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "recibo" => consulta.Por(c => c.IdRecibo, descendente),
+            "fecha" => consulta.Por(c => c.FechaCobranza, descendente),
+            "beneficiario" => consulta.Por(c => c.Beneficiario!.Nombre, descendente),
+            "suscripcion" => consulta.Por(c => c.ImporteSuscripcion!.Suscripcion, descendente),
+            "periodo" => consulta.Por(c => c.ImporteSuscripcion!.PeriodoAnio * 12 + c.ImporteSuscripcion.PeriodoMes, descendente),
+            "importe" => consulta.Por(c => c.Importe, descendente),
+            _ => consulta.OrderByDescending(c => c.FechaCobranza),
+        })
+        .ThenByDescending(c => c.FechaCobranza).ThenByDescending(c => c.IdRecibo)
+        .ThenBy(c => c.ImporteSuscripcion!.PeriodoAnio).ThenBy(c => c.ImporteSuscripcion!.PeriodoMes)
+        .ThenBy(c => c.Id);
+
+    /// <summary>Importes de suscripciones que el beneficiario todavía no pagó, del período más viejo al más reciente.</summary>
+    public async Task<IReadOnlyList<ImporteSuscripcionDto>> ListarPendientesAsync(int idBeneficiario, CancellationToken ct) =>
+        (await _db.ImportesSuscripciones.AsNoTracking()
+            .Where(i => !_db.CobranzasSuscripciones.Any(c => c.IdBeneficiario == idBeneficiario && c.IdImporteSuscripcion == i.Id))
+            .OrderBy(i => i.PeriodoAnio).ThenBy(i => i.PeriodoMes).ThenBy(i => i.Suscripcion)
+            .ToListAsync(ct))
+        .Select(ImportesSuscripcionesService.ADto)
+        .ToList();
+
     public async Task<CobranzaSuscripcionDto?> ObtenerAsync(int idCobranza, CancellationToken ct)
     {
         var cobranza = await Incluir(_db.CobranzasSuscripciones.AsNoTracking()).FirstOrDefaultAsync(c => c.Id == idCobranza, ct);
         return cobranza is null ? null : ADto(cobranza);
     }
 
-    public async Task<Resultado<CobranzaSuscripcionDto>> CrearAsync(CobranzaSuscripcionDatosDto datos, CancellationToken ct)
+    /// <summary>
+    /// Registra juntos los períodos que paga un beneficiario: una cobranza por período, todas con el mismo número de
+    /// recibo y el cierre activo. Se guardan todas o ninguna.
+    /// </summary>
+    public async Task<Resultado<IReadOnlyList<CobranzaSuscripcionDto>>> CrearAsync(ReciboDatosDto datos, CancellationToken ct)
     {
-        var cobranza = new CobranzaSuscripcion();
-        var error = await CompletarAsync(cobranza, datos, idActual: null, ct);
-        if (error is not null)
+        static Resultado<IReadOnlyList<CobranzaSuscripcionDto>> Rechazar(ResultadoOperacion estado, string? detalle) =>
+            new(estado, Detalle: detalle);
+
+        var beneficiario = await _db.Beneficiarios.AsNoTracking().FirstOrDefaultAsync(b => b.Id == datos.IdBeneficiario, ct);
+        if (beneficiario is null)
         {
-            return error;
+            return Rechazar(ResultadoOperacion.DatosInvalidos, "El beneficiario elegido no existe.");
         }
 
-        _db.CobranzasSuscripciones.Add(cobranza);
-        await _db.SaveChangesAsync(ct);
+        var ids = datos.Periodos.Select(p => p.IdImporteSuscripcion!.Value).ToList();
+        if (ids.Distinct().Count() != ids.Count)
+        {
+            return Rechazar(ResultadoOperacion.DatosInvalidos, "Hay un período repetido en el recibo.");
+        }
 
-        return new Resultado<CobranzaSuscripcionDto>(ResultadoOperacion.Ok, await ObtenerAsync(cobranza.Id, ct));
+        var importes = await _db.ImportesSuscripciones.AsNoTracking().Where(i => ids.Contains(i.Id)).ToListAsync(ct);
+        if (importes.Count != ids.Count)
+        {
+            return Rechazar(ResultadoOperacion.DatosInvalidos, "Alguno de los importes de suscripción elegidos no existe.");
+        }
+
+        var cierre = await _cierres.ObtenerActivoAsync(ct);
+        if (cierre.Estado != ResultadoOperacion.Ok)
+        {
+            return Rechazar(cierre.Estado, $"No se puede guardar la cobranza. {cierre.Detalle}");
+        }
+
+        // La tabla queda bloqueada hasta confirmar: dos altas simultáneas no pueden tomar el mismo número de recibo ni
+        // cobrar dos veces el mismo período.
+        await using var transaccion = await _db.Database.BeginTransactionAsync(ct);
+        var ultimoRecibo = (await _db.Database
+            .SqlQuery<int>($"SELECT ISNULL(MAX(IdRecibo), 0) AS Value FROM dbo.CobranzasSuscripciones WITH (TABLOCKX, HOLDLOCK)")
+            .ToListAsync(ct))[0];
+
+        var cobrados = await _db.CobranzasSuscripciones
+            .Where(c => c.IdBeneficiario == beneficiario.Id && ids.Contains(c.IdImporteSuscripcion!.Value))
+            .Select(c => c.IdImporteSuscripcion!.Value)
+            .ToListAsync(ct);
+        if (cobrados.Count > 0)
+        {
+            var periodos = string.Join(", ", importes
+                .Where(i => cobrados.Contains(i.Id))
+                .OrderBy(i => i.PeriodoAnio).ThenBy(i => i.PeriodoMes).ThenBy(i => i.Suscripcion)
+                .Select(Describir));
+            return Rechazar(
+                ResultadoOperacion.YaExiste,
+                $"No se guardó el recibo: {beneficiario.Nombre ?? beneficiario.NroDoc} ya tiene cobrado {periodos}.");
+        }
+
+        var idRecibo = ultimoRecibo + 1;
+        var importePorId = datos.Periodos.ToDictionary(p => p.IdImporteSuscripcion!.Value, p => Math.Round(p.Importe!.Value, 2));
+        _db.CobranzasSuscripciones.AddRange(importes
+            .OrderBy(i => i.PeriodoAnio).ThenBy(i => i.PeriodoMes).ThenBy(i => i.Suscripcion)
+            .Select(i => new CobranzaSuscripcion
+            {
+                IdRecibo = idRecibo,
+                FechaCobranza = datos.FechaCobranza!.Value.ToDateTime(TimeOnly.MinValue),
+                IdBeneficiario = beneficiario.Id,
+                IdImporteSuscripcion = i.Id,
+                Importe = importePorId[i.Id],
+                IdCierre = cierre.Valor!.IdCierre,
+            }));
+        await _db.SaveChangesAsync(ct);
+        await transaccion.CommitAsync(ct);
+
+        var creadas = await Incluir(_db.CobranzasSuscripciones.AsNoTracking())
+            .Where(c => c.IdRecibo == idRecibo)
+            .OrderBy(c => c.Id)
+            .ToListAsync(ct);
+        return new Resultado<IReadOnlyList<CobranzaSuscripcionDto>>(ResultadoOperacion.Ok, creadas.Select(ADto).ToList());
     }
 
+    /// <summary>
+    /// Modifica una cobranza. Si su recibo tiene otros períodos, la fecha nueva se aplica a todo el recibo y el
+    /// beneficiario no se puede cambiar: un recibo es de una sola persona y una sola fecha.
+    /// </summary>
     public async Task<Resultado<CobranzaSuscripcionDto>> ActualizarAsync(
         int idCobranza, CobranzaSuscripcionDatosDto datos, CancellationToken ct)
     {
@@ -105,10 +207,25 @@ public class CobranzasSuscripcionesService
                 Detalle: $"La cobranza pertenece al cierre N.º {cobranza.IdCierre}, que está cerrado. No se puede modificar.");
         }
 
+        var otras = cobranza.IdRecibo is null
+            ? []
+            : await _db.CobranzasSuscripciones.Where(c => c.IdRecibo == cobranza.IdRecibo && c.Id != idCobranza).ToListAsync(ct);
+        if (otras.Count > 0 && datos.IdBeneficiario != cobranza.IdBeneficiario)
+        {
+            return new Resultado<CobranzaSuscripcionDto>(
+                ResultadoOperacion.DatosInvalidos,
+                Detalle: $"El recibo N.º {cobranza.IdRecibo} tiene otros períodos: no se puede cambiar el beneficiario de uno solo.");
+        }
+
         var error = await CompletarAsync(cobranza, datos, idCobranza, ct);
         if (error is not null)
         {
             return error;
+        }
+
+        foreach (var otra in otras)
+        {
+            otra.FechaCobranza = cobranza.FechaCobranza;
         }
 
         await _db.SaveChangesAsync(ct);
@@ -144,7 +261,7 @@ public class CobranzasSuscripcionesService
     /// beneficiario. Si la cobranza no tiene cierre le asigna el activo; al modificar conserva el suyo.
     /// </summary>
     private async Task<Resultado<CobranzaSuscripcionDto>?> CompletarAsync(
-        CobranzaSuscripcion cobranza, CobranzaSuscripcionDatosDto datos, int? idActual, CancellationToken ct)
+        CobranzaSuscripcion cobranza, CobranzaSuscripcionDatosDto datos, int idActual, CancellationToken ct)
     {
         var beneficiario = await _db.Beneficiarios.AsNoTracking().FirstOrDefaultAsync(b => b.Id == datos.IdBeneficiario, ct);
         if (beneficiario is null)
@@ -164,7 +281,7 @@ public class CobranzasSuscripcionesService
         {
             return new Resultado<CobranzaSuscripcionDto>(
                 ResultadoOperacion.YaExiste,
-                Detalle: $"{beneficiario.Nombre ?? beneficiario.NroDoc} ya tiene cobrado {Suscripciones.Descripcion(importe.Suscripcion)} de {Meses.Nombre(importe.PeriodoMes ?? 0)}/{importe.PeriodoAnio}.");
+                Detalle: $"{beneficiario.Nombre ?? beneficiario.NroDoc} ya tiene cobrado {Describir(importe)}.");
         }
 
         if (cobranza.IdCierre is null)
@@ -185,11 +302,16 @@ public class CobranzasSuscripcionesService
         return null;
     }
 
+    /// <summary>"Sindicato de Enero/2027".</summary>
+    private static string Describir(ImporteSuscripcion i) =>
+        $"{Suscripciones.Descripcion(i.Suscripcion)} de {Meses.Nombre(i.PeriodoMes ?? 0)}/{i.PeriodoAnio}";
+
     private static IQueryable<CobranzaSuscripcion> Incluir(IQueryable<CobranzaSuscripcion> consulta) =>
         consulta.Include(c => c.Beneficiario).Include(c => c.ImporteSuscripcion).Include(c => c.Cierre);
 
     private static CobranzaSuscripcionDto ADto(CobranzaSuscripcion c) => new(
         c.Id,
+        c.IdRecibo,
         c.FechaCobranza is null ? null : DateOnly.FromDateTime(c.FechaCobranza.Value),
         c.IdBeneficiario,
         c.Beneficiario?.Nombre,

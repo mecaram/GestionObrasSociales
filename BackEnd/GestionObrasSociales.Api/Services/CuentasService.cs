@@ -18,7 +18,7 @@ public class CuentasService
 
     /// <summary>Listado paginado, ordenado por grupo y cuenta. La búsqueda mira los dos campos; grupo filtra por grupo exacto.</summary>
     public async Task<PaginaDto<CuentaDto>> ListarAsync(
-        string? busqueda, string? grupo, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, string? grupo, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -40,14 +40,26 @@ public class CuentasService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(c => c.Grupo).ThenBy(c => c.Nombre).ThenBy(c => c.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<CuentaDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "grupo".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Cuenta> Ordenar(IQueryable<Cuenta> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(c => c.Nombre, descendente),
+            "grupo" => consulta.Por(c => c.Grupo, descendente),
+            _ => consulta.OrderBy(c => c.Grupo),
+        })
+        .ThenBy(c => c.Grupo).ThenBy(c => c.Nombre).ThenBy(c => c.Id);
 
     /// <summary>Grupos ya usados, sin repetir y ordenados: para el filtro y las sugerencias del formulario.</summary>
     public async Task<IReadOnlyList<string>> ListarGruposAsync(CancellationToken ct) =>

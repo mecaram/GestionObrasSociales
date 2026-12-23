@@ -41,6 +41,10 @@
           }
         </select>
       </div>
+      <div class="campo">
+        <label for="recibo">Recibo N.º</label>
+        <input id="recibo" type="number" min="1" class="numero" [formControl]="recibo" />
+      </div>
       @if (hayFiltros()) {
         <button type="button" class="btn btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
       }
@@ -50,16 +54,19 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Fecha</th>
-            <th scope="col">Beneficiario</th>
-            <th scope="col">Suscripción</th>
-            <th scope="col" class="col-numero">Importe</th>
+            <th scope="col" appColumnaOrden="recibo" [orden]="orden">Recibo</th>
+            <th scope="col" appColumnaOrden="fecha" [orden]="orden">Fecha</th>
+            <th scope="col" appColumnaOrden="beneficiario" [orden]="orden">Beneficiario</th>
+            <th scope="col" appColumnaOrden="suscripcion" [orden]="orden">Suscripción</th>
+            <th scope="col" appColumnaOrden="periodo" [orden]="orden">Período</th>
+            <th scope="col" class="col-numero" appColumnaOrden="importe" [orden]="orden">Importe</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
           @for (c of resultado()?.elementos ?? []; track c.idCobranzaSuscripcion) {
             <tr>
+              <td class="numero">{{ c.idRecibo ?? '—' }}</td>
               <td class="sin-salto">{{ formatearFecha(c.fechaCobranza) }}</td>
               <td>
                 @if (c.beneficiarioNroDoc) {
@@ -69,7 +76,10 @@
                   <span class="sin-dato">Código {{ c.idBeneficiario ?? '—' }}</span>
                 }
               </td>
-              <td>{{ describirSuscripcion(c) }}</td>
+              <td>
+                <span class="etiqueta" [class.etiqueta-alterna]="c.suscripcion === 'Sindicato'">{{ c.suscripcionDescripcion ?? '—' }}</span>
+              </td>
+              <td class="sin-salto">{{ describirPeriodo(c.periodoMes, c.periodoAnio) }}</td>
               <td class="numero col-numero sin-salto">{{ formatearImporte(c.importe) }}</td>
               <td class="col-acciones">
                 <a class="btn-icono" [routerLink]="[c.idCobranzaSuscripcion]" title="Consultar" [attr.aria-label]="'Consultar ' + descripcion(c)">
@@ -100,7 +110,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="sin-datos">
+              <td colspan="7" class="sin-datos">
                 {{ cargando() ? 'Cargando cobranzas…' : 'No se encontraron cobranzas.' }}
               </td>
             </tr>

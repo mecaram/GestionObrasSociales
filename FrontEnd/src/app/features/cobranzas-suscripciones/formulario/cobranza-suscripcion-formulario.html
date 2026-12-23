@@ -2,9 +2,9 @@
   <div class="encabezado-pagina">
     <div>
       <p class="migas">
-        <a routerLink="/procesos/cobranzas-suscripciones">Procesos Diarios / Cobranzas de suscripciones</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+        <a routerLink="/procesos/cobranzas-suscripciones">Procesos Diarios / Cobranzas de suscripciones</a> / Modificación
       </p>
-      <h2>{{ esEdicion ? 'Modificar cobranza' : 'Nueva cobranza' }}</h2>
+      <h2>Modificar cobranza</h2>
     </div>
   </div>
 
@@ -57,6 +57,11 @@
         }
       </div>
 
+      @if (idRecibo()) {
+        <p class="ayuda nota">
+          Recibo N.º {{ idRecibo() }}. Si tiene otros períodos, la fecha se cambia en todos y el beneficiario no se puede cambiar.
+        </p>
+      }
       @if (cierre(); as c) {
         <p class="ayuda nota">
           Cierre N.º {{ c.idCierre }}
@@ -73,7 +78,7 @@
       <div class="acciones-formulario">
         <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
         <button type="submit" class="btn btn-primario" [disabled]="guardando()">
-          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+          {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
         </button>
       </div>
     </form>

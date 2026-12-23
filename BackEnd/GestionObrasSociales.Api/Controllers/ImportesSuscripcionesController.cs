@@ -15,16 +15,18 @@ public class ImportesSuscripcionesController : ControllerBase
         _service = service;
     }
 
-    /// <summary>Listado paginado, del período más reciente al más viejo; filtra por suscripción y año.</summary>
+    /// <summary>Listado paginado; filtra por suscripción y año, y ordena por periodo, suscripcion o importe (por defecto, del período más reciente al más viejo).</summary>
     [HttpGet]
     public async Task<ActionResult<PaginaDto<ImporteSuscripcionDto>>> Listar(
         [FromQuery] string? suscripcion,
         [FromQuery] int? anio,
+        [FromQuery] string? orden,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(suscripcion, anio, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(suscripcion, anio, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     /// <summary>Años con importes cargados.</summary>
@@ -49,6 +51,16 @@ public class ImportesSuscripcionesController : ControllerBase
         return resultado.Estado == ResultadoOperacion.Ok
             ? CreatedAtAction(nameof(Obtener), new { idImporteSuscripcion = resultado.Valor!.IdImporteSuscripcion }, resultado.Valor)
             : Error(resultado);
+    }
+
+    /// <summary>Alta de un importe por cada mes del rango; se generan todos o ninguno.</summary>
+    [HttpPost("rango")]
+    public async Task<ActionResult<IReadOnlyList<ImporteSuscripcionDto>>> CrearRango(ImporteSuscripcionRangoDto datos, CancellationToken ct)
+    {
+        var resultado = await _service.CrearRangoAsync(datos, ct);
+        return resultado.Estado == ResultadoOperacion.Ok
+            ? StatusCode(StatusCodes.Status201Created, resultado.Valor)
+            : Problem(title: "Importe repetido", detail: resultado.Detalle, statusCode: StatusCodes.Status409Conflict);
     }
 
     [HttpPut("{idImporteSuscripcion:int}")]

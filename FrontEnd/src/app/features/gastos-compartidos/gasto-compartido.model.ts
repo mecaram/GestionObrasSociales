@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export interface GastoCompartido {
   idGastoCompartido: number;
   /** Año-mes-día. */
@@ -29,7 +31,7 @@ export interface GastoCompartidoDatos {
   idMetodoPago: number;
 }
 
-export interface FiltroGastosCompartidos {
+export interface FiltroGastosCompartidos extends FiltroOrden {
   idConsultorio?: number | null;
   anio?: number | null;
   pagina: number;

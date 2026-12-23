@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export interface Empresa {
   idEmpresa: number;
   empresa: string | null;
@@ -18,7 +20,7 @@ export interface EmpresaDatos {
   idLocalidad: number | null;
 }
 
-export interface FiltroEmpresas {
+export interface FiltroEmpresas extends FiltroOrden {
   busqueda?: string;
   idLocalidad?: number | null;
   pagina: number;

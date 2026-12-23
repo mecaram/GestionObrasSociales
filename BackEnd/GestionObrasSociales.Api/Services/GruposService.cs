@@ -19,7 +19,7 @@ public class GruposService
     }
 
     public async Task<PaginaDto<GrupoDto>> ListarAsync(
-        string? busqueda, string? tipo, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, string? tipo, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -42,14 +42,30 @@ public class GruposService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await consulta
-            .OrderBy(g => g.Nombre).ThenBy(g => g.Id)
+        var elementos = await Ordenar(consulta, orden, descendente)
             .Skip((pagina - 1) * tamanioPagina)
             .Take(tamanioPagina)
             .ToListAsync(ct);
 
         return new PaginaDto<GrupoDto>(elementos.Select(ADto).ToList(), total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Grupo> Ordenar(IQueryable<Grupo> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(g => g.Nombre, descendente),
+            "tipo" => consulta.Por(g => g.Tipo, descendente),
+            "honorariosDirecto" => consulta.Por(g => g.HonorariosDirecto, descendente),
+            "gastosDirecto" => consulta.Por(g => g.GastosDirecto, descendente),
+            "honorariosNoDirecto" => consulta.Por(g => g.HonorariosNoDirecto, descendente),
+            "gastosNoDirecto" => consulta.Por(g => g.GastosNoDirecto, descendente),
+            _ => consulta.OrderBy(g => g.Nombre),
+        })
+        .ThenBy(g => g.Nombre).ThenBy(g => g.Id);
 
     /// <summary>Todos los grupos (código y nombre), para listas desplegables.</summary>
     public async Task<IReadOnlyList<GrupoResumenDto>> ListarTodosAsync(CancellationToken ct) =>

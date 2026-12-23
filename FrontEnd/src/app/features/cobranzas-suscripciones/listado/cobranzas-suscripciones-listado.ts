@@ -7,16 +7,18 @@ import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialog
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { describirPersona } from '../../familiares/familiar.model';
-import { SUSCRIPCIONES } from '../../importes-suscripciones/importe-suscripcion.model';
+import { SUSCRIPCIONES, describirPeriodo } from '../../importes-suscripciones/importe-suscripcion.model';
 import { ImportesSuscripcionesService } from '../../importes-suscripciones/importes-suscripciones.service';
 import { CobranzaSuscripcion, describirSuscripcion } from '../cobranza-suscripcion.model';
 import { CobranzasSuscripcionesService } from '../cobranzas-suscripciones.service';
 
 @Component({
   selector: 'app-cobranzas-suscripciones-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './cobranzas-suscripciones-listado.html',
 })
 export class CobranzasSuscripcionesListado {
@@ -30,15 +32,21 @@ export class CobranzasSuscripcionesListado {
 
   protected readonly formatearImporte = formatearImporte;
   protected readonly formatearFecha = formatearFecha;
-  protected readonly describirSuscripcion = describirSuscripcion;
+  protected readonly describirPeriodo = describirPeriodo;
   protected readonly suscripciones = SUSCRIPCIONES;
   protected readonly tamanioPagina = 20;
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly suscripcion = new FormControl('', { nonNullable: true });
   protected readonly anio = new FormControl('', { nonNullable: true });
+  protected readonly recibo = new FormControl<number | null>(null);
   /** Años de los períodos que tienen importe de suscripción. */
   protected readonly anios = signal<number[]>([]);
 
+  protected readonly orden = new OrdenListado(
+    ['recibo', 'fecha', 'beneficiario', 'suscripcion', 'periodo', 'importe'],
+    () => ({ campo: 'fecha', descendente: true }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<CobranzaSuscripcion> | null>(null);
   protected readonly cargando = signal(false);
@@ -64,10 +72,15 @@ export class CobranzasSuscripcionesListado {
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.suscripcion.setValue(parametros.get('suscripcion') ?? '', { emitEvent: false });
     this.anio.setValue(parametros.get('anio') ?? '', { emitEvent: false });
+    this.recibo.setValue(Number(parametros.get('recibo')) || null, { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
     this.busqueda.valueChanges
+      .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(() => this.irAPagina(1));
+    this.recibo.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
     this.suscripcion.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.irAPagina(1));
@@ -80,7 +93,7 @@ export class CobranzasSuscripcionesListado {
   }
 
   protected hayFiltros(): boolean {
-    return !!(this.busqueda.value || this.suscripcion.value || this.anio.value);
+    return !!(this.busqueda.value || this.suscripcion.value || this.anio.value || this.recibo.value);
   }
 
   protected irAPagina(pagina: number): void {
@@ -92,6 +105,7 @@ export class CobranzasSuscripcionesListado {
     this.busqueda.setValue('', { emitEvent: false });
     this.suscripcion.setValue('', { emitEvent: false });
     this.anio.setValue('', { emitEvent: false });
+    this.recibo.setValue(null, { emitEvent: false });
     this.irAPagina(1);
   }
 
@@ -137,13 +151,21 @@ export class CobranzasSuscripcionesListado {
     const busqueda = this.busqueda.value.trim();
     const suscripcion = this.suscripcion.value;
     const anio = Number(this.anio.value) || null;
+    const recibo = this.recibo.value || null;
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, suscripcion: suscripcion || null, anio, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          busqueda: busqueda || null,
+          suscripcion: suscripcion || null,
+          anio,
+          recibo,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -152,7 +174,7 @@ export class CobranzasSuscripcionesListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, suscripcion, anio, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, suscripcion, anio, recibo, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

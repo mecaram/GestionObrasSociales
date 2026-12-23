@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 /**
  * Grupo de prácticas del nomenclador. En la base, los importes con sufijo D son
  * para beneficiarios Directos y los de sufijo M para No Directos.
@@ -21,7 +23,7 @@ export interface GrupoDatos {
   gastosNoDirecto: number | null;
 }
 
-export interface FiltroGrupos {
+export interface FiltroGrupos extends FiltroOrden {
   busqueda?: string;
   tipo?: string | null;
   pagina: number;

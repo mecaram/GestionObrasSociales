@@ -52,12 +52,12 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Período</th>
-            <th scope="col">Título</th>
-            <th scope="col" class="ocultar-movil">Prestador</th>
-            <th scope="col" class="ocultar-movil">Fecha</th>
-            <th scope="col" class="col-numero">Renglones</th>
-            <th scope="col" class="col-numero">Total</th>
+            <th scope="col" appColumnaOrden="periodo" [orden]="orden">Período</th>
+            <th scope="col" appColumnaOrden="titulo" [orden]="orden">Título</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="prestador" [orden]="orden">Prestador</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="fecha" [orden]="orden">Fecha</th>
+            <th scope="col" class="col-numero" appColumnaOrden="renglones" [orden]="orden">Renglones</th>
+            <th scope="col" class="col-numero" appColumnaOrden="total" [orden]="orden">Total</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

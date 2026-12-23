@@ -5,13 +5,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, catchError, debounceTime, distinctUntilChanged, of } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Medico } from '../medico.model';
 import { MedicosService } from '../medicos.service';
 
 @Component({
   selector: 'app-medicos-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './medicos-listado.html',
 })
 export class MedicosListado {
@@ -30,6 +32,11 @@ export class MedicosListado {
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly especialidad = new FormControl('', { nonNullable: true });
 
+  protected readonly orden = new OrdenListado(
+    ['nombre', 'especialidad', 'matriculaProvincial', 'matriculaNacional'],
+    () => ({ campo: 'nombre', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Medico> | null>(null);
   protected readonly cargando = signal(false);
@@ -54,6 +61,7 @@ export class MedicosListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.especialidad.setValue(parametros.get('especialidad') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -113,12 +121,13 @@ export class MedicosListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {
           busqueda: busqueda || null,
           especialidad: idEspecialidad,
+          ...this.orden.parametrosUrl(),
           pagina: pagina > 1 ? pagina : null,
         },
         replaceUrl: true,
@@ -129,7 +138,7 @@ export class MedicosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idEspecialidad, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idEspecialidad, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

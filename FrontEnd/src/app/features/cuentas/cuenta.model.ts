@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export interface Cuenta {
   idCuenta: number;
   cuenta: string | null;
@@ -10,7 +12,7 @@ export interface CuentaDatos {
   grupo: string | null;
 }
 
-export interface FiltroCuentas {
+export interface FiltroCuentas extends FiltroOrden {
   busqueda?: string;
   grupo?: string;
   pagina: number;

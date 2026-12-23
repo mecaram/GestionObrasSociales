@@ -20,11 +20,13 @@ public class EmpresasController : ControllerBase
     public async Task<ActionResult<PaginaDto<EmpresaDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] int? idLocalidad,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, idLocalidad, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, idLocalidad, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idEmpresa:int}")]

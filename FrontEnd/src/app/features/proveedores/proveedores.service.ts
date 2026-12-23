@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { parametrosDeListado } from '../../shared/orden/orden-listado';
 import { Pagina } from '../../shared/pagina';
 import { FiltroProveedores, Proveedor, ProveedorDatos } from './proveedor.model';
 
@@ -14,7 +15,7 @@ export class ProveedoresService {
   private todos$?: Observable<Proveedor[]>;
 
   listar(filtro: FiltroProveedores): Observable<Pagina<Proveedor>> {
-    let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
+    let params = parametrosDeListado(filtro);
     if (filtro.busqueda?.trim()) {
       params = params.set('busqueda', filtro.busqueda.trim());
     }

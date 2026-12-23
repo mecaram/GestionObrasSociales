@@ -63,11 +63,11 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Documento</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Tipo</th>
-            <th scope="col" class="ocultar-movil">Celular</th>
-            <th scope="col" class="ocultar-movil">Correo electrónico</th>
+            <th scope="col" appColumnaOrden="nroDoc" [orden]="orden">Documento</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Nombre</th>
+            <th scope="col" appColumnaOrden="tipo" [orden]="orden">Tipo</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="celular" [orden]="orden">Celular</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="correo" [orden]="orden">Correo electrónico</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

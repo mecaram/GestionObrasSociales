@@ -7,13 +7,15 @@ import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialog
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Liquidacion, Prestador, nombrePeriodo } from '../liquidacion.model';
 import { LiquidacionesService } from '../liquidaciones.service';
 
 @Component({
   selector: 'app-liquidaciones-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './liquidaciones-listado.html',
 })
 export class LiquidacionesListado {
@@ -40,6 +42,11 @@ export class LiquidacionesListado {
   protected readonly anio = new FormControl('', { nonNullable: true });
   protected readonly prestador = new FormControl('', { nonNullable: true });
 
+  protected readonly orden = new OrdenListado(
+    ['periodo', 'titulo', 'prestador', 'fecha', 'renglones', 'total'],
+    () => ({ campo: 'periodo', descendente: true }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Liquidacion> | null>(null);
   protected readonly cargando = signal(false);
@@ -65,6 +72,7 @@ export class LiquidacionesListado {
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.anio.setValue(parametros.get('anio') ?? '', { emitEvent: false });
     this.prestador.setValue(parametros.get('prestador') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -134,6 +142,7 @@ export class LiquidacionesListado {
           busqueda: busqueda || null,
           anio,
           prestador: idPrestador,
+          ...this.orden.parametrosUrl(),
           pagina: pagina > 1 ? pagina : null,
         },
         replaceUrl: true,
@@ -144,7 +153,7 @@ export class LiquidacionesListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, anio, idPrestador, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, anio, idPrestador, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

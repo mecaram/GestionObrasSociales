@@ -41,10 +41,10 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Nombre</th>
-            <th scope="col">Especialidad</th>
-            <th scope="col" class="ocultar-movil">Mat. provincial</th>
-            <th scope="col" class="ocultar-movil">Mat. nacional</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Nombre</th>
+            <th scope="col" appColumnaOrden="especialidad" [orden]="orden">Especialidad</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="matriculaProvincial" [orden]="orden">Mat. provincial</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="matriculaNacional" [orden]="orden">Mat. nacional</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

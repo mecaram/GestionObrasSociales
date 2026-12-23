@@ -5,6 +5,8 @@ import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialog
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearFechaHora } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Cierre } from '../cierre.model';
 import { CierresService } from '../cierres.service';
@@ -12,7 +14,7 @@ import { CierresService } from '../cierres.service';
 /** Listado de cierres. Permite abrir uno nuevo (cierra el activo) y cerrar el que está abierto. */
 @Component({
   selector: 'app-cierres-listado',
-  imports: [DialogoConfirmacion],
+  imports: [DialogoConfirmacion, ColumnaOrden],
   templateUrl: './cierres-listado.html',
 })
 export class CierresListado {
@@ -24,6 +26,11 @@ export class CierresListado {
   protected readonly formatearFechaHora = formatearFechaHora;
   protected readonly formatearImporte = formatearImporte;
   protected readonly tamanioPagina = 20;
+  protected readonly orden = new OrdenListado(
+    ['numero', 'apertura', 'cierre', 'estado', 'gastos', 'totalGastos', 'cobranzas', 'totalCobranzas', 'detalles'],
+    () => ({ campo: 'numero', descendente: true }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Cierre> | null>(null);
   /** Cierre activo; null si no hay ninguno. */
@@ -47,7 +54,7 @@ export class CierresListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = forkJoin({
-      resultado: this.api.listar(pagina, this.tamanioPagina),
+      resultado: this.api.listar({ ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina }),
       activo: this.api.activo().pipe(catchError(() => of(null))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))

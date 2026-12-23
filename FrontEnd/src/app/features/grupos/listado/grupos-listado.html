@@ -41,17 +41,17 @@
       <table class="tabla tabla-importes">
         <thead>
           <tr>
-            <th scope="col" rowspan="2">Grupo</th>
-            <th scope="col" rowspan="2">Tipo</th>
+            <th scope="col" rowspan="2" appColumnaOrden="nombre" [orden]="orden">Grupo</th>
+            <th scope="col" rowspan="2" appColumnaOrden="tipo" [orden]="orden">Tipo</th>
             <th scope="colgroup" colspan="2" class="col-grupo">Directo</th>
             <th scope="colgroup" colspan="2" class="col-grupo">No Directo</th>
             <th scope="col" rowspan="2" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
           <tr>
-            <th scope="col" class="col-numero">Honorarios</th>
-            <th scope="col" class="col-numero">Gastos</th>
-            <th scope="col" class="col-numero">Honorarios</th>
-            <th scope="col" class="col-numero">Gastos</th>
+            <th scope="col" class="col-numero" appColumnaOrden="honorariosDirecto" [orden]="orden">Honorarios</th>
+            <th scope="col" class="col-numero" appColumnaOrden="gastosDirecto" [orden]="orden">Gastos</th>
+            <th scope="col" class="col-numero" appColumnaOrden="honorariosNoDirecto" [orden]="orden">Honorarios</th>
+            <th scope="col" class="col-numero" appColumnaOrden="gastosNoDirecto" [orden]="orden">Gastos</th>
           </tr>
         </thead>
         <tbody>

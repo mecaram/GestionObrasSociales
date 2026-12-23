@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { FiltroOrden, parametrosDeListado } from '../../shared/orden/orden-listado';
 import { Pagina } from '../../shared/pagina';
 import { Cierre } from './cierre.model';
 
@@ -10,9 +11,8 @@ export class CierresService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/api/cierres`;
 
-  listar(pagina: number, tamanioPagina: number): Observable<Pagina<Cierre>> {
-    const params = new HttpParams().set('pagina', pagina).set('tamanioPagina', tamanioPagina);
-    return this.http.get<Pagina<Cierre>>(this.url, { params });
+  listar(filtro: FiltroOrden & { pagina: number; tamanioPagina: number }): Observable<Pagina<Cierre>> {
+    return this.http.get<Pagina<Cierre>>(this.url, { params: parametrosDeListado(filtro) });
   }
 
   /** Abre un cierre nuevo; la API cierra el que estaba activo. */

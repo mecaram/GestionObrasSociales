@@ -27,15 +27,15 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">N.º</th>
-            <th scope="col">Apertura</th>
-            <th scope="col">Cierre</th>
-            <th scope="col">Estado</th>
-            <th scope="col" class="col-numero ocultar-movil">Gastos compartidos</th>
-            <th scope="col" class="col-numero ocultar-movil">Total de gastos</th>
-            <th scope="col" class="col-numero ocultar-movil">Cobranzas</th>
-            <th scope="col" class="col-numero ocultar-movil">Total de cobranzas</th>
-            <th scope="col" class="col-numero ocultar-movil">Detalles de liquidaciones</th>
+            <th scope="col" appColumnaOrden="numero" [orden]="orden">N.º</th>
+            <th scope="col" appColumnaOrden="apertura" [orden]="orden">Apertura</th>
+            <th scope="col" appColumnaOrden="cierre" [orden]="orden">Cierre</th>
+            <th scope="col" appColumnaOrden="estado" [orden]="orden">Estado</th>
+            <th scope="col" class="col-numero ocultar-movil" appColumnaOrden="gastos" [orden]="orden">Gastos compartidos</th>
+            <th scope="col" class="col-numero ocultar-movil" appColumnaOrden="totalGastos" [orden]="orden">Total de gastos</th>
+            <th scope="col" class="col-numero ocultar-movil" appColumnaOrden="cobranzas" [orden]="orden">Cobranzas</th>
+            <th scope="col" class="col-numero ocultar-movil" appColumnaOrden="totalCobranzas" [orden]="orden">Total de cobranzas</th>
+            <th scope="col" class="col-numero ocultar-movil" appColumnaOrden="detalles" [orden]="orden">Detalles de liquidaciones</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

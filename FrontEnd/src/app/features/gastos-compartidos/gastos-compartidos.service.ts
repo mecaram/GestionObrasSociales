@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { parametrosDeListado } from '../../shared/orden/orden-listado';
 import { Pagina } from '../../shared/pagina';
 import { FiltroGastosCompartidos, GastoCompartido, GastoCompartidoDatos } from './gasto-compartido.model';
 
@@ -11,7 +12,7 @@ export class GastosCompartidosService {
   private readonly url = `${environment.apiUrl}/api/gastos-compartidos`;
 
   listar(filtro: FiltroGastosCompartidos): Observable<Pagina<GastoCompartido>> {
-    let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
+    let params = parametrosDeListado(filtro);
     if (filtro.idConsultorio) {
       params = params.set('idConsultorio', filtro.idConsultorio);
     }

@@ -9,7 +9,7 @@ export const COBRANZAS_SUSCRIPCIONES_ROUTES: Routes = [
   {
     path: 'nuevo',
     title: 'Nueva cobranza',
-    loadComponent: () => import('./formulario/cobranza-suscripcion-formulario').then((m) => m.CobranzaSuscripcionFormulario),
+    loadComponent: () => import('./alta/cobranza-suscripcion-alta').then((m) => m.CobranzaSuscripcionAlta),
   },
   {
     path: ':id',

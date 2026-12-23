@@ -4,7 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { mensajeDeError } from '../../../shared/errores';
-import { formatearFecha, hoy } from '../../../shared/fechas';
+import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte, importeParaEditar, leerImporte } from '../../../shared/importes';
 import { validarImportePositivo } from '../../../shared/validadores';
 import { BeneficiariosService } from '../../beneficiarios/beneficiarios.service';
@@ -18,9 +18,8 @@ import { describirSuscripcion } from '../cobranza-suscripcion.model';
 import { CobranzasSuscripcionesService } from '../cobranzas-suscripciones.service';
 
 /**
- * Alta y modificación de una cobranza: beneficiario, suscripción y período (de Importes de suscripciones),
- * importe y fecha. En un alta propone la fecha de hoy y, al elegir la suscripción, su importe.
- * El cierre activo solo se muestra: lo asigna la API.
+ * Modificación de una cobranza: beneficiario, suscripción y período, importe y fecha. El recibo y el cierre no cambian.
+ * Si el recibo tiene otros períodos, la fecha se aplica a todos y el beneficiario no se puede cambiar.
  */
 @Component({
   selector: 'app-cobranza-suscripcion-formulario',
@@ -34,12 +33,8 @@ export class CobranzaSuscripcionFormulario {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly ruta = inject(ActivatedRoute).snapshot;
 
-  /** Código de la cobranza en edición; null en un alta. */
-  protected readonly idEdicion = this.ruta.paramMap.has('id') ? Number(this.ruta.paramMap.get('id')) : null;
-  protected readonly esEdicion = this.idEdicion !== null;
-  protected readonly volverA = this.esEdicion
-    ? ['/procesos/cobranzas-suscripciones', this.idEdicion]
-    : ['/procesos/cobranzas-suscripciones'];
+  protected readonly idEdicion = Number(this.ruta.paramMap.get('id'));
+  protected readonly volverA = ['/procesos/cobranzas-suscripciones', this.idEdicion];
 
   protected readonly formatearFecha = formatearFecha;
   protected readonly formatearImporte = formatearImporte;
@@ -49,12 +44,13 @@ export class CobranzaSuscripcionFormulario {
     { initialValue: [] as ImporteSuscripcion[] },
   );
 
-  protected readonly cargando = signal(this.esEdicion);
+  protected readonly cargando = signal(true);
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
   /** El cierre de la cobranza está cerrado: no se puede modificar. */
   protected readonly bloqueado = signal(false);
-  /** Cierre de la cobranza: el activo en un alta, el que ya tiene en una modificación. */
+  protected readonly idRecibo = signal<number | null>(null);
+  /** Cierre de la cobranza. */
   protected readonly cierre = signal<Pick<Cierre, 'idCierre' | 'fechaApertura'> | null>(null);
   /** Motivo por el que no hay un cierre para asignar. */
   protected readonly errorCierre = signal<string | null>(null);
@@ -64,7 +60,7 @@ export class CobranzaSuscripcionFormulario {
     textoBeneficiario: [''],
     idImporteSuscripcion: this.fb.control<number | null>(null, Validators.required),
     importe: ['', [Validators.required, validarImportePositivo]],
-    fechaCobranza: [hoy(), Validators.required],
+    fechaCobranza: ['', Validators.required],
   });
 
   protected readonly beneficiario = new SelectorBeneficiario(
@@ -75,45 +71,39 @@ export class CobranzaSuscripcionFormulario {
   );
 
   constructor() {
-    if (this.idEdicion !== null) {
-      this.api
-        .obtener(this.idEdicion)
-        .pipe(takeUntilDestroyed())
-        .subscribe({
-          next: (c) => {
-            this.cargando.set(false);
-            if (c.cierreCerrado) {
-              this.error.set(`El cierre N.º ${c.idCierre} está cerrado: la cobranza no se puede modificar.`);
-              this.bloqueado.set(true);
-              return;
-            }
-            if (c.idCierre !== null) {
-              this.cierre.set({ idCierre: c.idCierre, fechaApertura: c.cierreFechaApertura });
-            } else {
-              this.cargarCierreActivo();
-            }
-
-            const beneficiarioExiste = c.beneficiarioNroDoc !== null;
-            this.beneficiario.inexistente.set(beneficiarioExiste ? null : c.idBeneficiario);
-            this.beneficiario.mostrar(beneficiarioExiste ? c.idBeneficiario : null, c.beneficiario, c.beneficiarioNroDoc);
-            this.form.patchValue({
-              idImporteSuscripcion: c.suscripcion !== null ? c.idImporteSuscripcion : null,
-              importe: importeParaEditar(c.importe),
-              fechaCobranza: c.fechaCobranza ?? '',
-            });
-          },
-          error: (err) => {
-            this.error.set(mensajeDeError(err));
-            this.cargando.set(false);
+    this.api
+      .obtener(this.idEdicion)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (c) => {
+          this.cargando.set(false);
+          if (c.cierreCerrado) {
+            this.error.set(`El cierre N.º ${c.idCierre} está cerrado: la cobranza no se puede modificar.`);
             this.bloqueado.set(true);
-          },
-        });
-    } else {
-      this.cargarCierreActivo();
-      this.form.controls.idImporteSuscripcion.valueChanges
-        .pipe(takeUntilDestroyed())
-        .subscribe((id) => this.proponerImporte(id));
-    }
+            return;
+          }
+          if (c.idCierre !== null) {
+            this.cierre.set({ idCierre: c.idCierre, fechaApertura: c.cierreFechaApertura });
+          } else {
+            this.cargarCierreActivo();
+          }
+
+          this.idRecibo.set(c.idRecibo);
+          const beneficiarioExiste = c.beneficiarioNroDoc !== null;
+          this.beneficiario.inexistente.set(beneficiarioExiste ? null : c.idBeneficiario);
+          this.beneficiario.mostrar(beneficiarioExiste ? c.idBeneficiario : null, c.beneficiario, c.beneficiarioNroDoc);
+          this.form.patchValue({
+            idImporteSuscripcion: c.suscripcion !== null ? c.idImporteSuscripcion : null,
+            importe: importeParaEditar(c.importe),
+            fechaCobranza: c.fechaCobranza ?? '',
+          });
+        },
+        error: (err) => {
+          this.error.set(mensajeDeError(err));
+          this.cargando.set(false);
+          this.bloqueado.set(true);
+        },
+      });
   }
 
   private cargarCierreActivo(): void {
@@ -121,15 +111,6 @@ export class CobranzaSuscripcionFormulario {
       next: (c) => this.cierre.set(c),
       error: (err) => this.errorCierre.set(mensajeDeError(err)),
     });
-  }
-
-  /** Propone el importe de la suscripción elegida, salvo que el usuario ya haya escrito otro. */
-  private proponerImporte(id: number | null): void {
-    const importe = this.form.controls.importe;
-    if (importe.dirty && importe.value.trim()) {
-      return;
-    }
-    importe.reset(importeParaEditar(this.importes().find((i) => i.idImporteSuscripcion === id)?.importe));
   }
 
   protected invalido(campo: 'idImporteSuscripcion' | 'importe' | 'fechaCobranza'): boolean {
@@ -150,16 +131,14 @@ export class CobranzaSuscripcionFormulario {
       importe: leerImporte(v.importe)!,
       fechaCobranza: v.fechaCobranza,
     };
-    const operacion = this.idEdicion !== null ? this.api.actualizar(this.idEdicion, datos) : this.api.crear(datos);
+    const operacion = this.api.actualizar(this.idEdicion, datos);
 
     this.guardando.set(true);
     this.error.set(null);
     operacion.subscribe({
       next: (c) =>
         this.router.navigate(['/procesos/cobranzas-suscripciones', c.idCobranzaSuscripcion], {
-          state: {
-            mensaje: this.esEdicion ? 'Los cambios se guardaron correctamente.' : 'La cobranza se dio de alta correctamente.',
-          },
+          state: { mensaje: 'Los cambios se guardaron correctamente.' },
         }),
       error: (err) => {
         this.error.set(mensajeDeError(err));

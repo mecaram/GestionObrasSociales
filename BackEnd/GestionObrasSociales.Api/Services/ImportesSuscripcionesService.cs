@@ -16,9 +16,12 @@ public class ImportesSuscripcionesService
         _db = db;
     }
 
-    /// <summary>Listado paginado, del período más reciente al más viejo; filtra por suscripción y por año.</summary>
+    /// <summary>
+    /// Listado paginado; filtra por suscripción y por año. Ordena por "periodo", "suscripcion" o "importe"; si no se
+    /// indica (o no es ninguno de esos), del período más reciente al más viejo.
+    /// </summary>
     public async Task<PaginaDto<ImporteSuscripcionDto>> ListarAsync(
-        string? suscripcion, int? anio, int pagina, int tamanioPagina, CancellationToken ct)
+        string? suscripcion, int? anio, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -37,9 +40,7 @@ public class ImportesSuscripcionesService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = (await consulta
-                .OrderByDescending(i => i.PeriodoAnio).ThenByDescending(i => i.PeriodoMes)
-                .ThenBy(i => i.Suscripcion).ThenBy(i => i.Id)
+        var elementos = (await Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina)
                 .ToListAsync(ct))
@@ -48,6 +49,17 @@ public class ImportesSuscripcionesService
 
         return new PaginaDto<ImporteSuscripcionDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>A igual suscripción o importe, del período más reciente al más viejo. El Id al final fija el orden entre páginas.</summary>
+    private static IQueryable<ImporteSuscripcion> Ordenar(IQueryable<ImporteSuscripcion> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "periodo" => consulta.Por(i => i.PeriodoAnio * 12 + i.PeriodoMes, descendente),
+            "suscripcion" => consulta.Por(i => i.Suscripcion, descendente),
+            "importe" => consulta.Por(i => i.Importe, descendente),
+            _ => consulta.OrderByDescending(i => i.PeriodoAnio * 12 + i.PeriodoMes),
+        })
+        .ThenByDescending(i => i.PeriodoAnio).ThenByDescending(i => i.PeriodoMes).ThenBy(i => i.Suscripcion).ThenBy(i => i.Id);
 
     /// <summary>Años que tienen importes cargados, del más reciente al más viejo (para el filtro).</summary>
     public async Task<IReadOnlyList<int>> ListarAniosAsync(CancellationToken ct) =>
@@ -85,6 +97,52 @@ public class ImportesSuscripcionesService
         await _db.SaveChangesAsync(ct);
 
         return new Resultado<ImporteSuscripcionDto>(ResultadoOperacion.Ok, ADto(importe));
+    }
+
+    /// <summary>
+    /// Da de alta un importe por cada mes del rango, todos juntos: si alguno de los períodos ya tiene importe de esa
+    /// suscripción no se genera ninguno.
+    /// </summary>
+    public async Task<Resultado<IReadOnlyList<ImporteSuscripcionDto>>> CrearRangoAsync(
+        ImporteSuscripcionRangoDto datos, CancellationToken ct)
+    {
+        var suscripcion = Suscripciones.Todas.First(s => s == datos.Suscripcion);
+        // Meses contados desde el año 0, para recorrer el rango aunque cruce de año.
+        var desde = datos.AnioDesde!.Value * 12 + datos.MesDesde!.Value - 1;
+        var hasta = datos.AnioHasta!.Value * 12 + datos.MesHasta!.Value - 1;
+
+        var existentes = await _db.ImportesSuscripciones.AsNoTracking()
+            .Where(i => i.Suscripcion == suscripcion
+                && i.PeriodoAnio * 12 + i.PeriodoMes - 1 >= desde
+                && i.PeriodoAnio * 12 + i.PeriodoMes - 1 <= hasta)
+            .Select(i => new { i.PeriodoAnio, i.PeriodoMes })
+            .Distinct()
+            .ToListAsync(ct);
+        if (existentes.Count > 0)
+        {
+            var periodos = string.Join(", ", existentes
+                .OrderBy(e => e.PeriodoAnio).ThenBy(e => e.PeriodoMes)
+                .Select(e => $"{Meses.Nombre(e.PeriodoMes!.Value)}/{e.PeriodoAnio}"));
+            return new Resultado<IReadOnlyList<ImporteSuscripcionDto>>(
+                ResultadoOperacion.YaExiste,
+                Detalle: $"No se generó ningún importe: {Suscripciones.Descripcion(suscripcion)} ya tiene importe para {periodos}.");
+        }
+
+        var importes = Enumerable.Range(desde, hasta - desde + 1)
+            .Select(p => new ImporteSuscripcion
+            {
+                Suscripcion = suscripcion,
+                PeriodoAnio = p / 12,
+                PeriodoMes = p % 12 + 1,
+                Importe = Math.Round(datos.Importe!.Value, 2),
+            })
+            .ToList();
+
+        // Un solo SaveChanges: se guardan todos o ninguno.
+        _db.ImportesSuscripciones.AddRange(importes);
+        await _db.SaveChangesAsync(ct);
+
+        return new Resultado<IReadOnlyList<ImporteSuscripcionDto>>(ResultadoOperacion.Ok, importes.Select(ADto).ToList());
     }
 
     public async Task<Resultado<ImporteSuscripcionDto>> ActualizarAsync(int idImporteSuscripcion, ImporteSuscripcionDatosDto datos, CancellationToken ct)
@@ -149,7 +207,7 @@ public class ImportesSuscripcionesService
         return null;
     }
 
-    private static ImporteSuscripcionDto ADto(ImporteSuscripcion i) => new(
+    internal static ImporteSuscripcionDto ADto(ImporteSuscripcion i) => new(
         i.Id,
         i.Suscripcion,
         Suscripciones.Descripcion(i.Suscripcion),

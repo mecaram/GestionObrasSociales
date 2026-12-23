@@ -7,6 +7,8 @@ import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialog
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearFecha } from '../../../shared/fechas';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Consultorio } from '../../consultorios/consultorio.model';
 import { ConsultoriosService } from '../../consultorios/consultorios.service';
@@ -17,7 +19,7 @@ import { GastosCompartidosService } from '../gastos-compartidos.service';
 
 @Component({
   selector: 'app-gastos-compartidos-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './gastos-compartidos-listado.html',
 })
 export class GastosCompartidosListado {
@@ -42,6 +44,11 @@ export class GastosCompartidosListado {
   /** Años con gastos; se recargan después de una baja. */
   protected readonly anios = signal<number[]>([]);
 
+  protected readonly orden = new OrdenListado(
+    ['periodo', 'consultorio', 'fechaCobranza', 'metodoPago', 'importe'],
+    () => ({ campo: 'periodo', descendente: true }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<GastoCompartido> | null>(null);
   protected readonly cargando = signal(false);
@@ -66,6 +73,7 @@ export class GastosCompartidosListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.consultorio.setValue(parametros.get('consultorio') ?? '', { emitEvent: false });
     this.anio.setValue(parametros.get('anio') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -138,10 +146,15 @@ export class GastosCompartidosListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { consultorio: idConsultorio, anio, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          consultorio: idConsultorio,
+          anio,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -150,7 +163,7 @@ export class GastosCompartidosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ idConsultorio, anio, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ idConsultorio, anio, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

@@ -17,7 +17,7 @@ public class BancosService
     }
 
     /// <summary>Listado paginado, ordenado por banco y sucursal. La búsqueda mira banco, sucursal, número de cuenta y cuenta.</summary>
-    public async Task<PaginaDto<BancoDto>> ListarAsync(string? busqueda, int pagina, int tamanioPagina, CancellationToken ct)
+    public async Task<PaginaDto<BancoDto>> ListarAsync(string? busqueda, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -35,14 +35,28 @@ public class BancosService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(b => b.Nombre).ThenBy(b => b.Sucursal).ThenBy(b => b.NroCuenta).ThenBy(b => b.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<BancoDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Banco> Ordenar(IQueryable<Banco> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(b => b.Nombre, descendente),
+            "sucursal" => consulta.Por(b => b.Sucursal, descendente),
+            "nroCuenta" => consulta.Por(b => b.NroCuenta, descendente),
+            "cuenta" => consulta.Por(b => b.Cuenta!.Nombre, descendente),
+            _ => consulta.OrderBy(b => b.Nombre),
+        })
+        .ThenBy(b => b.Nombre).ThenBy(b => b.Sucursal).ThenBy(b => b.NroCuenta).ThenBy(b => b.Id);
 
     public async Task<BancoDto?> ObtenerAsync(int idBanco, CancellationToken ct) =>
         await ADto(_db.Bancos.AsNoTracking().Where(b => b.Id == idBanco)).FirstOrDefaultAsync(ct);

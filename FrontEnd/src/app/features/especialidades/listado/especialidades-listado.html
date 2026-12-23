@@ -32,8 +32,8 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Especialidad</th>
-            <th scope="col" class="col-numero">Médicos</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Especialidad</th>
+            <th scope="col" class="col-numero" appColumnaOrden="medicos" [orden]="orden">Médicos</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

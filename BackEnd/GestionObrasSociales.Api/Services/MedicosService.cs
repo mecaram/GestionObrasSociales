@@ -19,7 +19,7 @@ public class MedicosService
     }
 
     public async Task<PaginaDto<MedicoDto>> ListarAsync(
-        string? busqueda, int? idEspecialidad, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idEspecialidad, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -41,8 +41,7 @@ public class MedicosService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await consulta
-            .OrderBy(m => m.Nombre).ThenBy(m => m.Id)
+        var elementos = await Ordenar(consulta, orden, descendente)
             .Skip((pagina - 1) * tamanioPagina)
             .Take(tamanioPagina)
             .Select(m => new { Medico = m, Especialidad = m.Especialidad != null ? m.Especialidad.Nombre : null })
@@ -51,6 +50,21 @@ public class MedicosService
         return new PaginaDto<MedicoDto>(
             elementos.Select(x => ADto(x.Medico, x.Especialidad)).ToList(), total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Medico> Ordenar(IQueryable<Medico> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(m => m.Nombre, descendente),
+            "especialidad" => consulta.Por(m => m.Especialidad!.Nombre, descendente),
+            "matriculaProvincial" => consulta.Por(m => m.MatriculaProvincial, descendente),
+            "matriculaNacional" => consulta.Por(m => m.MatriculaNacional, descendente),
+            _ => consulta.OrderBy(m => m.Nombre),
+        })
+        .ThenBy(m => m.Nombre).ThenBy(m => m.Id);
 
     /// <summary>Todos los médicos (código y nombre), para listas desplegables.</summary>
     public async Task<IReadOnlyList<MedicoResumenDto>> ListarTodosAsync(CancellationToken ct) =>

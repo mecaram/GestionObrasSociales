@@ -32,10 +32,10 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Banco</th>
-            <th scope="col">Sucursal</th>
-            <th scope="col">Nro. de cuenta</th>
-            <th scope="col" class="ocultar-movil">Cuenta</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Banco</th>
+            <th scope="col" appColumnaOrden="sucursal" [orden]="orden">Sucursal</th>
+            <th scope="col" appColumnaOrden="nroCuenta" [orden]="orden">Nro. de cuenta</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="cuenta" [orden]="orden">Cuenta</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

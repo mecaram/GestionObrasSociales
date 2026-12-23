@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export interface Consultorio {
   idConsultorio: number;
   consultorio: string | null;
@@ -13,7 +15,7 @@ export interface ConsultorioDatos {
   importe: number | null;
 }
 
-export interface FiltroConsultorios {
+export interface FiltroConsultorios extends FiltroOrden {
   busqueda?: string;
   pagina: number;
   tamanioPagina: number;

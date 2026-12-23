@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 /** Opción para listas desplegables. */
 export interface Prestador {
   idPrestador: number;
@@ -16,7 +18,7 @@ export interface PrestadorDatos {
   cuit: string;
 }
 
-export interface FiltroPrestadores {
+export interface FiltroPrestadores extends FiltroOrden {
   busqueda?: string;
   pagina: number;
   tamanioPagina: number;

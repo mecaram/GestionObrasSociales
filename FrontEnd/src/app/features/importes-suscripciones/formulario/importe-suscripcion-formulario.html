@@ -31,9 +31,18 @@
         }
       </div>
 
+      @if (!esEdicion) {
+        <div class="campo-separado">
+          <label class="casilla">
+            <input type="checkbox" formControlName="rango" />
+            Cargar un rango de períodos
+          </label>
+        </div>
+      }
+
       <div class="grilla campo-separado">
         <div class="campo">
-          <label for="periodoMes">Mes <span class="requerido">*</span></label>
+          <label for="periodoMes">{{ form.controls.rango.value ? 'Mes desde' : 'Mes' }} <span class="requerido">*</span></label>
           <select id="periodoMes" formControlName="periodoMes" [class.invalido]="invalido('periodoMes')">
             @for (m of meses; track m; let i = $index) {
               <option [ngValue]="i + 1">{{ m }}</option>
@@ -45,13 +54,45 @@
         </div>
 
         <div class="campo">
-          <label for="periodoAnio">Año <span class="requerido">*</span></label>
+          <label for="periodoAnio">{{ form.controls.rango.value ? 'Año desde' : 'Año' }} <span class="requerido">*</span></label>
           <input id="periodoAnio" type="number" formControlName="periodoAnio" min="2000" max="2100" class="numero" [class.invalido]="invalido('periodoAnio')" />
           @if (invalido('periodoAnio')) {
             <span class="ayuda-error">Entre 2000 y 2100.</span>
           }
         </div>
       </div>
+
+      @if (form.controls.rango.value) {
+        <div class="grilla campo-separado">
+          <div class="campo">
+            <label for="mesHasta">Mes hasta <span class="requerido">*</span></label>
+            <select id="mesHasta" formControlName="mesHasta" [class.invalido]="invalido('mesHasta') || form.errors">
+              @for (m of meses; track m; let i = $index) {
+                <option [ngValue]="i + 1">{{ m }}</option>
+              }
+            </select>
+            @if (invalido('mesHasta')) {
+              <span class="ayuda-error">Elegí el mes.</span>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="anioHasta">Año hasta <span class="requerido">*</span></label>
+            <input id="anioHasta" type="number" formControlName="anioHasta" min="2000" max="2100" class="numero" [class.invalido]="invalido('anioHasta') || form.errors" />
+            @if (invalido('anioHasta')) {
+              <span class="ayuda-error">Entre 2000 y 2100.</span>
+            }
+          </div>
+        </div>
+
+        @if (form.hasError('rangoInvertido')) {
+          <p class="ayuda-error nota">El período hasta no puede ser anterior al período desde.</p>
+        } @else if (form.hasError('rangoLargo')) {
+          <p class="ayuda-error nota">El rango no puede superar los {{ maxPeriodos }} meses.</p>
+        } @else if (resumenRango()) {
+          <p class="ayuda nota">{{ resumenRango() }}</p>
+        }
+      }
 
       <div class="campo campo-separado">
         <label for="importe">Importe <span class="requerido">*</span></label>

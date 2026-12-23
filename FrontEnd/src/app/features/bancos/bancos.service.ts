@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { parametrosDeListado } from '../../shared/orden/orden-listado';
 import { Pagina } from '../../shared/pagina';
 import { Banco, BancoDatos, FiltroBancos } from './banco.model';
 
@@ -11,7 +12,7 @@ export class BancosService {
   private readonly url = `${environment.apiUrl}/api/bancos`;
 
   listar(filtro: FiltroBancos): Observable<Pagina<Banco>> {
-    let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
+    let params = parametrosDeListado(filtro);
     if (filtro.busqueda?.trim()) {
       params = params.set('busqueda', filtro.busqueda.trim());
     }

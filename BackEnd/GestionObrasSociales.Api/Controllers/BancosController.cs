@@ -19,11 +19,13 @@ public class BancosController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<PaginaDto<BancoDto>>> Listar(
         [FromQuery] string? busqueda,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idBanco:int}")]

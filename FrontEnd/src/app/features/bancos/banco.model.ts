@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export interface Banco {
   idBanco: number;
   banco: string | null;
@@ -16,7 +18,7 @@ export interface BancoDatos {
   idCuenta: number | null;
 }
 
-export interface FiltroBancos {
+export interface FiltroBancos extends FiltroOrden {
   busqueda?: string;
   pagina: number;
   tamanioPagina: number;

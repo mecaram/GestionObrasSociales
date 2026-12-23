@@ -6,13 +6,15 @@ import { Subscription, catchError, debounceTime, distinctUntilChanged, of } from
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Grupo } from '../grupo.model';
 import { GruposService } from '../grupos.service';
 
 @Component({
   selector: 'app-grupos-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './grupos-listado.html',
 })
 export class GruposListado {
@@ -29,6 +31,11 @@ export class GruposListado {
   protected readonly tipo = new FormControl('', { nonNullable: true });
   protected readonly tipos = toSignal(this.api.tipos().pipe(catchError(() => of<string[]>([]))), { initialValue: [] as string[] });
 
+  protected readonly orden = new OrdenListado(
+    ['nombre', 'tipo', 'honorariosDirecto', 'gastosDirecto', 'honorariosNoDirecto', 'gastosNoDirecto'],
+    () => ({ campo: 'nombre', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Grupo> | null>(null);
   protected readonly cargando = signal(false);
@@ -53,6 +60,7 @@ export class GruposListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.tipo.setValue(parametros.get('tipo') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -110,10 +118,15 @@ export class GruposListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, tipo, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          busqueda: busqueda || null,
+          tipo,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -122,7 +135,7 @@ export class GruposListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, tipo, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, tipo, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

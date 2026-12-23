@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 /**
  * Vínculo familiar entre dos beneficiarios: idBeneficiario es del que depende e idFamiliar
  * el beneficiario que es su familiar. Nombres y documentos son null si el beneficiario no existe.
@@ -21,7 +23,7 @@ export interface FamiliarDatos {
   parentesco: string | null;
 }
 
-export interface FiltroFamiliares {
+export interface FiltroFamiliares extends FiltroOrden {
   busqueda?: string;
   idBeneficiario?: number | null;
   pagina: number;

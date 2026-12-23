@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export type { Prestador } from '../prestadores/prestador.model';
 
 export interface Liquidacion {
@@ -24,7 +26,7 @@ export interface LiquidacionDatos {
   fechaLiquidacion: string;
 }
 
-export interface FiltroLiquidaciones {
+export interface FiltroLiquidaciones extends FiltroOrden {
   busqueda?: string;
   anio?: number | null;
   idPrestador?: number | null;

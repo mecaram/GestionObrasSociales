@@ -210,6 +210,10 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("IdImporteSuscripcion");
 
+                    b.Property<int?>("IdRecibo")
+                        .HasColumnType("int")
+                        .HasColumnName("IdRecibo");
+
                     b.Property<decimal?>("Importe")
                         .HasColumnType("money")
                         .HasColumnName("Importe");

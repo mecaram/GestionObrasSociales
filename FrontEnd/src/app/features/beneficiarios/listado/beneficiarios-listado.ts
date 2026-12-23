@@ -5,13 +5,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, debounceTime, distinctUntilChanged, merge } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Beneficiario, TIPOS_BENEFICIARIO } from '../beneficiario.model';
 import { BeneficiariosService } from '../beneficiarios.service';
 
 @Component({
   selector: 'app-beneficiarios-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './beneficiarios-listado.html',
 })
 export class BeneficiariosListado {
@@ -33,6 +35,11 @@ export class BeneficiariosListado {
   protected readonly panteon = new FormControl(false, { nonNullable: true });
   protected readonly soloRepetidos = new FormControl(false, { nonNullable: true });
 
+  protected readonly orden = new OrdenListado(
+    ['nroDoc', 'nombre', 'tipo', 'celular', 'correo'],
+    () => ({ campo: 'nombre', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Beneficiario> | null>(null);
   protected readonly cargando = signal(false);
@@ -61,6 +68,7 @@ export class BeneficiariosListado {
     this.sindicato.setValue(parametros.get('sindicato') === 'true', { emitEvent: false });
     this.panteon.setValue(parametros.get('panteon') === 'true', { emitEvent: false });
     this.soloRepetidos.setValue(parametros.get('repetidos') === 'true', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -141,7 +149,7 @@ export class BeneficiariosListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {
@@ -151,6 +159,7 @@ export class BeneficiariosListado {
           sindicato: sindicato || null,
           panteon: panteon || null,
           repetidos: repetidos || null,
+          ...this.orden.parametrosUrl(),
           pagina: pagina > 1 ? pagina : null,
         },
         replaceUrl: true,
@@ -161,7 +170,7 @@ export class BeneficiariosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, tipo, obraSocial, sindicato, panteon, repetidos, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, tipo, obraSocial, sindicato, panteon, repetidos, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

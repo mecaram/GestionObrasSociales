@@ -6,13 +6,15 @@ import { Subscription, catchError, of } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearImporte } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { ImporteSuscripcion, SUSCRIPCIONES, describirPeriodo } from '../importe-suscripcion.model';
 import { ImportesSuscripcionesService } from '../importes-suscripciones.service';
 
 @Component({
   selector: 'app-importes-suscripciones-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './importes-suscripciones-listado.html',
 })
 export class ImportesSuscripcionesListado {
@@ -32,6 +34,11 @@ export class ImportesSuscripcionesListado {
   /** Años con importes; se recargan después de una baja. */
   protected readonly anios = signal<number[]>([]);
 
+  protected readonly orden = new OrdenListado(
+    ['periodo', 'suscripcion', 'importe'],
+    () => ({ campo: 'periodo', descendente: true }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<ImporteSuscripcion> | null>(null);
   protected readonly cargando = signal(false);
@@ -56,6 +63,7 @@ export class ImportesSuscripcionesListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.suscripcion.setValue(parametros.get('suscripcion') ?? '', { emitEvent: false });
     this.anio.setValue(parametros.get('anio') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -128,10 +136,15 @@ export class ImportesSuscripcionesListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { suscripcion: suscripcion || null, anio, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          suscripcion: suscripcion || null,
+          anio,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -140,7 +153,7 @@ export class ImportesSuscripcionesListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ suscripcion, anio, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ suscripcion, anio, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

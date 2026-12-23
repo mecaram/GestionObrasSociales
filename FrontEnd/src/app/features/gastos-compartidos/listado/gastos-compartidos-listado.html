@@ -46,11 +46,11 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Período</th>
-            <th scope="col">Consultorio</th>
-            <th scope="col" class="ocultar-movil">Fecha de cobranza</th>
-            <th scope="col" class="ocultar-movil">Método de pago</th>
-            <th scope="col" class="col-numero">Importe</th>
+            <th scope="col" appColumnaOrden="periodo" [orden]="orden">Período</th>
+            <th scope="col" appColumnaOrden="consultorio" [orden]="orden">Consultorio</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="fechaCobranza" [orden]="orden">Fecha de cobranza</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="metodoPago" [orden]="orden">Método de pago</th>
+            <th scope="col" class="col-numero" appColumnaOrden="importe" [orden]="orden">Importe</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

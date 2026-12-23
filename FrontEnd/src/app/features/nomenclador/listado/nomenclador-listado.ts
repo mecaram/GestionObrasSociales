@@ -6,6 +6,8 @@ import { Subscription, catchError, debounceTime, distinctUntilChanged, merge, of
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { formatearUnidades } from '../../../shared/importes';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { GrupoResumen } from '../../grupos/grupo.model';
 import { GruposService } from '../../grupos/grupos.service';
@@ -14,7 +16,7 @@ import { NomencladorService } from '../nomenclador.service';
 
 @Component({
   selector: 'app-nomenclador-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './nomenclador-listado.html',
 })
 export class NomencladorListado {
@@ -38,6 +40,13 @@ export class NomencladorListado {
   protected readonly tipoPractica = new FormControl('', { nonNullable: true });
   protected readonly soloRepetidos = new FormControl(false, { nonNullable: true });
 
+  /** Con el filtro de repetidos el orden predeterminado es por nombre, para que queden juntos. */
+  private readonly verRepetidos = signal(false);
+  protected readonly orden = new OrdenListado(
+    ['codigo', 'nombre', 'tipo', 'grupo', 'honorarios', 'gastos'],
+    () => ({ campo: this.verRepetidos() ? 'nombre' : 'codigo', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Practica> | null>(null);
   protected readonly cargando = signal(false);
@@ -64,6 +73,7 @@ export class NomencladorListado {
     this.grupo.setValue(parametros.get('grupo') ?? '', { emitEvent: false });
     this.tipoPractica.setValue(parametros.get('tipo') ?? '', { emitEvent: false });
     this.soloRepetidos.setValue(parametros.get('repetidos') === 'true', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -124,10 +134,11 @@ export class NomencladorListado {
     const idGrupo = Number(this.grupo.value) || null;
     const tipoPractica = this.tipoPractica.value || null;
     const soloRepetidos = this.soloRepetidos.value;
+    this.verRepetidos.set(soloRepetidos);
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {
@@ -135,6 +146,7 @@ export class NomencladorListado {
           grupo: idGrupo,
           tipo: tipoPractica,
           repetidos: soloRepetidos || null,
+          ...this.orden.parametrosUrl(),
           pagina: pagina > 1 ? pagina : null,
         },
         replaceUrl: true,
@@ -145,7 +157,7 @@ export class NomencladorListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idGrupo, tipoPractica, soloRepetidos, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idGrupo, tipoPractica, soloRepetidos, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

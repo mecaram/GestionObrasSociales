@@ -43,9 +43,9 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Beneficiario</th>
-            <th scope="col">Familiar</th>
-            <th scope="col">Parentesco</th>
+            <th scope="col" appColumnaOrden="beneficiario" [orden]="orden">Beneficiario</th>
+            <th scope="col" appColumnaOrden="familiar" [orden]="orden">Familiar</th>
+            <th scope="col" appColumnaOrden="parentesco" [orden]="orden">Parentesco</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

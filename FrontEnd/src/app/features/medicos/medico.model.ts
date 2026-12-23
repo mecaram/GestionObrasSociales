@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export type { Especialidad } from '../especialidades/especialidad.model';
 
 export interface Medico {
@@ -19,7 +21,7 @@ export interface MedicoDatos {
   matriculaNacional: number | null;
 }
 
-export interface FiltroMedicos {
+export interface FiltroMedicos extends FiltroOrden {
   busqueda?: string;
   idEspecialidad?: number | null;
   pagina: number;

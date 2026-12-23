@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, catchError, debounceTime, distinctUntilChanged, of } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { Localidad } from '../../localidades/localidad.model';
 import { LocalidadesService } from '../../localidades/localidades.service';
@@ -13,7 +15,7 @@ import { EmpresasService } from '../empresas.service';
 
 @Component({
   selector: 'app-empresas-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './empresas-listado.html',
 })
 export class EmpresasListado {
@@ -33,6 +35,11 @@ export class EmpresasListado {
     { initialValue: [] as Localidad[] },
   );
 
+  protected readonly orden = new OrdenListado(
+    ['nombre', 'cuit', 'domicilio', 'localidad', 'telefono'],
+    () => ({ campo: 'nombre', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Empresa> | null>(null);
   protected readonly cargando = signal(false);
@@ -57,6 +64,7 @@ export class EmpresasListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.localidad.setValue(parametros.get('localidad') ?? '', { emitEvent: false });
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -114,10 +122,15 @@ export class EmpresasListado {
     const pagina = this.pagina();
 
     if (actualizarUrl) {
-      // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
+      // Guarda los filtros y el orden en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, localidad: idLocalidad, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          busqueda: busqueda || null,
+          localidad: idLocalidad,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -126,7 +139,7 @@ export class EmpresasListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idLocalidad, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idLocalidad, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

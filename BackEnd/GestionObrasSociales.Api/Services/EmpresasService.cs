@@ -21,7 +21,7 @@ public class EmpresasService
     /// por nombre o domicilio. idLocalidad filtra por localidad.
     /// </summary>
     public async Task<PaginaDto<EmpresaDto>> ListarAsync(
-        string? busqueda, int? idLocalidad, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idLocalidad, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -51,14 +51,29 @@ public class EmpresasService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(e => e.Nombre).ThenBy(e => e.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<EmpresaDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Empresa> Ordenar(IQueryable<Empresa> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(e => e.Nombre, descendente),
+            "cuit" => consulta.Por(e => e.Cuit, descendente),
+            "domicilio" => consulta.Por(e => e.Domicilio, descendente),
+            "localidad" => consulta.Por(e => e.Localidad!.Nombre, descendente),
+            "telefono" => consulta.Por(e => e.Telefono, descendente),
+            _ => consulta.OrderBy(e => e.Nombre),
+        })
+        .ThenBy(e => e.Nombre).ThenBy(e => e.Id);
 
     public async Task<EmpresaDto?> ObtenerAsync(int idEmpresa, CancellationToken ct) =>
         await ADto(_db.Empresas.AsNoTracking().Where(e => e.Id == idEmpresa)).FirstOrDefaultAsync(ct);

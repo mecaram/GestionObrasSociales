@@ -16,6 +16,9 @@ public class CobranzaSuscripcion
     /// <summary>Cierre que estaba activo al dar de alta la cobranza.</summary>
     public int? IdCierre { get; set; }
 
+    /// <summary>Número de recibo, generado por la API: es el mismo para todos los períodos que se pagan juntos.</summary>
+    public int? IdRecibo { get; set; }
+
     public Beneficiario? Beneficiario { get; set; }
     public ImporteSuscripcion? ImporteSuscripcion { get; set; }
     public Cierre? Cierre { get; set; }

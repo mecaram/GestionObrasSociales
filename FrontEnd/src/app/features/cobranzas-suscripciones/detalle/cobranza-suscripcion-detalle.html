@@ -35,6 +35,7 @@
       <h3 class="titulo-seccion">Datos de la cobranza</h3>
       <dl class="datos">
         <div><dt>Código</dt><dd class="numero">{{ c.idCobranzaSuscripcion }}</dd></div>
+        <div><dt>Recibo</dt><dd class="numero">{{ c.idRecibo ? 'N.º ' + c.idRecibo : '—' }}</dd></div>
         <div>
           <dt>Beneficiario</dt>
           <dd>
@@ -70,6 +71,37 @@
         <p class="ayuda nota">El cierre está cerrado: la cobranza no se puede modificar ni dar de baja.</p>
       }
     </div>
+
+    @if (recibo().length > 1) {
+      <div class="tarjeta">
+        <h3 class="titulo-seccion">Períodos del recibo N.º {{ c.idRecibo }}</h3>
+        <div class="contenedor-tabla">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Suscripción y período</th>
+                <th scope="col" class="col-numero">Importe</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of recibo(); track r.idCobranzaSuscripcion) {
+                <tr>
+                  <td>
+                    @if (r.idCobranzaSuscripcion === c.idCobranzaSuscripcion) {
+                      <strong>{{ describirSuscripcion(r) }}</strong>
+                    } @else {
+                      <a class="enlace-fila" [routerLink]="['/procesos/cobranzas-suscripciones', r.idCobranzaSuscripcion]">{{ describirSuscripcion(r) }}</a>
+                    }
+                  </td>
+                  <td class="numero col-numero sin-salto">{{ formatearImporte(r.importe) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="nota">Total del recibo: <strong class="numero">{{ formatearImporte(totalRecibo()) }}</strong></p>
+      </div>
+    }
   } @else {
     <a class="btn btn-secundario" routerLink="/procesos/cobranzas-suscripciones">Volver al listado</a>
   }

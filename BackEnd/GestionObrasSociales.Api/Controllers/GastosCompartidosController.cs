@@ -20,11 +20,13 @@ public class GastosCompartidosController : ControllerBase
     public async Task<ActionResult<PaginaDto<GastoCompartidoDto>>> Listar(
         [FromQuery] int? idConsultorio,
         [FromQuery] int? anio,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(idConsultorio, anio, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(idConsultorio, anio, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     /// <summary>Años con gastos cargados.</summary>

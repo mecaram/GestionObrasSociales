@@ -24,11 +24,13 @@ public class BeneficiariosController : ControllerBase
         [FromQuery] bool sindicato,
         [FromQuery] bool panteon,
         [FromQuery] bool repetidos,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, tipo, obraSocial, sindicato, panteon, repetidos, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, tipo, obraSocial, sindicato, panteon, repetidos, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idBeneficiario:int}")]

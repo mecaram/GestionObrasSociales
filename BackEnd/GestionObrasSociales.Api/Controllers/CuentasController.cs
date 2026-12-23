@@ -20,11 +20,13 @@ public class CuentasController : ControllerBase
     public async Task<ActionResult<PaginaDto<CuentaDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] string? grupo,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, grupo, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, grupo, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     /// <summary>Grupos ya usados en las cuentas, sin repetir.</summary>

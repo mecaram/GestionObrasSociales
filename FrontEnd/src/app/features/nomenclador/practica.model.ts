@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 /** Práctica del nomenclador (médica u odontológica). Honorarios y gastos son unidades, no pesos. */
 export interface Practica {
   idPractica: number;
@@ -24,7 +26,7 @@ export interface PracticaDatos {
   tipoPractica: string;
 }
 
-export interface FiltroNomenclador {
+export interface FiltroNomenclador extends FiltroOrden {
   busqueda?: string;
   idGrupo?: number | null;
   tipoPractica?: string | null;

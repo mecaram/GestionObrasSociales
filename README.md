@@ -51,6 +51,11 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 ## Módulos
 
+Todos los listados se ordenan con un clic en el título de la columna (otro clic invierte el sentido). Ordena la API, así que abarca
+todos los registros y no solo la página visible: `orden` es la columna y `descendente=true` invierte el sentido. Sin `orden`, cada
+listado usa su orden predeterminado. En la URL de la pantalla quedan como `orden` y `sentido` (`asc` o `desc`).
+Un listado nuevo usa `OrdenListado` y `ColumnaOrden` (`FrontEnd/src/app/shared/orden`) y `Ordenamiento` en la API.
+
 | Módulo | Pantalla | API |
 |---|---|---|
 | Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{idBeneficiario}` |
@@ -174,10 +179,11 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
-| Archivos → Importes de suscripciones | `/archivos/importes-suscripciones` | `GET/POST /api/importes-suscripciones`, `GET/PUT/DELETE /api/importes-suscripciones/{idImporteSuscripcion}`, `GET /api/importes-suscripciones/anios` |
+| Archivos → Importes de suscripciones | `/archivos/importes-suscripciones` | `GET/POST /api/importes-suscripciones`, `GET/PUT/DELETE /api/importes-suscripciones/{idImporteSuscripcion}`, `GET /api/importes-suscripciones/anios`, `POST /api/importes-suscripciones/rango` |
 
-- Tabla `ImportesSuscripciones` (`Id`, `Suscripcion`, `PeriodoAnio`, `PeriodoMes`, `Importe`). El listado va del período más reciente al más viejo y admite `suscripcion`, `anio`, `pagina` y `tamanioPagina`.
+- Tabla `ImportesSuscripciones` (`Id`, `Suscripcion`, `PeriodoAnio`, `PeriodoMes`, `Importe`). El listado admite `suscripcion`, `anio`, `orden` (`periodo`, `suscripcion` o `importe`), `descendente`, `pagina` y `tamanioPagina`; si no se indica el orden, va del período más reciente al más viejo. En pantalla se ordena con un clic en el título de la columna.
 - Suscripción obligatoria: `Panteon` o `Sindicato` (en pantalla, Panteón o Sindicato). Mes (1 a 12), año (2000 a 2100) e importe (mayor que cero) obligatorios. No puede haber dos importes de la misma suscripción para el mismo período (`409`).
+- En el alta se puede cargar un rango de períodos (`mesDesde`, `anioDesde`, `mesHasta`, `anioHasta`, hasta 60 meses): se genera un registro por mes, cada uno con el importe completo. Si algún período ya tiene importe de esa suscripción no se genera ninguno (`409`, con el detalle de cuáles).
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -207,11 +213,14 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
-| Procesos Diarios → Cobranzas de suscripciones | `/procesos/cobranzas-suscripciones` | `GET/POST /api/cobranzas-suscripciones`, `GET/PUT/DELETE /api/cobranzas-suscripciones/{idCobranzaSuscripcion}` |
+| Procesos Diarios → Cobranzas de suscripciones | `/procesos/cobranzas-suscripciones` | `GET/POST /api/cobranzas-suscripciones`, `GET/PUT/DELETE /api/cobranzas-suscripciones/{idCobranzaSuscripcion}`, `GET /api/cobranzas-suscripciones/pendientes?idBeneficiario=` |
 
-- Tabla `CobranzasSuscripciones` (`Id` identidad y clave primaria, `FechaCobranza`, `IdSuscripcion`, `IdBeneficiario`, `IdImporteSuscripcion`, `Importe`, `IdCierre`). `IdSuscripcion` no se usa (queda en `NULL`): la suscripción y el período salen de `ImportesSuscripciones`.
-- El listado va de la cobranza más reciente a la más vieja y admite `busqueda` (documento si son dígitos; si no, nombre del beneficiario), `suscripcion`, `anio` (del período), `pagina` y `tamanioPagina`.
-- Todos los datos son obligatorios: beneficiario, suscripción y período (`GET /api/importes-suscripciones/todos`), importe (mayor que cero) y fecha. En un alta se proponen la fecha de hoy y el importe de la suscripción elegida. No se controla que el beneficiario esté adherido a la suscripción.
+- Tabla `CobranzasSuscripciones` (`Id` identidad y clave primaria, `FechaCobranza`, `IdSuscripcion`, `IdBeneficiario`, `IdImporteSuscripcion`, `Importe`, `IdCierre`, `IdRecibo`), un registro por período. `IdSuscripcion` no se usa (queda en `NULL`): la suscripción y el período salen de `ImportesSuscripciones`.
+- `IdRecibo` agrupa los períodos que se pagan juntos. Lo genera la API al dar de alta (el último más uno, con la tabla bloqueada para que no se repita); no hay tabla de recibos. Si se da de baja el último recibo completo, su número se vuelve a usar.
+- En el alta se elige el beneficiario y se marcan los períodos que tiene pendientes, uno por uno o por rango (hasta 60). `POST` recibe `fechaCobranza`, `idBeneficiario` y `periodos` (`idImporteSuscripcion`, `importe`), guarda todos o ninguno y devuelve una cobranza por período.
+- Al modificar una cobranza cuyo recibo tiene otros períodos, la fecha se cambia en todo el recibo y el beneficiario no se puede cambiar (`400`). La baja es por período.
+- El listado admite `busqueda` (documento si son dígitos; si no, nombre del beneficiario), `suscripcion`, `anio` (del período), `recibo`, `orden` (`recibo`, `fecha`, `beneficiario`, `suscripcion`, `periodo` o `importe`), `descendente`, `pagina` y `tamanioPagina`; si no se indica el orden, va de la cobranza más reciente a la más vieja.
+- Todos los datos son obligatorios: beneficiario, suscripción y período, importe (mayor que cero) y fecha. En un alta se proponen la fecha de hoy y el importe de cada suscripción. No se controla que el beneficiario esté adherido a la suscripción.
 - No se cobra dos veces la misma suscripción y período al mismo beneficiario (`409`).
 - El cierre se asigna y bloquea igual que en Gastos compartidos (ver Cierres).
 - No se puede dar de baja un beneficiario ni un importe de suscripción que tenga cobranzas (`409`).

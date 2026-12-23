@@ -54,12 +54,12 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Código</th>
-            <th scope="col">Práctica</th>
-            <th scope="col">Tipo</th>
-            <th scope="col" class="ocultar-movil">Grupo</th>
-            <th scope="col" class="col-numero">Honorarios</th>
-            <th scope="col" class="col-numero">Gastos</th>
+            <th scope="col" appColumnaOrden="codigo" [orden]="orden">Código</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Práctica</th>
+            <th scope="col" appColumnaOrden="tipo" [orden]="orden">Tipo</th>
+            <th scope="col" class="ocultar-movil" appColumnaOrden="grupo" [orden]="orden">Grupo</th>
+            <th scope="col" class="col-numero" appColumnaOrden="honorarios" [orden]="orden">Honorarios</th>
+            <th scope="col" class="col-numero" appColumnaOrden="gastos" [orden]="orden">Gastos</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

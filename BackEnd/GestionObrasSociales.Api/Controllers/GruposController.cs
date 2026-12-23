@@ -21,11 +21,13 @@ public class GruposController : ControllerBase
     public async Task<ActionResult<PaginaDto<GrupoDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] string? tipo,
+        [FromQuery] string? orden = null,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, tipo, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, tipo, orden, descendente, pagina, tamanioPagina, ct);
     }
 
     /// <summary>Tipos de grupo admitidos, para listas desplegables.</summary>

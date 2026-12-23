@@ -32,9 +32,9 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Prestador</th>
-            <th scope="col">CUIT</th>
-            <th scope="col" class="col-numero">Liquidaciones</th>
+            <th scope="col" appColumnaOrden="nombre" [orden]="orden">Prestador</th>
+            <th scope="col" appColumnaOrden="cuit" [orden]="orden">CUIT</th>
+            <th scope="col" class="col-numero" appColumnaOrden="liquidaciones" [orden]="orden">Liquidaciones</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

@@ -1,3 +1,4 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
 import { Consultorio } from '../consultorios/consultorio.model';
 
 export interface Servicio {
@@ -23,7 +24,7 @@ export interface ServicioDatos {
   cantidad: number;
 }
 
-export interface FiltroServicios {
+export interface FiltroServicios extends FiltroOrden {
   busqueda?: string;
   idConsultorio?: number | null;
   pagina: number;

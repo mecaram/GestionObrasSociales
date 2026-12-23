@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 export interface Beneficiario {
   idBeneficiario: number;
   nroDoc: string;
@@ -42,7 +44,7 @@ export interface BeneficiarioDatos {
   panteon: boolean;
 }
 
-export interface FiltroBeneficiarios {
+export interface FiltroBeneficiarios extends FiltroOrden {
   busqueda?: string;
   tipo?: number | null;
   /** Solo adheridos. Si se piden varios, a todos. */

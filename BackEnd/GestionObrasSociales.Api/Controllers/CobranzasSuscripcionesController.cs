@@ -15,18 +15,26 @@ public class CobranzasSuscripcionesController : ControllerBase
         _service = service;
     }
 
-    /// <summary>Listado paginado, de la más reciente a la más vieja; filtra por beneficiario, suscripción y año del período.</summary>
+    /// <summary>Listado paginado; filtra por beneficiario, suscripción, año del período y recibo, y ordena por la columna indicada (por defecto, de la más reciente a la más vieja).</summary>
     [HttpGet]
     public async Task<ActionResult<PaginaDto<CobranzaSuscripcionDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] string? suscripcion,
         [FromQuery] int? anio,
+        [FromQuery] int? recibo,
+        [FromQuery] string? orden,
+        [FromQuery] bool descendente = false,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, suscripcion, anio, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, suscripcion, anio, recibo, orden, descendente, pagina, tamanioPagina, ct);
     }
+
+    /// <summary>Suscripciones y períodos que el beneficiario todavía no pagó.</summary>
+    [HttpGet("pendientes")]
+    public async Task<IReadOnlyList<ImporteSuscripcionDto>> Pendientes([FromQuery] int idBeneficiario, CancellationToken ct) =>
+        await _service.ListarPendientesAsync(idBeneficiario, ct);
 
     [HttpGet("{idCobranzaSuscripcion:int}")]
     public async Task<ActionResult<CobranzaSuscripcionDto>> Obtener(int idCobranzaSuscripcion, CancellationToken ct)
@@ -35,13 +43,13 @@ public class CobranzasSuscripcionesController : ControllerBase
         return cobranza is null ? NoEncontrado() : cobranza;
     }
 
+    /// <summary>Registra los períodos que se pagan juntos, con un mismo número de recibo; devuelve una cobranza por período.</summary>
     [HttpPost]
-    public async Task<ActionResult<CobranzaSuscripcionDto>> Crear(CobranzaSuscripcionDatosDto datos, CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<CobranzaSuscripcionDto>>> Crear(ReciboDatosDto datos, CancellationToken ct)
     {
         var resultado = await _service.CrearAsync(datos, ct);
         return resultado.Estado == ResultadoOperacion.Ok
-            ? CreatedAtAction(
-                nameof(Obtener), new { idCobranzaSuscripcion = resultado.Valor!.IdCobranzaSuscripcion }, resultado.Valor)
+            ? StatusCode(StatusCodes.Status201Created, resultado.Valor)
             : Error(resultado);
     }
 
@@ -67,7 +75,7 @@ public class CobranzasSuscripcionesController : ControllerBase
         };
     }
 
-    private ObjectResult Error(Resultado<CobranzaSuscripcionDto> resultado) => resultado.Estado switch
+    private ObjectResult Error<T>(Resultado<T> resultado) => resultado.Estado switch
     {
         ResultadoOperacion.NoEncontrado => NoEncontrado(),
         ResultadoOperacion.YaExiste => Problem(title: "Cobranza repetida", detail: resultado.Detalle, statusCode: StatusCodes.Status409Conflict),

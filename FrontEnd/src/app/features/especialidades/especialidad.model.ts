@@ -1,3 +1,5 @@
+import { FiltroOrden } from '../../shared/orden/orden-listado';
+
 /** Opción para listas desplegables. */
 export interface Especialidad {
   idEspecialidad: number;
@@ -13,7 +15,7 @@ export interface EspecialidadDatos {
   nombre: string;
 }
 
-export interface FiltroEspecialidades {
+export interface FiltroEspecialidades extends FiltroOrden {
   busqueda?: string;
   pagina: number;
   tamanioPagina: number;

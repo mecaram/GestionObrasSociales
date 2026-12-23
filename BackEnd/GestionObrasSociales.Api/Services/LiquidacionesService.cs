@@ -27,7 +27,7 @@ public class LiquidacionesService
     // ----------------------------------------------------------------- Cabecera
 
     public async Task<PaginaDto<LiquidacionDto>> ListarAsync(
-        string? busqueda, int? anio, int? idPrestador, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? anio, int? idPrestador, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -51,14 +51,30 @@ public class LiquidacionesService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderByDescending(l => l.PeriodoAnio).ThenByDescending(l => l.PeriodoMes).ThenByDescending(l => l.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<LiquidacionDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "periodo" descendente.
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<Liquidacion> Ordenar(IQueryable<Liquidacion> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "periodo" => consulta.Por(l => l.PeriodoAnio * 12 + l.PeriodoMes, descendente),
+            "titulo" => consulta.Por(l => l.Titulo, descendente),
+            "prestador" => consulta.Por(l => l.Prestador!.Nombre, descendente),
+            "fecha" => consulta.Por(l => l.FechaLiquidacion, descendente),
+            "renglones" => consulta.Por(l => l.Detalle.Count, descendente),
+            "total" => consulta.Por(l => l.Detalle.Sum(d => (d.Cantidad ?? 0) * (d.ValorUnitario ?? 0)), descendente),
+            _ => consulta.OrderByDescending(l => l.PeriodoAnio * 12 + l.PeriodoMes),
+        })
+        .ThenByDescending(l => l.PeriodoAnio).ThenByDescending(l => l.PeriodoMes).ThenByDescending(l => l.Id);
 
     /// <summary>Años con liquidaciones, del más reciente al más viejo (para el filtro del listado).</summary>
     public async Task<IReadOnlyList<int>> ListarAniosAsync(CancellationToken ct) =>

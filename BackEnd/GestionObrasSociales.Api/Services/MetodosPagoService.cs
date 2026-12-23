@@ -16,7 +16,7 @@ public class MetodosPagoService
         _db = db;
     }
 
-    public async Task<PaginaDto<MetodoPagoDto>> ListarAsync(string? busqueda, int pagina, int tamanioPagina, CancellationToken ct)
+    public async Task<PaginaDto<MetodoPagoDto>> ListarAsync(string? busqueda, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -30,14 +30,25 @@ public class MetodosPagoService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderBy(m => m.Nombre).ThenBy(m => m.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<MetodoPagoDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "nombre".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<MetodoPago> Ordenar(IQueryable<MetodoPago> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "nombre" => consulta.Por(m => m.Nombre, descendente),
+            _ => consulta.OrderBy(m => m.Nombre),
+        })
+        .ThenBy(m => m.Nombre).ThenBy(m => m.Id);
 
     /// <summary>Todos los métodos de pago, para listas desplegables.</summary>
     public async Task<IReadOnlyList<MetodoPagoDto>> ListarTodosAsync(CancellationToken ct) =>

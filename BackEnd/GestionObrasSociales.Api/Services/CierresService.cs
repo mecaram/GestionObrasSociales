@@ -21,20 +21,39 @@ public class CierresService
     }
 
     /// <summary>Listado paginado, del más nuevo al más viejo.</summary>
-    public async Task<PaginaDto<CierreDto>> ListarAsync(int pagina, int tamanioPagina, CancellationToken ct)
+    public async Task<PaginaDto<CierreDto>> ListarAsync(string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
 
         var total = await _db.Cierres.CountAsync(ct);
-        var elementos = await ADto(_db.Cierres.AsNoTracking()
-                .OrderByDescending(c => c.Id)
+        var elementos = await ADto(Ordenar(_db.Cierres.AsNoTracking(), orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<CierreDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "numero" descendente.
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private IQueryable<Cierre> Ordenar(IQueryable<Cierre> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "numero" => consulta.Por(c => c.Id, descendente),
+            "apertura" => consulta.Por(c => c.FechaApertura, descendente),
+            "cierre" => consulta.Por(c => c.FechaCierre, descendente),
+            "estado" => consulta.Por(c => c.Cerrado == true ? "Cerrado" : c.Activo == true ? "Activo" : "Inactivo", descendente),
+            "gastos" => consulta.Por(c => _db.GastosCompartidos.Count(g => g.IdCierre == c.Id), descendente),
+            "totalGastos" => consulta.Por(c => _db.GastosCompartidos.Where(g => g.IdCierre == c.Id).Sum(g => g.Importe) ?? 0, descendente),
+            "cobranzas" => consulta.Por(c => _db.CobranzasSuscripciones.Count(s => s.IdCierre == c.Id), descendente),
+            "totalCobranzas" => consulta.Por(c => _db.CobranzasSuscripciones.Where(s => s.IdCierre == c.Id).Sum(s => s.Importe) ?? 0, descendente),
+            "detalles" => consulta.Por(c => _db.LiquidacionesDetalle.Count(d => d.IdCierre == c.Id), descendente),
+            _ => consulta.OrderByDescending(c => c.Id),
+        })
+        .ThenByDescending(c => c.Id);
 
     /// <summary>
     /// Cierre activo y sin cerrar. Tiene que haber exactamente uno: si no hay ninguno o hay varios

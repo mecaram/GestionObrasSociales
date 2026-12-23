@@ -46,9 +46,9 @@
       <table class="tabla">
         <thead>
           <tr>
-            <th scope="col">Período</th>
-            <th scope="col">Suscripción</th>
-            <th scope="col" class="col-numero">Importe</th>
+            <th scope="col" appColumnaOrden="periodo" [orden]="orden">Período</th>
+            <th scope="col" appColumnaOrden="suscripcion" [orden]="orden">Suscripción</th>
+            <th scope="col" class="col-numero" appColumnaOrden="importe" [orden]="orden">Importe</th>
             <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
           </tr>
         </thead>

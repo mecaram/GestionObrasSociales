@@ -1,0 +1,165 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/procesos/cobranzas-suscripciones">Procesos Diarios / Cobranzas de suscripciones</a> / Alta</p>
+      <h2>Nueva cobranza</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <h3 class="titulo-seccion">Datos de la cobranza</h3>
+
+    <div class="formulario-angosto">
+      <app-campo-beneficiario [sel]="beneficiario" idCampo="cobranza-beneficiario" etiqueta="Beneficiario" quien="beneficiario" />
+
+      <div class="campo campo-separado">
+        <label for="fechaCobranza">Fecha de cobranza <span class="requerido">*</span></label>
+        <input
+          id="fechaCobranza"
+          type="date"
+          formControlName="fechaCobranza"
+          [class.invalido]="form.controls.fechaCobranza.invalid && form.controls.fechaCobranza.touched"
+        />
+        @if (form.controls.fechaCobranza.invalid && form.controls.fechaCobranza.touched) {
+          <span class="ayuda-error">Ingresá la fecha de cobranza.</span>
+        }
+      </div>
+    </div>
+
+    <h3 class="titulo-seccion campo-separado">Períodos que paga</h3>
+
+    @if (filas(); as pendientes) {
+      @if (pendientes.length === 0) {
+        <p class="ayuda">
+          No tiene períodos pendientes de cobro. Los períodos se cargan en
+          <a routerLink="/archivos/importes-suscripciones">Importes de suscripciones</a>.
+        </p>
+      } @else {
+        <div class="filtros" [formGroup]="rango">
+          <div class="campo">
+            <label for="rangoSuscripcion">Suscripción</label>
+            <select id="rangoSuscripcion" formControlName="suscripcion">
+              <option value="">Todas</option>
+              @for (s of suscripciones; track s.valor) {
+                <option [value]="s.valor">{{ s.descripcion }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="rangoDesde">Desde</label>
+            <select id="rangoDesde" formControlName="desde">
+              @for (p of periodos(); track p.clave) {
+                <option [ngValue]="p.clave">{{ p.texto }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="rangoHasta">Hasta</label>
+            <select id="rangoHasta" formControlName="hasta">
+              @for (p of periodos(); track p.clave) {
+                <option [ngValue]="p.clave">{{ p.texto }}</option>
+              }
+            </select>
+          </div>
+          <button type="button" class="btn btn-secundario" [disabled]="rango.value.desde! > rango.value.hasta!" (click)="marcarRango()">
+            Marcar rango
+          </button>
+          @if (marcadas().length > 0) {
+            <button type="button" class="btn btn-secundario" (click)="desmarcarTodos()">Desmarcar todos</button>
+          }
+        </div>
+        @if (rango.value.desde! > rango.value.hasta!) {
+          <p class="ayuda-error">El período hasta no puede ser anterior al período desde.</p>
+        }
+
+        <div class="contenedor-tabla">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Período</th>
+                <th scope="col">Suscripción</th>
+                <th scope="col" class="col-numero">Importe</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of pendientes; track f.importe.idImporteSuscripcion) {
+                <tr>
+                  <td class="sin-salto">
+                    <label class="casilla">
+                      <input
+                        type="checkbox"
+                        [checked]="f.marcada"
+                        [attr.aria-label]="'Cobrar ' + describirSuscripcion(f.importe)"
+                        (change)="marcar(f, $any($event.target).checked)"
+                      />
+                      {{ describirPeriodo(f.importe.periodoMes, f.importe.periodoAnio) }}
+                    </label>
+                  </td>
+                  <td>
+                    <span class="etiqueta" [class.etiqueta-alterna]="f.importe.suscripcion === 'Sindicato'">{{ f.importe.suscripcionDescripcion ?? '—' }}</span>
+                  </td>
+                  <td class="numero col-numero">
+                    @if (f.marcada) {
+                      <div class="campo">
+                        <input
+                          class="numero"
+                          inputmode="decimal"
+                          [value]="f.texto"
+                          [class.invalido]="importeInvalido(f)"
+                          [attr.aria-label]="'Importe de ' + describirSuscripcion(f.importe)"
+                          (input)="escribirImporte(f, $any($event.target).value)"
+                        />
+                        @if (importeInvalido(f)) {
+                          <span class="ayuda-error">Ingresá un importe mayor que cero.</span>
+                        }
+                      </div>
+                    } @else {
+                      {{ formatearImporte(f.importe.importe) }}
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (marcadas().length > maxPeriodos) {
+          <p class="ayuda-error nota">Un recibo no puede tener más de {{ maxPeriodos }} períodos.</p>
+        } @else if (marcadas().length > 0) {
+          <p class="nota">
+            Total del recibo: <strong class="numero">{{ formatearImporte(total()) }}</strong>
+            ({{ marcadas().length === 1 ? '1 período' : marcadas().length + ' períodos' }})
+          </p>
+        } @else if (intentado()) {
+          <p class="ayuda-error nota">Marcá al menos un período.</p>
+        }
+      }
+    } @else if (form.controls.idBeneficiario.value !== null && !error()) {
+      <p class="ayuda">Cargando períodos pendientes…</p>
+    } @else {
+      <p class="ayuda">Elegí el beneficiario para ver los períodos que tiene pendientes.</p>
+    }
+
+    @if (cierre(); as c) {
+      <p class="ayuda nota">
+        El número de recibo se genera al guardar. Cierre N.º {{ c.idCierre }}
+        @if (c.fechaApertura) {
+          (abierto el {{ formatearFecha(c.fechaApertura) }})
+        }
+      </p>
+    } @else if (errorCierre()) {
+      <p class="ayuda-error nota">
+        {{ errorCierre() }} Sin un cierre activo no se puede guardar la cobranza. <a routerLink="/procesos/cierres">Ir a Cierres</a>
+      </p>
+    }
+
+    <div class="acciones-formulario">
+      <a class="btn btn-secundario" routerLink="/procesos/cobranzas-suscripciones">Cancelar</a>
+      <button type="submit" class="btn btn-primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Dar de alta' }}</button>
+    </div>
+  </form>
+</section>

@@ -23,7 +23,7 @@ public class NomencladorService
     }
 
     public async Task<PaginaDto<PracticaNomencladorDto>> ListarAsync(
-        string? busqueda, int? idGrupo, string? tipoPractica, bool soloRepetidos, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? idGrupo, string? tipoPractica, bool soloRepetidos, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -70,16 +70,30 @@ public class NomencladorService
         var total = await consulta.CountAsync(ct);
 
         // Con el filtro de repetidos se ordena por nombre, para que queden juntas las prácticas que se repiten.
-        var ordenada = soloRepetidos
-            ? consulta.OrderBy(p => p.Nombre).ThenBy(p => p.Codigo).ThenBy(p => p.Id)
-            : consulta.OrderBy(p => p.Codigo).ThenBy(p => p.Id);
-        var elementos = await ADto(ordenada
+        var elementos = await ADto(Ordenar(consulta, soloRepetidos ? orden ?? "nombre" : orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<PracticaNomencladorDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "codigo".
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<PracticaNomenclador> Ordenar(IQueryable<PracticaNomenclador> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "codigo" => consulta.Por(p => p.Codigo, descendente),
+            "nombre" => consulta.Por(p => p.Nombre, descendente),
+            "tipo" => consulta.Por(p => p.TipoPractica, descendente),
+            "grupo" => consulta.Por(p => p.Grupo!.Nombre, descendente),
+            "honorarios" => consulta.Por(p => p.Honorarios, descendente),
+            "gastos" => consulta.Por(p => p.Gastos, descendente),
+            _ => consulta.OrderBy(p => p.Codigo),
+        })
+        .ThenBy(p => p.Codigo).ThenBy(p => p.Nombre).ThenBy(p => p.Id);
 
     public async Task<PracticaNomencladorDto?> ObtenerAsync(int idPractica, CancellationToken ct) =>
         await ADto(_db.Nomenclador.AsNoTracking().Where(p => p.Id == idPractica)).FirstOrDefaultAsync(ct);

@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { parametrosDeListado } from '../../shared/orden/orden-listado';
 import { Pagina } from '../../shared/pagina';
 import { FiltroServicios, Servicio, ServicioDatos } from './servicio.model';
 
@@ -11,7 +12,7 @@ export class ServiciosService {
   private readonly url = `${environment.apiUrl}/api/servicios`;
 
   listar(filtro: FiltroServicios): Observable<Pagina<Servicio>> {
-    let params = new HttpParams().set('pagina', filtro.pagina).set('tamanioPagina', filtro.tamanioPagina);
+    let params = parametrosDeListado(filtro);
     if (filtro.busqueda?.trim()) {
       params = params.set('busqueda', filtro.busqueda.trim());
     }

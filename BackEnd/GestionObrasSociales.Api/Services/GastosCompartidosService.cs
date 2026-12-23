@@ -20,7 +20,7 @@ public class GastosCompartidosService
 
     /// <summary>Listado paginado, del período más reciente al más viejo; filtra por consultorio y por año.</summary>
     public async Task<PaginaDto<GastoCompartidoDto>> ListarAsync(
-        int? idConsultorio, int? anio, int pagina, int tamanioPagina, CancellationToken ct)
+        int? idConsultorio, int? anio, string? orden, bool descendente, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -38,16 +38,29 @@ public class GastosCompartidosService
         }
 
         var total = await consulta.CountAsync(ct);
-        var elementos = await ADto(consulta
-                .OrderByDescending(g => g.PeriodoAnio).ThenByDescending(g => g.PeriodoMes)
-                .ThenBy(g => g.Consultorio != null ? g.Consultorio.Nombre : null)
-                .ThenBy(g => g.Id)
+        var elementos = await ADto(Ordenar(consulta, orden, descendente)
                 .Skip((pagina - 1) * tamanioPagina)
                 .Take(tamanioPagina))
             .ToListAsync(ct);
 
         return new PaginaDto<GastoCompartidoDto>(elementos, total, pagina, tamanioPagina);
     }
+
+    /// <summary>
+    /// Ordena por la columna indicada; si no se indica o es desconocida, por "periodo" descendente.
+    /// El Id al final fija el orden entre páginas.
+    /// </summary>
+    private static IQueryable<GastoCompartido> Ordenar(IQueryable<GastoCompartido> consulta, string? orden, bool descendente) =>
+        (orden switch
+        {
+            "periodo" => consulta.Por(g => g.PeriodoAnio * 12 + g.PeriodoMes, descendente),
+            "consultorio" => consulta.Por(g => g.Consultorio!.Nombre, descendente),
+            "fechaCobranza" => consulta.Por(g => g.FechaCobranza, descendente),
+            "metodoPago" => consulta.Por(g => g.MetodoPago!.Nombre, descendente),
+            "importe" => consulta.Por(g => g.Importe, descendente),
+            _ => consulta.OrderByDescending(g => g.PeriodoAnio * 12 + g.PeriodoMes),
+        })
+        .ThenByDescending(g => g.PeriodoAnio).ThenByDescending(g => g.PeriodoMes).ThenBy(g => g.Consultorio!.Nombre).ThenBy(g => g.Id);
 
     /// <summary>Años que tienen gastos cargados, del más reciente al más viejo (para el filtro).</summary>
     public async Task<IReadOnlyList<int>> ListarAniosAsync(CancellationToken ct) =>

@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
+import { ColumnaOrden } from '../../../shared/orden/columna-orden';
+import { OrdenListado } from '../../../shared/orden/orden-listado';
 import { Pagina } from '../../../shared/pagina';
 import { BeneficiariosService } from '../../beneficiarios/beneficiarios.service';
 import { Familiar, describirPersona } from '../familiar.model';
@@ -16,7 +18,7 @@ import { FamiliaresService } from '../familiares.service';
  */
 @Component({
   selector: 'app-familiares-listado',
-  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion, ColumnaOrden],
   templateUrl: './familiares-listado.html',
 })
 export class FamiliaresListado {
@@ -35,6 +37,11 @@ export class FamiliaresListado {
   protected readonly idBeneficiario = signal<number | null>(null);
   protected readonly nombreBeneficiario = signal<string | null>(null);
 
+  protected readonly orden = new OrdenListado(
+    ['beneficiario', 'familiar', 'parentesco'],
+    () => ({ campo: 'beneficiario', descendente: false }),
+    () => this.irAPagina(1),
+  );
   protected readonly pagina = signal(1);
   protected readonly resultado = signal<Pagina<Familiar> | null>(null);
   protected readonly cargando = signal(false);
@@ -58,6 +65,7 @@ export class FamiliaresListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.idBeneficiario.set(Number(parametros.get('idBeneficiario')) || null);
+    this.orden.leerUrl(parametros);
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
 
@@ -131,7 +139,12 @@ export class FamiliaresListado {
     if (actualizarUrl) {
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, idBeneficiario, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          busqueda: busqueda || null,
+          idBeneficiario,
+          ...this.orden.parametrosUrl(),
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -140,7 +153,7 @@ export class FamiliaresListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, idBeneficiario, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, idBeneficiario, ...this.orden.filtro(), pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {
