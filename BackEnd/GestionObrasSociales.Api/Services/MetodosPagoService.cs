@@ -81,7 +81,7 @@ public class MetodosPagoService
         return new Resultado<MetodoPagoDto>(ResultadoOperacion.Ok, new MetodoPagoDto(metodo.Id, metodo.Nombre));
     }
 
-    /// <summary>La baja se rechaza si algún detalle de liquidación usa el método de pago.</summary>
+    /// <summary>La baja se rechaza si algún detalle de liquidación o gasto compartido usa el método de pago.</summary>
     public async Task<ResultadoOperacion> EliminarAsync(int idMetodoPago, CancellationToken ct)
     {
         var metodo = await _db.MetodosPago.FirstOrDefaultAsync(m => m.Id == idMetodoPago, ct);
@@ -90,8 +90,9 @@ public class MetodosPagoService
             return ResultadoOperacion.NoEncontrado;
         }
 
-        // LiquidacionesDetalle no tiene clave foránea a MetodosDePago, por eso se verifica a mano.
-        if (await _db.LiquidacionesDetalle.AnyAsync(d => d.IdMetodoPago == idMetodoPago, ct))
+        // LiquidacionesDetalle y GastosCompartidos no tienen clave foránea a MetodosDePago, por eso se verifica a mano.
+        if (await _db.LiquidacionesDetalle.AnyAsync(d => d.IdMetodoPago == idMetodoPago, ct) ||
+            await _db.GastosCompartidos.AnyAsync(g => g.IdMetodoPago == idMetodoPago, ct))
         {
             return ResultadoOperacion.TieneMovimientos;
         }

@@ -82,9 +82,12 @@ public class LiquidacionesController : ControllerBase
     [HttpDelete("{idLiquidacion:int}")]
     public async Task<IActionResult> Eliminar(int idLiquidacion, CancellationToken ct)
     {
-        return await _service.EliminarAsync(idLiquidacion, ct) == ResultadoOperacion.NoEncontrado
-            ? LiquidacionInexistente()
-            : NoContent();
+        return await _service.EliminarAsync(idLiquidacion, ct) switch
+        {
+            ResultadoOperacion.NoEncontrado => LiquidacionInexistente(),
+            ResultadoOperacion.CierreCerrado => CierreCerrado("La liquidación tiene detalles de un cierre cerrado. No se puede dar de baja."),
+            _ => NoContent(),
+        };
     }
 
     // ----------------------------------------------------------------- Renglones
@@ -150,16 +153,23 @@ public class LiquidacionesController : ControllerBase
     [HttpDelete("{idLiquidacion:int}/renglones/{idRenglon:int}")]
     public async Task<IActionResult> EliminarRenglon(int idLiquidacion, int idRenglon, CancellationToken ct)
     {
-        return await _service.EliminarRenglonAsync(idLiquidacion, idRenglon, ct) == ResultadoOperacion.NoEncontrado
-            ? RenglonInexistente()
-            : NoContent();
+        return await _service.EliminarRenglonAsync(idLiquidacion, idRenglon, ct) switch
+        {
+            ResultadoOperacion.NoEncontrado => RenglonInexistente(),
+            ResultadoOperacion.CierreCerrado => CierreCerrado("El cierre del detalle está cerrado. No se puede eliminar."),
+            _ => NoContent(),
+        };
     }
 
     private ObjectResult Error(ResultadoOperacion estado, string? detalle, Func<ObjectResult> noEncontrado) => estado switch
     {
         ResultadoOperacion.NoEncontrado => noEncontrado(),
+        ResultadoOperacion.CierreCerrado => CierreCerrado(detalle),
         _ => Problem(title: "Datos inválidos", detail: detalle, statusCode: StatusCodes.Status400BadRequest),
     };
+
+    private ObjectResult CierreCerrado(string? detalle) =>
+        Problem(title: "Cierre cerrado", detail: detalle, statusCode: StatusCodes.Status409Conflict);
 
     private ObjectResult LiquidacionInexistente() => Problem(
         title: "Liquidación inexistente",

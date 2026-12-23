@@ -68,6 +68,10 @@ public record RenglonLiquidacionDto(
     int? IdMetodoPago,
     // null si no tiene método de pago o si no existe en la tabla de métodos de pago.
     string? MetodoPago,
+    // Lo asigna la API en el alta; null en los renglones anteriores a los cierres.
+    int? IdCierre,
+    // Con el cierre cerrado el renglón no se puede modificar ni eliminar.
+    bool CierreCerrado,
     // Posición del renglón en su liquidación según el orden de carga (1, 2, 3…), aunque se hayan borrado otros.
     int NroOrden);
 

@@ -55,7 +55,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 |---|---|---|
 | Archivos → Beneficiarios | `/archivos/beneficiarios` | `GET/POST /api/beneficiarios`, `GET/PUT/DELETE /api/beneficiarios/{idBeneficiario}` |
 
-- El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `repetidos=true` (solo beneficiarios con el mismo documento o el mismo apellido y nombres que otro; casilla "Solo repetidos" en pantalla), `pagina` y `tamanioPagina` (hasta 100). Cada fila indica si su documento o su nombre se repite (`documentoRepetido`, `nombreRepetido`).
+- El listado admite `busqueda` (por documento si son dígitos; si no, por nombre: cada palabra en cualquier orden), `tipo` (1 = Directo, 2 = No Directo), `obraSocial=true`, `sindicato=true` y `panteon=true` (solo adheridos; si se combinan, adheridos a todos; casillas en pantalla), `repetidos=true` (solo beneficiarios con el mismo documento o el mismo apellido y nombres que otro; casilla "Solo repetidos" en pantalla), `pagina` y `tamanioPagina` (hasta 100). Cada fila indica si su documento o su nombre se repite (`documentoRepetido`, `nombreRepetido`).
 - El número de documento no se puede repetir (`409`). Se puede modificar, salvo que el beneficiario tenga liquidaciones con el documento actual (`409`).
 - La baja se rechaza (`409`) si el documento figura en `LiquidacionesDetalle`.
 - Modalidad (`ModalidadBeneficiario`): se elige entre Activo y Jubilado, o queda sin dato. La API rechaza otros valores (`400`).
@@ -110,7 +110,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 | Archivos → Métodos de pago | `/archivos/metodos-de-pago` | `GET/POST /api/metodos-de-pago`, `GET/PUT/DELETE /api/metodos-de-pago/{idMetodoPago}`, `GET /api/metodos-de-pago/todos` |
 
 - Tabla `MetodosDePago` (`Id`, `Metodo`). El listado admite `busqueda` (por nombre), `pagina` y `tamanioPagina`.
-- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). No se puede dar de baja un método usado en algún detalle de liquidación (`409`).
+- Nombre obligatorio, hasta 50 caracteres, sin repetir (`409`). No se puede dar de baja un método usado en algún detalle de liquidación o gasto compartido (`409`).
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -118,7 +118,7 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 - Tabla `Consultorios` (`Id`, `Consultorio`, `Profesional`, `Importe`). El listado admite `busqueda` (por consultorio o profesional), `pagina` y `tamanioPagina`.
 - Consultorio obligatorio y profesional opcional, hasta 50 caracteres cada uno. El importe es opcional y, si se carga, mayor que cero. Un consultorio puede tener varios profesionales, pero no se repite el mismo consultorio con el mismo profesional (`409`).
-- Auxiliar: `GET /api/consultorios/todos` (lista para elegir el consultorio de un servicio). No se puede dar de baja un consultorio que tenga servicios (`409`).
+- Auxiliar: `GET /api/consultorios/todos` (lista para elegir el consultorio de un servicio). No se puede dar de baja un consultorio que tenga servicios o gastos compartidos (`409`).
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -127,6 +127,14 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 - Tabla `Servicios` (`Id`, `Servicio`, `IdConsultorio`, `Importe`, `Cantidad`, `Total`, `Actualizacion`). El listado admite `busqueda` (por servicio, consultorio o profesional), `idConsultorio`, `pagina` y `tamanioPagina`.
 - Servicio (hasta 50 caracteres), consultorio, importe (mayor que cero) y cantidad (1 a 9999) son obligatorios. El consultorio tiene que existir: no hay clave foránea en la base, la API lo verifica. Un consultorio no repite el mismo servicio (`409`).
 - La API calcula **Total = Importe × Cantidad** y, en cada alta o modificación, pone en `Actualizacion` la fecha del día.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Archivos → Gastos compartidos | `/archivos/gastos-compartidos` | `GET/POST /api/gastos-compartidos`, `GET/PUT/DELETE /api/gastos-compartidos/{idGastoCompartido}`, `GET /api/gastos-compartidos/anios` |
+
+- Tabla `GastosCompartidos` (`Id`, `FechaCobranza`, `PeriodoMes`, `PeriodoAnio`, `IdConsultorio`, `Importe`, `IdCierre`, `IdMetodoDePago`). El listado va del período más reciente al más viejo y admite `idConsultorio`, `anio`, `pagina` y `tamanioPagina`.
+- Fecha de cobranza (en un alta se propone la de hoy), mes (1 a 12), año (2000 a 2100), consultorio, importe (mayor que cero) y método de pago (tiene que existir) obligatorios. En un alta, al elegir el consultorio la pantalla propone su importe (`Consultorios.Importe`), salvo que ya se haya escrito otro; en una modificación no se toca el importe guardado. El consultorio tiene que existir (no hay clave foránea en la base; la API lo verifica). No puede haber dos gastos del mismo consultorio para el mismo período (`409`).
+- `IdCierre` lo asigna la API en el alta: es el registro de `Cierres` con `Activo` en verdadero (`GET /api/cierres/activo`). Tiene que haber uno solo; si no hay ninguno o hay varios, no se puede guardar (`400`). Al modificar un gasto se conserva su cierre.
 
 | Módulo | Pantalla | API |
 |---|---|---|
@@ -166,9 +174,9 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 
 | Módulo | Pantalla | API |
 |---|---|---|
-| Archivos → Importes de cuota | `/archivos/importes-cuota` | `GET/POST /api/importes-cuota`, `GET/PUT/DELETE /api/importes-cuota/{idImporteCuota}`, `GET /api/importes-cuota/anios` |
+| Archivos → Importes de suscripciones | `/archivos/importes-suscripciones` | `GET/POST /api/importes-suscripciones`, `GET/PUT/DELETE /api/importes-suscripciones/{idImporteSuscripcion}`, `GET /api/importes-suscripciones/anios` |
 
-- Tabla `ImportesCuota` (`Id`, `Suscripcion`, `PeriodoAnio`, `PeriodoMes`, `Importe`). El listado va del período más reciente al más viejo y admite `suscripcion`, `anio`, `pagina` y `tamanioPagina`.
+- Tabla `ImportesSuscripciones` (`Id`, `Suscripcion`, `PeriodoAnio`, `PeriodoMes`, `Importe`). El listado va del período más reciente al más viejo y admite `suscripcion`, `anio`, `pagina` y `tamanioPagina`.
 - Suscripción obligatoria: `Panteon` o `Sindicato` (en pantalla, Panteón o Sindicato). Mes (1 a 12), año (2000 a 2100) e importe (mayor que cero) obligatorios. No puede haber dos importes de la misma suscripción para el mismo período (`409`).
 
 | Módulo | Pantalla | API |
@@ -196,6 +204,27 @@ Si la API no puede conectar con la base, `GET /api/health` devuelve `503` con `"
 - **Importe del renglón = Cantidad × Valor unitario.** El valor unitario tiene que ser mayor que cero (si queda vacío se usa el sugerido, que tampoco puede ser cero). El total de la liquidación es la suma de los importes.
 - Valor sugerido: honorarios y/o gastos según el tipo de cálculo; cada uno es el valor por unidad del grupo (columna `D` si el beneficiario es Directo, `M` si no) por las unidades de la práctica en el nomenclador. `GET /api/liquidaciones/calculo?nroDoc=&codigo=&tipoCalculo=` lo devuelve sin guardar nada. Si el valor unitario se envía vacío, se usa el sugerido; el usuario puede cambiarlo.
 - Al modificar un renglón, los valores por unidad guardados se conservan salvo que cambien el documento, el código o el tipo de cálculo.
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Procesos Diarios → Cobranzas de suscripciones | `/procesos/cobranzas-suscripciones` | `GET/POST /api/cobranzas-suscripciones`, `GET/PUT/DELETE /api/cobranzas-suscripciones/{idCobranzaSuscripcion}` |
+
+- Tabla `CobranzasSuscripciones` (`Id` identidad y clave primaria, `FechaCobranza`, `IdSuscripcion`, `IdBeneficiario`, `IdImporteSuscripcion`, `Importe`, `IdCierre`). `IdSuscripcion` no se usa (queda en `NULL`): la suscripción y el período salen de `ImportesSuscripciones`.
+- El listado va de la cobranza más reciente a la más vieja y admite `busqueda` (documento si son dígitos; si no, nombre del beneficiario), `suscripcion`, `anio` (del período), `pagina` y `tamanioPagina`.
+- Todos los datos son obligatorios: beneficiario, suscripción y período (`GET /api/importes-suscripciones/todos`), importe (mayor que cero) y fecha. En un alta se proponen la fecha de hoy y el importe de la suscripción elegida. No se controla que el beneficiario esté adherido a la suscripción.
+- No se cobra dos veces la misma suscripción y período al mismo beneficiario (`409`).
+- El cierre se asigna y bloquea igual que en Gastos compartidos (ver Cierres).
+- No se puede dar de baja un beneficiario ni un importe de suscripción que tenga cobranzas (`409`).
+
+| Módulo | Pantalla | API |
+|---|---|---|
+| Procesos Diarios → Cierres | `/procesos/cierres` | `GET/POST /api/cierres`, `POST /api/cierres/{idCierre}/cerrar`, `GET /api/cierres/activo` |
+
+- Tabla `Cierres` (`Id`, `FechaApertura`, `FechaCierre`, `Cerrado`, `Activo`). El listado va del más nuevo al más viejo y muestra cuántos gastos compartidos y cobranzas (y sus totales) y detalles de liquidaciones tiene cada uno.
+- Hay un solo cierre activo: la API lo asigna (`IdCierre`) a los gastos compartidos, las cobranzas de suscripciones y los detalles de liquidaciones nuevos. Sin un cierre activo no se pueden cargar (`400`).
+- Abrir un cierre (`POST /api/cierres`) cierra el que estaba activo. También se puede cerrar sin abrir otro. Un cierre cerrado no se vuelve a abrir.
+- Los gastos compartidos, las cobranzas y los detalles de liquidaciones de un cierre cerrado no se pueden modificar ni dar de baja (`409`). Tampoco se puede dar de baja una liquidación que tenga algún detalle de un cierre cerrado.
+- Los detalles de liquidaciones anteriores a los cierres quedan sin cierre (`NULL`), aunque se modifiquen, y no se bloquean.
 
 ## Ejecutar
 
@@ -227,6 +256,33 @@ cd FrontEnd; npm run build
 ```
 
 > En PowerShell, si `npm` o `ng` fallan por la política de ejecución de scripts, usá `npm.cmd` y `ng.cmd`.
+
+## Pruebas
+
+**Unitarias** (Vitest, archivos `src/**/*.spec.ts`):
+
+```powershell
+cd FrontEnd; npx ng test --watch=false
+```
+
+**End-to-end** (Playwright, carpeta `FrontEnd/e2e`, archivos `*.e2e.ts`): abren la app en Chromium y la recorren
+como un usuario (menú, listados, formularios, diálogos de confirmación).
+
+```powershell
+cd FrontEnd
+npx playwright install chromium   # solo la primera vez
+npm run e2e                       # ejecuta todas
+npm run e2e:ui                    # las muestra paso a paso en la interfaz de Playwright
+npx playwright show-report        # informe HTML de la última ejecución
+```
+
+- **Simulan la API** (`e2e/api-simulada.ts`): no hace falta levantar el backend y **no escriben nada en la base de datos**
+  (que es la misma que usa la versión publicada). Cada prueba define qué responde la API y verifica qué le mandó la app.
+- Usan el `ng serve` de http://localhost:4200 si ya está corriendo; si no, lo levantan solas.
+- Cubren: orden y navegación del menú, Importes de suscripciones (listado, filtros, validaciones, alta, período repetido),
+  Familiares (alta con los dos buscadores, validaciones, botón X, acceso desde el beneficiario, baja con confirmación)
+  y la modalidad y adhesiones de Beneficiarios.
+- Si una falla, en `FrontEnd/test-results` quedan la captura de pantalla y la traza (`npx playwright show-trace …`).
 
 ## Publicar para usar con un acceso directo
 

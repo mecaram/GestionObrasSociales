@@ -18,6 +18,11 @@ export class BeneficiariosService {
     if (filtro.tipo) {
       params = params.set('tipo', filtro.tipo);
     }
+    for (const adhesion of ['obraSocial', 'sindicato', 'panteon'] as const) {
+      if (filtro[adhesion]) {
+        params = params.set(adhesion, true);
+      }
+    }
     if (filtro.repetidos) {
       params = params.set('repetidos', true);
     }

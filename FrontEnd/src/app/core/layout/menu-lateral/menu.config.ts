@@ -22,7 +22,11 @@ export const MENU: GrupoMenu[] = [
     id: 'procesos-diarios',
     etiqueta: 'Procesos Diarios',
     icono: 'procesos',
-    opciones: [{ etiqueta: 'Liquidaciones', ruta: '/procesos/liquidaciones' }],
+    opciones: [
+      { etiqueta: 'Liquidaciones', ruta: '/procesos/liquidaciones' },
+      { etiqueta: 'Cobranzas de suscripciones', ruta: '/procesos/cobranzas-suscripciones' },
+      { etiqueta: 'Cierres', ruta: '/procesos/cierres' },
+    ],
   },
   {
     id: 'archivos',
@@ -39,12 +43,13 @@ export const MENU: GrupoMenu[] = [
       { etiqueta: 'Métodos de pago', ruta: '/archivos/metodos-de-pago' },
       { etiqueta: 'Consultorios', ruta: '/archivos/consultorios' },
       { etiqueta: 'Servicios', ruta: '/archivos/servicios' },
+      { etiqueta: 'Gastos compartidos', ruta: '/archivos/gastos-compartidos' },
       { etiqueta: 'Localidades', ruta: '/archivos/localidades' },
       { etiqueta: 'Empresas', ruta: '/archivos/empresas' },
       { etiqueta: 'Proveedores', ruta: '/archivos/proveedores' },
       { etiqueta: 'Cuentas', ruta: '/archivos/cuentas' },
       { etiqueta: 'Bancos', ruta: '/archivos/bancos' },
-      { etiqueta: 'Importes de cuota', ruta: '/archivos/importes-cuota' },
+      { etiqueta: 'Importes de suscripciones', ruta: '/archivos/importes-suscripciones' },
     ],
   },
 ];

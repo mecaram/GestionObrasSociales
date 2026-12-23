@@ -86,7 +86,7 @@ public class ConsultoriosService
         return new Resultado<ConsultorioDto>(ResultadoOperacion.Ok, ADto(consultorio));
     }
 
-    /// <summary>La baja se rechaza si algún servicio usa el consultorio.</summary>
+    /// <summary>La baja se rechaza si algún servicio o gasto compartido usa el consultorio.</summary>
     public async Task<ResultadoOperacion> EliminarAsync(int idConsultorio, CancellationToken ct)
     {
         var consultorio = await _db.Consultorios.FirstOrDefaultAsync(c => c.Id == idConsultorio, ct);
@@ -95,8 +95,9 @@ public class ConsultoriosService
             return ResultadoOperacion.NoEncontrado;
         }
 
-        // Servicios no tiene clave foránea a Consultorios, por eso se verifica a mano.
-        if (await _db.Servicios.AnyAsync(s => s.IdConsultorio == idConsultorio, ct))
+        // Servicios y GastosCompartidos no tienen clave foránea a Consultorios, por eso se verifica a mano.
+        if (await _db.Servicios.AnyAsync(s => s.IdConsultorio == idConsultorio, ct) ||
+            await _db.GastosCompartidos.AnyAsync(g => g.IdConsultorio == idConsultorio, ct))
         {
             return ResultadoOperacion.TieneMovimientos;
         }

@@ -151,6 +151,84 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.Cierre", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool?>("Activo")
+                        .HasColumnType("bit")
+                        .HasColumnName("Activo");
+
+                    b.Property<bool?>("Cerrado")
+                        .HasColumnType("bit")
+                        .HasColumnName("Cerrado");
+
+                    b.Property<DateTime?>("FechaApertura")
+                        .HasColumnType("datetime")
+                        .HasColumnName("FechaApertura");
+
+                    b.Property<DateTime?>("FechaCierre")
+                        .HasColumnType("datetime")
+                        .HasColumnName("FechaCierre");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Cierres");
+
+                    b.ToTable("Cierres", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.CobranzaSuscripcion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("FechaCobranza")
+                        .HasColumnType("datetime")
+                        .HasColumnName("FechaCobranza");
+
+                    b.Property<int?>("IdBeneficiario")
+                        .HasColumnType("int")
+                        .HasColumnName("IdBeneficiario");
+
+                    b.Property<int?>("IdCierre")
+                        .HasColumnType("int")
+                        .HasColumnName("IdCierre");
+
+                    b.Property<int?>("IdImporteSuscripcion")
+                        .HasColumnType("int")
+                        .HasColumnName("IdImporteSuscripcion");
+
+                    b.Property<decimal?>("Importe")
+                        .HasColumnType("money")
+                        .HasColumnName("Importe");
+
+                    b.HasKey("Id")
+                        .HasName("PK_CobranzasSuscripciones");
+
+                    b.HasIndex("IdBeneficiario");
+
+                    b.HasIndex("IdCierre");
+
+                    b.HasIndex("IdImporteSuscripcion");
+
+                    b.ToTable("CobranzasSuscripciones", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Consultorio", b =>
                 {
                     b.Property<int>("Id")
@@ -317,6 +395,58 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.GastoCompartido", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly?>("FechaCobranza")
+                        .HasColumnType("date")
+                        .HasColumnName("FechaCobranza");
+
+                    b.Property<int?>("IdCierre")
+                        .HasColumnType("int")
+                        .HasColumnName("IdCierre");
+
+                    b.Property<int?>("IdConsultorio")
+                        .HasColumnType("int")
+                        .HasColumnName("IdConsultorio");
+
+                    b.Property<int?>("IdMetodoPago")
+                        .HasColumnType("int")
+                        .HasColumnName("IdMetodoDePago");
+
+                    b.Property<decimal?>("Importe")
+                        .HasColumnType("money")
+                        .HasColumnName("Importe");
+
+                    b.Property<int?>("PeriodoAnio")
+                        .HasColumnType("int")
+                        .HasColumnName("PeriodoAnio");
+
+                    b.Property<int?>("PeriodoMes")
+                        .HasColumnType("int")
+                        .HasColumnName("PeriodoMes");
+
+                    b.HasKey("Id")
+                        .HasName("PK_GastosCompartidos");
+
+                    b.HasIndex("IdCierre");
+
+                    b.HasIndex("IdConsultorio");
+
+                    b.HasIndex("IdMetodoPago");
+
+                    b.ToTable("GastosCompartidos", "dbo", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Grupo", b =>
                 {
                     b.Property<int>("Id")
@@ -363,7 +493,7 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GestionObrasSociales.Api.Models.ImporteCuota", b =>
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.ImporteSuscripcion", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -393,7 +523,7 @@ namespace GestionObrasSociales.Api.Data.Migrations
                     b.HasKey("Id")
                         .HasName("PK_ImportesCuota");
 
-                    b.ToTable("ImportesCuota", "dbo", t =>
+                    b.ToTable("ImportesSuscripciones", "dbo", t =>
                         {
                             t.ExcludeFromMigrations();
                         });
@@ -483,6 +613,10 @@ namespace GestionObrasSociales.Api.Data.Migrations
                     b.Property<decimal?>("Honorarios")
                         .HasColumnType("money")
                         .HasColumnName("Honorarios");
+
+                    b.Property<int?>("IdCierre")
+                        .HasColumnType("int")
+                        .HasColumnName("IdCierre");
 
                     b.Property<string>("IdCodigo")
                         .HasMaxLength(10)
@@ -812,6 +946,27 @@ namespace GestionObrasSociales.Api.Data.Migrations
                     b.Navigation("Cuenta");
                 });
 
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.CobranzaSuscripcion", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Beneficiario", "Beneficiario")
+                        .WithMany()
+                        .HasForeignKey("IdBeneficiario");
+
+                    b.HasOne("GestionObrasSociales.Api.Models.Cierre", "Cierre")
+                        .WithMany()
+                        .HasForeignKey("IdCierre");
+
+                    b.HasOne("GestionObrasSociales.Api.Models.ImporteSuscripcion", "ImporteSuscripcion")
+                        .WithMany()
+                        .HasForeignKey("IdImporteSuscripcion");
+
+                    b.Navigation("Beneficiario");
+
+                    b.Navigation("Cierre");
+
+                    b.Navigation("ImporteSuscripcion");
+                });
+
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Empresa", b =>
                 {
                     b.HasOne("GestionObrasSociales.Api.Models.Localidad", "Localidad")
@@ -819,6 +974,27 @@ namespace GestionObrasSociales.Api.Data.Migrations
                         .HasForeignKey("IdLocalidad");
 
                     b.Navigation("Localidad");
+                });
+
+            modelBuilder.Entity("GestionObrasSociales.Api.Models.GastoCompartido", b =>
+                {
+                    b.HasOne("GestionObrasSociales.Api.Models.Cierre", "Cierre")
+                        .WithMany()
+                        .HasForeignKey("IdCierre");
+
+                    b.HasOne("GestionObrasSociales.Api.Models.Consultorio", "Consultorio")
+                        .WithMany()
+                        .HasForeignKey("IdConsultorio");
+
+                    b.HasOne("GestionObrasSociales.Api.Models.MetodoPago", "MetodoPago")
+                        .WithMany()
+                        .HasForeignKey("IdMetodoPago");
+
+                    b.Navigation("Cierre");
+
+                    b.Navigation("Consultorio");
+
+                    b.Navigation("MetodoPago");
                 });
 
             modelBuilder.Entity("GestionObrasSociales.Api.Models.Liquidacion", b =>

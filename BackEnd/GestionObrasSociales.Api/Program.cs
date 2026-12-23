@@ -29,8 +29,11 @@ builder.Services.AddScoped<CuentasService>();
 builder.Services.AddScoped<BancosService>();
 builder.Services.AddScoped<EmpresasService>();
 builder.Services.AddScoped<ProveedoresService>();
-builder.Services.AddScoped<ImportesCuotaService>();
+builder.Services.AddScoped<ImportesSuscripcionesService>();
 builder.Services.AddScoped<FamiliaresService>();
+builder.Services.AddScoped<CierresService>();
+builder.Services.AddScoped<CobranzasSuscripcionesService>();
+builder.Services.AddScoped<GastosCompartidosService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();

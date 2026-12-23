@@ -61,7 +61,7 @@ public class MetodosPagoController : ControllerBase
             ResultadoOperacion.NoEncontrado => NoEncontrado(),
             ResultadoOperacion.TieneMovimientos => Problem(
                 title: "No se puede dar de baja",
-                detail: "El método de pago se usa en detalles de liquidaciones.",
+                detail: "El método de pago se usa en detalles de liquidaciones o en gastos compartidos.",
                 statusCode: StatusCodes.Status409Conflict),
             _ => NoContent(),
         };

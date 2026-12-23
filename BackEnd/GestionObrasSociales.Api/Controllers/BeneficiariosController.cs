@@ -15,17 +15,20 @@ public class BeneficiariosController : ControllerBase
         _service = service;
     }
 
-    /// <summary>Listado paginado. "busqueda" filtra por documento (si son dígitos) o por nombre.</summary>
+    /// <summary>Listado paginado. "busqueda" filtra por documento (si son dígitos) o por nombre; obraSocial, sindicato y panteon, solo adheridos.</summary>
     [HttpGet]
     public async Task<ActionResult<PaginaDto<BeneficiarioDto>>> Listar(
         [FromQuery] string? busqueda,
         [FromQuery] int? tipo,
+        [FromQuery] bool obraSocial,
+        [FromQuery] bool sindicato,
+        [FromQuery] bool panteon,
         [FromQuery] bool repetidos,
         [FromQuery] int pagina = 1,
         [FromQuery] int tamanioPagina = 20,
         CancellationToken ct = default)
     {
-        return await _service.ListarAsync(busqueda, tipo, repetidos, pagina, tamanioPagina, ct);
+        return await _service.ListarAsync(busqueda, tipo, obraSocial, sindicato, panteon, repetidos, pagina, tamanioPagina, ct);
     }
 
     [HttpGet("{idBeneficiario:int}")]
@@ -65,6 +68,10 @@ public class BeneficiariosController : ControllerBase
             ResultadoOperacion.TieneDependientes => Problem(
                 title: "No se puede dar de baja",
                 detail: "El beneficiario figura en Familiares (tiene familiares o es familiar de otro beneficiario). Quitá esos vínculos primero.",
+                statusCode: StatusCodes.Status409Conflict),
+            ResultadoOperacion.TieneCobranzas => Problem(
+                title: "No se puede dar de baja",
+                detail: "El beneficiario tiene cobranzas de suscripciones registradas.",
                 statusCode: StatusCodes.Status409Conflict),
             _ => NoContent(),
         };

@@ -18,8 +18,12 @@ public class BeneficiariosService
         _db = db;
     }
 
+    /// <summary>
+    /// Listado paginado. obraSocial, sindicato y panteon dejan solo los adheridos a cada uno; si se piden varios,
+    /// tienen que estar adheridos a todos.
+    /// </summary>
     public async Task<PaginaDto<BeneficiarioDto>> ListarAsync(
-        string? busqueda, int? tipo, bool repetidos, int pagina, int tamanioPagina, CancellationToken ct)
+        string? busqueda, int? tipo, bool obraSocial, bool sindicato, bool panteon, bool repetidos, int pagina, int tamanioPagina, CancellationToken ct)
     {
         pagina = Math.Max(1, pagina);
         tamanioPagina = Math.Clamp(tamanioPagina, 1, TamanioPaginaMaximo);
@@ -48,6 +52,21 @@ public class BeneficiariosService
         if (tipo is not null)
         {
             consulta = consulta.Where(b => b.TipoBeneficiario == tipo);
+        }
+
+        if (obraSocial)
+        {
+            consulta = consulta.Where(b => b.ObraSocial == true);
+        }
+
+        if (sindicato)
+        {
+            consulta = consulta.Where(b => b.Sindicato == true);
+        }
+
+        if (panteon)
+        {
+            consulta = consulta.Where(b => b.Panteon == true);
         }
 
         if (repetidos)
@@ -176,6 +195,12 @@ public class BeneficiariosService
         if (await _db.Familiares.AnyAsync(f => f.IdBeneficiario == idBeneficiario || f.IdFamiliar == idBeneficiario, ct))
         {
             return ResultadoOperacion.TieneDependientes;
+        }
+
+        // CobranzasSuscripciones tampoco tiene clave foránea.
+        if (await _db.CobranzasSuscripciones.AnyAsync(c => c.IdBeneficiario == idBeneficiario, ct))
+        {
+            return ResultadoOperacion.TieneCobranzas;
         }
 
         _db.Beneficiarios.Remove(beneficiario);

@@ -1,58 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgTemplateOutlet } from '@angular/common';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { mensajeDeError } from '../../../shared/errores';
-import { Beneficiario } from '../../beneficiarios/beneficiario.model';
 import { BeneficiariosService } from '../../beneficiarios/beneficiarios.service';
-import { BuscadorSugerencias, MAX_SUGERENCIAS } from '../../liquidaciones/renglon/buscador-sugerencias';
-import { FamiliarDatos, PARENTESCOS_SUGERIDOS, describirPersona } from '../familiar.model';
+import { CampoBeneficiario } from '../../beneficiarios/campo-beneficiario/campo-beneficiario';
+import { SelectorBeneficiario } from '../../beneficiarios/campo-beneficiario/selector-beneficiario';
+import { FamiliarDatos, PARENTESCOS_SUGERIDOS } from '../familiar.model';
 import { FamiliaresService } from '../familiares.service';
-
-/**
- * Campo para elegir un beneficiario por apellido y nombre: el código elegido (`id`), el texto que se
- * escribe (`texto`) y las sugerencias. Si se cambia el texto, el beneficiario deja de estar elegido.
- */
-class SelectorBeneficiario {
-  readonly buscador: BuscadorSugerencias<Beneficiario>;
-  /** Código registrado que ya no existe (para avisarlo). */
-  readonly inexistente = signal<number | null>(null);
-
-  constructor(
-    readonly id: FormControl<number | null>,
-    readonly texto: FormControl<string>,
-    api: BeneficiariosService,
-    alElegir: () => void,
-  ) {
-    this.buscador = new BuscadorSugerencias<Beneficiario>(
-      texto,
-      (t) => api.listar({ busqueda: t, pagina: 1, tamanioPagina: MAX_SUGERENCIAS }),
-      (b) => {
-        this.mostrar(b.idBeneficiario, b.nombre, b.nroDoc);
-        alElegir();
-      },
-    );
-    texto.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      if (id.value !== null) {
-        id.setValue(null);
-      }
-    });
-  }
-
-  /** Deja elegido el beneficiario y muestra su nombre sin disparar una nueva búsqueda. */
-  mostrar(id: number | null, nombre: string | null, nroDoc: string | null): void {
-    this.id.setValue(id);
-    this.texto.setValue(id === null ? '' : describirPersona(id, nombre, nroDoc), { emitEvent: false });
-  }
-
-  limpiar(campo: HTMLInputElement): void {
-    this.mostrar(null, null, null);
-    this.buscador.cerrar();
-    campo.focus();
-  }
-}
 
 /**
  * Alta y modificación de un vínculo familiar: el beneficiario, el familiar (otro beneficiario) y el parentesco.
@@ -60,7 +16,7 @@ class SelectorBeneficiario {
  */
 @Component({
   selector: 'app-familiar-formulario',
-  imports: [ReactiveFormsModule, RouterLink, NgTemplateOutlet],
+  imports: [ReactiveFormsModule, RouterLink, CampoBeneficiario],
   templateUrl: './familiar-formulario.html',
 })
 export class FamiliarFormulario {

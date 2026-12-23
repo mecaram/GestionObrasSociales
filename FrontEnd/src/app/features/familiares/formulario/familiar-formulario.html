@@ -17,14 +17,8 @@
       <h3 class="titulo-seccion">Vínculo familiar</h3>
       <p class="ayuda">El familiar tiene que estar cargado como beneficiario. Si no está, dalo de alta primero en Beneficiarios.</p>
 
-      <ng-container
-        [ngTemplateOutlet]="campoPersona"
-        [ngTemplateOutletContext]="{ $implicit: beneficiario, id: 'familiar-beneficiario', etiqueta: 'Beneficiario', quien: 'beneficiario' }"
-      />
-      <ng-container
-        [ngTemplateOutlet]="campoPersona"
-        [ngTemplateOutletContext]="{ $implicit: familiar, id: 'familiar-familiar', etiqueta: 'Familiar', quien: 'familiar' }"
-      />
+      <app-campo-beneficiario [sel]="beneficiario" idCampo="familiar-beneficiario" etiqueta="Beneficiario" quien="beneficiario" />
+      <app-campo-beneficiario [sel]="familiar" idCampo="familiar-familiar" etiqueta="Familiar" quien="familiar" />
 
       <div class="campo campo-separado">
         <label for="parentesco">Parentesco</label>
@@ -46,71 +40,3 @@
     </form>
   }
 </section>
-
-<!-- Buscador de un beneficiario por apellido y nombre (se usa para el beneficiario y para el familiar). -->
-<ng-template #campoPersona let-sel let-id="id" let-etiqueta="etiqueta" let-quien="quien">
-  <div class="campo campo-separado">
-    <label [for]="id">{{ etiqueta }} <span class="requerido">*</span></label>
-    <div class="autocompletar con-limpiar">
-      <input
-        #campo
-        [id]="id"
-        [formControl]="sel.texto"
-        maxlength="80"
-        autocomplete="off"
-        placeholder="Apellido y nombre"
-        role="combobox"
-        aria-autocomplete="list"
-        [attr.aria-controls]="id + '-sugerencias'"
-        [attr.aria-expanded]="sel.buscador.sugerencias().length > 0"
-        [attr.aria-activedescendant]="sel.buscador.indice() >= 0 ? id + '-' + sel.buscador.indice() : null"
-        [class.invalido]="sel.id.invalid && (sel.id.touched || sel.texto.touched)"
-        (keydown)="sel.buscador.teclear($event)"
-        (focus)="sel.buscador.abrir()"
-        (blur)="sel.buscador.cerrar(); sel.texto.markAsTouched()"
-      />
-      @if (sel.texto.value !== '') {
-        <button type="button" class="btn-limpiar" [title]="'Quitar el ' + quien" [attr.aria-label]="'Quitar el ' + quien" (click)="sel.limpiar(campo)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      }
-      @if (sel.buscador.sugerencias().length > 0) {
-        <ul [id]="id + '-sugerencias'" class="sugerencias" role="listbox">
-          @for (b of sel.buscador.sugerencias(); track b.idBeneficiario; let i = $index) {
-            <li
-              [id]="id + '-' + i"
-              role="option"
-              [class.activa]="i === sel.buscador.indice()"
-              [attr.aria-selected]="i === sel.buscador.indice()"
-              (mousedown)="$event.preventDefault(); sel.buscador.elegir(b)"
-              (mouseenter)="sel.buscador.indice.set(i)"
-            >
-              <span class="sugerencia-nombre">{{ b.nombre ?? 'Sin nombre' }}</span>
-              <span class="sugerencia-dato">DNI {{ b.nroDoc }}</span>
-            </li>
-          }
-          @if (sel.buscador.hayMas()) {
-            <li class="sugerencia-mas" role="presentation">Hay más resultados: seguí escribiendo para acotar.</li>
-          }
-        </ul>
-      }
-    </div>
-    @if (sel.id.value === null && sel.texto.value.trim() !== '') {
-      @if (sel.buscador.buscando()) {
-        <span class="ayuda">Buscando…</span>
-      } @else if (sel.buscador.sinCoincidencias()) {
-        <span class="ayuda-error">No hay beneficiarios con ese nombre.</span>
-      } @else if (sel.texto.touched && sel.buscador.sugerencias().length === 0) {
-        <span class="ayuda-error">Elegí un beneficiario de la lista.</span>
-      } @else if (sel.buscador.sugerencias().length === 0) {
-        <span class="ayuda">Escribí al menos 3 letras del apellido o el nombre.</span>
-      }
-    }
-    @if (sel.inexistente() !== null && sel.id.value === null) {
-      <span class="ayuda">El {{ quien }} registrado (código {{ sel.inexistente() }}) no existe. Elegí uno.</span>
-    }
-    @if (sel.id.invalid && sel.id.touched && sel.texto.value.trim() === '') {
-      <span class="ayuda-error">Buscá y elegí el {{ quien }}.</span>
-    }
-  </div>
-</ng-template>

@@ -1,0 +1,81 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">
+        <a routerLink="/procesos/cobranzas-suscripciones">Procesos Diarios / Cobranzas de suscripciones</a> / {{ esEdicion ? 'Modificación' : 'Alta' }}
+      </p>
+      <h2>{{ esEdicion ? 'Modificar cobranza' : 'Nueva cobranza' }}</h2>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando cobranza…</div>
+  } @else if (bloqueado()) {
+    <a class="btn btn-secundario" [routerLink]="volverA">Volver</a>
+  } @else {
+    <form class="tarjeta formulario-angosto" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <h3 class="titulo-seccion">Datos de la cobranza</h3>
+
+      <app-campo-beneficiario [sel]="beneficiario" idCampo="cobranza-beneficiario" etiqueta="Beneficiario" quien="beneficiario" />
+
+      <div class="campo campo-separado">
+        <label for="idImporteSuscripcion">Suscripción y período <span class="requerido">*</span></label>
+        <select id="idImporteSuscripcion" formControlName="idImporteSuscripcion" [class.invalido]="invalido('idImporteSuscripcion')">
+          <option [ngValue]="null" disabled>Seleccioná…</option>
+          @for (i of importes(); track i.idImporteSuscripcion) {
+            <option [ngValue]="i.idImporteSuscripcion">{{ describirSuscripcion(i) }} ({{ formatearImporte(i.importe) }})</option>
+          }
+        </select>
+        @if (invalido('idImporteSuscripcion')) {
+          <span class="ayuda-error">Elegí la suscripción y el período.</span>
+        } @else {
+          <span class="ayuda">Si falta el período, cargalo en <a routerLink="/archivos/importes-suscripciones">Importes de suscripciones</a>.</span>
+        }
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="importe">Importe <span class="requerido">*</span></label>
+        <input id="importe" formControlName="importe" inputmode="decimal" class="numero" [class.invalido]="invalido('importe')" />
+        @if (form.controls.importe.hasError('required') && invalido('importe')) {
+          <span class="ayuda-error">Ingresá el importe.</span>
+        } @else if (form.controls.importe.hasError('mayorQueCero') && invalido('importe')) {
+          <span class="ayuda-error">El importe debe ser mayor que cero.</span>
+        } @else if (invalido('importe')) {
+          <span class="ayuda-error">Ingresá un importe válido, por ejemplo 15000,50.</span>
+        }
+      </div>
+
+      <div class="campo campo-separado">
+        <label for="fechaCobranza">Fecha de cobranza <span class="requerido">*</span></label>
+        <input id="fechaCobranza" type="date" formControlName="fechaCobranza" [class.invalido]="invalido('fechaCobranza')" />
+        @if (invalido('fechaCobranza')) {
+          <span class="ayuda-error">Ingresá la fecha de cobranza.</span>
+        }
+      </div>
+
+      @if (cierre(); as c) {
+        <p class="ayuda nota">
+          Cierre N.º {{ c.idCierre }}
+          @if (c.fechaApertura) {
+            (abierto el {{ formatearFecha(c.fechaApertura) }})
+          }
+        </p>
+      } @else if (errorCierre()) {
+        <p class="ayuda-error nota">
+          {{ errorCierre() }} Sin un cierre activo no se puede guardar la cobranza. <a routerLink="/procesos/cierres">Ir a Cierres</a>
+        </p>
+      }
+
+      <div class="acciones-formulario">
+        <a class="btn btn-secundario" [routerLink]="volverA">Cancelar</a>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Dar de alta' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

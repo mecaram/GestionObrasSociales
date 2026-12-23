@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, computed, inject, input, output, signal,
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subscription, debounceTime, merge } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../shared/dialogo-confirmacion/dialogo-confirmacion';
 import { mensajeDeError } from '../../../shared/errores';
 import { hoy } from '../../../shared/fechas';
@@ -9,6 +10,7 @@ import { formatearImporte, importeParaEditar, leerImporte } from '../../../share
 import { validarImportePositivo } from '../../../shared/validadores';
 import { Beneficiario } from '../../beneficiarios/beneficiario.model';
 import { BeneficiariosService } from '../../beneficiarios/beneficiarios.service';
+import { CierresService } from '../../cierres/cierres.service';
 import { Medico } from '../../medicos/medico.model';
 import { MedicosService } from '../../medicos/medicos.service';
 import { MetodoPago } from '../../metodos-de-pago/metodo-pago.model';
@@ -43,7 +45,7 @@ const PATRON_CODIGO = /^\d{1,10}$/;
  */
 @Component({
   selector: 'app-renglon-formulario',
-  imports: [ReactiveFormsModule, DialogoConfirmacion],
+  imports: [ReactiveFormsModule, RouterLink, DialogoConfirmacion],
   templateUrl: './renglon-formulario.html',
 })
 export class RenglonFormulario implements OnInit {
@@ -52,6 +54,7 @@ export class RenglonFormulario implements OnInit {
   private readonly beneficiarios = inject(BeneficiariosService);
   private readonly nomenclador = inject(NomencladorService);
   private readonly medicosApi = inject(MedicosService);
+  private readonly cierres = inject(CierresService);
   private readonly campoDocumento = viewChild<ElementRef<HTMLInputElement>>('campoDocumento');
   private readonly campoCodigo = viewChild<ElementRef<HTMLInputElement>>('campoCodigo');
   private readonly campoMedico = viewChild<ElementRef<HTMLInputElement>>('campoMedico');
@@ -90,6 +93,8 @@ export class RenglonFormulario implements OnInit {
   protected readonly medicoInexistente = signal<number | null>(null);
   /** Método de pago guardado que no existe en la tabla de métodos de pago. */
   protected readonly metodoInexistente = signal<number | null>(null);
+  /** Alta: motivo por el que no hay un cierre activo. Sin él la API no agrega el detalle. */
+  protected readonly errorCierre = signal<string | null>(null);
 
   protected readonly form = this.fb.group({
     fecha: ['', [Validators.required]],
@@ -199,6 +204,7 @@ export class RenglonFormulario implements OnInit {
       this.calcular();
     } else {
       this.proponerDesde(this.renglonBase());
+      this.cierres.activo().subscribe({ error: (err) => this.errorCierre.set(mensajeDeError(err)) });
     }
   }
 

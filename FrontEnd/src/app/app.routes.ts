@@ -64,8 +64,22 @@ export const routes: Routes = [
     loadChildren: () => import('./features/familiares/familiares.routes').then((m) => m.FAMILIARES_ROUTES),
   },
   {
-    path: 'archivos/importes-cuota',
-    loadChildren: () => import('./features/importes-cuota/importes-cuota.routes').then((m) => m.IMPORTES_CUOTA_ROUTES),
+    path: 'archivos/importes-suscripciones',
+    loadChildren: () => import('./features/importes-suscripciones/importes-suscripciones.routes').then((m) => m.IMPORTES_SUSCRIPCIONES_ROUTES),
+  },
+  {
+    path: 'archivos/gastos-compartidos',
+    loadChildren: () =>
+      import('./features/gastos-compartidos/gastos-compartidos.routes').then((m) => m.GASTOS_COMPARTIDOS_ROUTES),
+  },
+  {
+    path: 'procesos/cobranzas-suscripciones',
+    loadChildren: () =>
+      import('./features/cobranzas-suscripciones/cobranzas-suscripciones.routes').then((m) => m.COBRANZAS_SUSCRIPCIONES_ROUTES),
+  },
+  {
+    path: 'procesos/cierres',
+    loadChildren: () => import('./features/cierres/cierres.routes').then((m) => m.CIERRES_ROUTES),
   },
   {
     path: 'procesos/liquidaciones',

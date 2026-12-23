@@ -61,7 +61,7 @@ public class ConsultoriosController : ControllerBase
             ResultadoOperacion.NoEncontrado => NoEncontrado(),
             ResultadoOperacion.TieneMovimientos => Problem(
                 title: "No se puede dar de baja",
-                detail: "El consultorio tiene servicios. Dalos de baja o pasalos a otro consultorio primero.",
+                detail: "El consultorio tiene servicios o gastos compartidos. Dalos de baja o pasalos a otro consultorio primero.",
                 statusCode: StatusCodes.Status409Conflict),
             _ => NoContent(),
         };

@@ -27,6 +27,10 @@ export class BeneficiariosListado {
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly tipo = new FormControl('', { nonNullable: true });
+  /** Solo adheridos; si se marcan varios, a todos. */
+  protected readonly obraSocial = new FormControl(false, { nonNullable: true });
+  protected readonly sindicato = new FormControl(false, { nonNullable: true });
+  protected readonly panteon = new FormControl(false, { nonNullable: true });
   protected readonly soloRepetidos = new FormControl(false, { nonNullable: true });
 
   protected readonly pagina = signal(1);
@@ -53,6 +57,9 @@ export class BeneficiariosListado {
     const parametros = this.route.snapshot.queryParamMap;
     this.busqueda.setValue(parametros.get('busqueda') ?? '', { emitEvent: false });
     this.tipo.setValue(parametros.get('tipo') ?? '', { emitEvent: false });
+    this.obraSocial.setValue(parametros.get('obraSocial') === 'true', { emitEvent: false });
+    this.sindicato.setValue(parametros.get('sindicato') === 'true', { emitEvent: false });
+    this.panteon.setValue(parametros.get('panteon') === 'true', { emitEvent: false });
     this.soloRepetidos.setValue(parametros.get('repetidos') === 'true', { emitEvent: false });
     this.pagina.set(Math.max(1, Number(parametros.get('pagina')) || 1));
     this.mensaje.set((history.state as { mensaje?: string } | null)?.mensaje ?? null);
@@ -60,13 +67,30 @@ export class BeneficiariosListado {
     this.busqueda.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
-    merge(this.tipo.valueChanges, this.soloRepetidos.valueChanges)
+    merge(
+      this.tipo.valueChanges,
+      this.obraSocial.valueChanges,
+      this.sindicato.valueChanges,
+      this.panteon.valueChanges,
+      this.soloRepetidos.valueChanges,
+    )
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.irAPagina(1));
 
     // En la carga inicial la URL ya refleja los filtros: no se navega mientras
     // el router todavía está resolviendo la navegación hacia esta pantalla.
     this.cargar(false);
+  }
+
+  protected hayFiltros(): boolean {
+    return !!(
+      this.busqueda.value ||
+      this.tipo.value ||
+      this.obraSocial.value ||
+      this.sindicato.value ||
+      this.panteon.value ||
+      this.soloRepetidos.value
+    );
   }
 
   protected irAPagina(pagina: number): void {
@@ -77,6 +101,9 @@ export class BeneficiariosListado {
   protected limpiarFiltros(): void {
     this.busqueda.setValue('', { emitEvent: false });
     this.tipo.setValue('', { emitEvent: false });
+    this.obraSocial.setValue(false, { emitEvent: false });
+    this.sindicato.setValue(false, { emitEvent: false });
+    this.panteon.setValue(false, { emitEvent: false });
     this.soloRepetidos.setValue(false, { emitEvent: false });
     this.irAPagina(1);
   }
@@ -107,6 +134,9 @@ export class BeneficiariosListado {
   private cargar(actualizarUrl = true): void {
     const busqueda = this.busqueda.value.trim();
     const tipo = Number(this.tipo.value) || null;
+    const obraSocial = this.obraSocial.value;
+    const sindicato = this.sindicato.value;
+    const panteon = this.panteon.value;
     const repetidos = this.soloRepetidos.value;
     const pagina = this.pagina();
 
@@ -114,7 +144,15 @@ export class BeneficiariosListado {
       // Guarda los filtros en la URL para conservarlos al volver desde el detalle.
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { busqueda: busqueda || null, tipo, repetidos: repetidos || null, pagina: pagina > 1 ? pagina : null },
+        queryParams: {
+          busqueda: busqueda || null,
+          tipo,
+          obraSocial: obraSocial || null,
+          sindicato: sindicato || null,
+          panteon: panteon || null,
+          repetidos: repetidos || null,
+          pagina: pagina > 1 ? pagina : null,
+        },
         replaceUrl: true,
         state: {},
       });
@@ -123,7 +161,7 @@ export class BeneficiariosListado {
     this.cargando.set(true);
     this.consulta?.unsubscribe();
     this.consulta = this.api
-      .listar({ busqueda, tipo, repetidos, pagina, tamanioPagina: this.tamanioPagina })
+      .listar({ busqueda, tipo, obraSocial, sindicato, panteon, repetidos, pagina, tamanioPagina: this.tamanioPagina })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resultado) => {

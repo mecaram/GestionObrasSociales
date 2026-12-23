@@ -8,6 +8,10 @@
 
   @if (error()) {
     <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  } @else if (errorCierre()) {
+    <div class="alerta alerta-error" role="alert">
+      {{ errorCierre() }} Sin un cierre activo no se pueden agregar detalles. <a routerLink="/procesos/cierres">Ir a Cierres</a>
+    </div>
   }
 
   <div class="grilla">

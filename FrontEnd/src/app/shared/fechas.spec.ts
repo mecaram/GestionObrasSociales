@@ -1,4 +1,4 @@
-import { formatearFecha, hoy } from './fechas';
+import { formatearFecha, formatearFechaHora, hoy } from './fechas';
 
 describe('formatearFecha', () => {
   it('muestra día/mes/año', () => {
@@ -9,6 +9,13 @@ describe('formatearFecha', () => {
   it('muestra un guion si no hay fecha', () => {
     expect(formatearFecha(null)).toBe('—');
     expect(formatearFecha('')).toBe('—');
+  });
+});
+
+describe('formatearFechaHora', () => {
+  it('muestra la fecha con la hora y los minutos', () => {
+    expect(formatearFechaHora('2026-11-24T08:05:33.12')).toBe('24/11/2026 08:05');
+    expect(formatearFechaHora(null)).toBe('—');
   });
 });
 

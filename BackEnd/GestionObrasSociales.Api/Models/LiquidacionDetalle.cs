@@ -35,6 +35,8 @@ public class LiquidacionDetalle
     public bool? ComprobanteParcial { get; set; }
     public decimal? Reintegrado { get; set; }
     public int? IdMetodoPago { get; set; }
+    /// <summary>Cierre que estaba activo al agregar el renglón; NULL en los anteriores a los cierres.</summary>
+    public int? IdCierre { get; set; }
 
     public Medico? Medico { get; set; }
     public MetodoPago? MetodoPago { get; set; }

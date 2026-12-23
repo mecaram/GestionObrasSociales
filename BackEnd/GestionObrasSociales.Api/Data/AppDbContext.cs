@@ -30,8 +30,11 @@ public class AppDbContext : DbContext
     public DbSet<Banco> Bancos => Set<Banco>();
     public DbSet<Empresa> Empresas => Set<Empresa>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
-    public DbSet<ImporteCuota> ImportesCuota => Set<ImporteCuota>();
+    public DbSet<ImporteSuscripcion> ImportesSuscripciones => Set<ImporteSuscripcion>();
     public DbSet<Familiar> Familiares => Set<Familiar>();
+    public DbSet<GastoCompartido> GastosCompartidos => Set<GastoCompartido>();
+    public DbSet<Cierre> Cierres => Set<Cierre>();
+    public DbSet<CobranzaSuscripcion> CobranzasSuscripciones => Set<CobranzaSuscripcion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -177,6 +180,7 @@ public class AppDbContext : DbContext
             e.Property(d => d.ComprobanteParcial).HasColumnName("ComprobanteParcial");
             e.Property(d => d.Reintegrado).HasColumnName("Reintegrado").HasColumnType("money");
             e.Property(d => d.IdMetodoPago).HasColumnName("IdMetodoDePago");
+            e.Property(d => d.IdCierre).HasColumnName("IdCierre");
 
             e.HasOne(d => d.Medico).WithMany().HasForeignKey(d => d.IdMedico);
             e.HasOne(d => d.MetodoPago).WithMany().HasForeignKey(d => d.IdMetodoPago);
@@ -283,9 +287,9 @@ public class AppDbContext : DbContext
             e.Property(p => p.Nombre).HasColumnName("Proveedor").HasMaxLength(50);
         });
 
-        modelBuilder.Entity<ImporteCuota>(e =>
+        modelBuilder.Entity<ImporteSuscripcion>(e =>
         {
-            e.ToTable("ImportesCuota", "dbo", t => t.ExcludeFromMigrations());
+            e.ToTable("ImportesSuscripciones", "dbo", t => t.ExcludeFromMigrations());
 
             e.HasKey(i => i.Id).HasName("PK_ImportesCuota");
 
@@ -306,6 +310,57 @@ public class AppDbContext : DbContext
             e.Property(f => f.IdBeneficiario).HasColumnName("IdBeneficiario");
             e.Property(f => f.IdFamiliar).HasColumnName("IdFamiliar");
             e.Property(f => f.Parentesco).HasColumnName("Parentesco").HasMaxLength(200).IsUnicode(false);
+        });
+
+        modelBuilder.Entity<GastoCompartido>(e =>
+        {
+            e.ToTable("GastosCompartidos", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(g => g.Id).HasName("PK_GastosCompartidos");
+
+            e.Property(g => g.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(g => g.FechaCobranza).HasColumnName("FechaCobranza");
+            e.Property(g => g.PeriodoMes).HasColumnName("PeriodoMes");
+            e.Property(g => g.PeriodoAnio).HasColumnName("PeriodoAnio");
+            e.Property(g => g.IdConsultorio).HasColumnName("IdConsultorio");
+            e.Property(g => g.Importe).HasColumnName("Importe").HasColumnType("money");
+            e.Property(g => g.IdCierre).HasColumnName("IdCierre");
+            e.Property(g => g.IdMetodoPago).HasColumnName("IdMetodoDePago");
+
+            e.HasOne(g => g.Consultorio).WithMany().HasForeignKey(g => g.IdConsultorio);
+            e.HasOne(g => g.Cierre).WithMany().HasForeignKey(g => g.IdCierre);
+            e.HasOne(g => g.MetodoPago).WithMany().HasForeignKey(g => g.IdMetodoPago);
+        });
+
+        modelBuilder.Entity<CobranzaSuscripcion>(e =>
+        {
+            e.ToTable("CobranzasSuscripciones", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(c => c.Id).HasName("PK_CobranzasSuscripciones");
+
+            e.Property(c => c.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(c => c.FechaCobranza).HasColumnName("FechaCobranza").HasColumnType("datetime");
+            e.Property(c => c.IdBeneficiario).HasColumnName("IdBeneficiario");
+            e.Property(c => c.IdImporteSuscripcion).HasColumnName("IdImporteSuscripcion");
+            e.Property(c => c.Importe).HasColumnName("Importe").HasColumnType("money");
+            e.Property(c => c.IdCierre).HasColumnName("IdCierre");
+
+            e.HasOne(c => c.Beneficiario).WithMany().HasForeignKey(c => c.IdBeneficiario);
+            e.HasOne(c => c.ImporteSuscripcion).WithMany().HasForeignKey(c => c.IdImporteSuscripcion);
+            e.HasOne(c => c.Cierre).WithMany().HasForeignKey(c => c.IdCierre);
+        });
+
+        modelBuilder.Entity<Cierre>(e =>
+        {
+            e.ToTable("Cierres", "dbo", t => t.ExcludeFromMigrations());
+
+            e.HasKey(c => c.Id).HasName("PK_Cierres");
+
+            e.Property(c => c.Id).HasColumnName("Id").UseIdentityColumn();
+            e.Property(c => c.FechaApertura).HasColumnName("FechaApertura").HasColumnType("datetime");
+            e.Property(c => c.FechaCierre).HasColumnName("FechaCierre").HasColumnType("datetime");
+            e.Property(c => c.Cerrado).HasColumnName("Cerrado");
+            e.Property(c => c.Activo).HasColumnName("Activo");
         });
     }
 }

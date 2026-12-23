@@ -45,6 +45,10 @@ export interface BeneficiarioDatos {
 export interface FiltroBeneficiarios {
   busqueda?: string;
   tipo?: number | null;
+  /** Solo adheridos. Si se piden varios, a todos. */
+  obraSocial?: boolean;
+  sindicato?: boolean;
+  panteon?: boolean;
   /** Solo beneficiarios con documento o apellido y nombres repetidos. */
   repetidos?: boolean;
   pagina: number;

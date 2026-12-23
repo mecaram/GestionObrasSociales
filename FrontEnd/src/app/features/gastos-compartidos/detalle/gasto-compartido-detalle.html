@@ -1,0 +1,106 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/archivos/gastos-compartidos">Archivos / Gastos compartidos</a> / Consulta</p>
+      <h2>
+        @if (gasto(); as g) {
+          {{ g.consultorio ?? 'Gasto compartido' }} · {{ describirPeriodo(g.periodoMes, g.periodoAnio) }}
+        } @else {
+          Gasto compartido
+        }
+      </h2>
+    </div>
+    @if (gasto()) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/archivos/gastos-compartidos">Volver</a>
+        @if (!gasto()?.cierreCerrado) {
+          <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+          <a class="btn btn-primario" routerLink="editar">Modificar</a>
+        }
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando gasto compartido…</div>
+  } @else if (gasto(); as g) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos del gasto compartido</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ g.idGastoCompartido }}</dd></div>
+        <div>
+          <dt>Consultorio</dt>
+          <dd>
+            @if (g.consultorio) {
+              <a [routerLink]="['/archivos/consultorios', g.idConsultorio]">{{ g.consultorio }}</a>
+            } @else {
+              <span class="sin-dato">Código {{ g.idConsultorio ?? '—' }} (no existe)</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Profesional</dt>
+          <dd>
+            @if (g.profesional) {
+              {{ g.profesional }}
+            } @else {
+              <span class="sin-dato">Sin profesional</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Período</dt><dd>{{ describirPeriodo(g.periodoMes, g.periodoAnio) }}</dd></div>
+        <div>
+          <dt>Fecha de cobranza</dt>
+          <dd>
+            @if (g.fechaCobranza) {
+              {{ formatearFecha(g.fechaCobranza) }}
+            } @else {
+              <span class="sin-dato">Sin fecha</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Importe</dt><dd class="numero">{{ formatearImporte(g.importe) }}</dd></div>
+        <div>
+          <dt>Método de pago</dt>
+          <dd>
+            @if (g.metodoPago) {
+              {{ g.metodoPago }}
+            } @else {
+              <span class="sin-dato">Sin especificar</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Cierre</dt>
+          <dd>
+            @if (g.idCierre) {
+              N.º {{ g.idCierre }}
+              @if (g.cierreFechaApertura) {
+                (abierto el {{ formatearFecha(g.cierreFechaApertura) }})
+              }
+              @if (g.cierreCerrado) {
+                <span class="etiqueta etiqueta-alterna">Cerrado</span>
+              }
+            } @else {
+              <span class="sin-dato">Sin cierre</span>
+            }
+          </dd>
+        </div>
+      </dl>
+      @if (g.cierreCerrado) {
+        <p class="ayuda nota">El cierre está cerrado: el gasto no se puede modificar ni dar de baja.</p>
+      }
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/archivos/gastos-compartidos">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

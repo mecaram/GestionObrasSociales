@@ -38,11 +38,23 @@
           }
         </select>
       </div>
+      <label class="casilla" title="Solo adheridos a la obra social">
+        <input type="checkbox" [formControl]="obraSocial" />
+        Obra social
+      </label>
+      <label class="casilla" title="Solo adheridos al sindicato">
+        <input type="checkbox" [formControl]="sindicato" />
+        Sindicato
+      </label>
+      <label class="casilla" title="Solo adheridos al panteón">
+        <input type="checkbox" [formControl]="panteon" />
+        Panteón
+      </label>
       <label class="casilla" title="Beneficiarios con el mismo documento o el mismo apellido y nombres que otro">
         <input type="checkbox" [formControl]="soloRepetidos" />
         Solo repetidos (documento o nombre)
       </label>
-      @if (busqueda.value || tipo.value || soloRepetidos.value) {
+      @if (hayFiltros()) {
         <button type="button" class="btn btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
       }
     </div>

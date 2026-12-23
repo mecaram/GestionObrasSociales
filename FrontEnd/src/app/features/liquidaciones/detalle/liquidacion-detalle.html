@@ -175,18 +175,22 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg>
                     </button>
                   }
-                  <button type="button" class="btn-icono" title="Modificar detalle" [attr.aria-label]="'Modificar detalle de ' + r.beneficiario" (click)="abrirEdicion(r)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-icono peligro"
-                    title="Eliminar detalle"
-                    [attr.aria-label]="'Eliminar detalle de ' + r.beneficiario"
-                    (click)="eliminarRenglon(r)"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-                  </button>
+                  @if (r.cierreCerrado) {
+                    <span class="etiqueta etiqueta-alterna" title="El cierre está cerrado: el detalle no se puede modificar ni eliminar">Cerrado</span>
+                  } @else {
+                    <button type="button" class="btn-icono" title="Modificar detalle" [attr.aria-label]="'Modificar detalle de ' + r.beneficiario" (click)="abrirEdicion(r)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-icono peligro"
+                      title="Eliminar detalle"
+                      [attr.aria-label]="'Eliminar detalle de ' + r.beneficiario"
+                      (click)="eliminarRenglon(r)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                    </button>
+                  }
                 </td>
               </tr>
               @if (esPanelDe(r)) {

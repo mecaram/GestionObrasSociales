@@ -1,0 +1,139 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">Procesos Diarios / Cobranzas de suscripciones</p>
+      <h2>Cobranzas de suscripciones</h2>
+    </div>
+    <a class="btn btn-primario" routerLink="nuevo">
+      <svg class="icono-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Nueva cobranza
+    </a>
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="tarjeta">
+    <div class="filtros">
+      <div class="campo campo-busqueda">
+        <label for="busqueda">Buscar</label>
+        <input id="busqueda" type="search" placeholder="Documento o nombre del beneficiario" autocomplete="off" [formControl]="busqueda" />
+      </div>
+      <div class="campo">
+        <label for="suscripcion">Suscripción</label>
+        <select id="suscripcion" [formControl]="suscripcion">
+          <option value="">Todas</option>
+          @for (s of suscripciones; track s.valor) {
+            <option [value]="s.valor">{{ s.descripcion }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="anio">Año del período</label>
+        <select id="anio" [formControl]="anio">
+          <option value="">Todos</option>
+          @for (a of anios(); track a) {
+            <option [value]="a">{{ a }}</option>
+          }
+        </select>
+      </div>
+      @if (hayFiltros()) {
+        <button type="button" class="btn btn-secundario" (click)="limpiarFiltros()">Limpiar</button>
+      }
+    </div>
+
+    <div class="contenedor-tabla" [class.cargando]="cargando()">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Beneficiario</th>
+            <th scope="col">Suscripción</th>
+            <th scope="col" class="col-numero">Importe</th>
+            <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of resultado()?.elementos ?? []; track c.idCobranzaSuscripcion) {
+            <tr>
+              <td class="sin-salto">{{ formatearFecha(c.fechaCobranza) }}</td>
+              <td>
+                @if (c.beneficiarioNroDoc) {
+                  <a class="enlace-fila" [routerLink]="[c.idCobranzaSuscripcion]">{{ c.beneficiario ?? 'Sin nombre' }}</a>
+                  <span class="texto-secundario">DNI {{ c.beneficiarioNroDoc }}</span>
+                } @else {
+                  <span class="sin-dato">Código {{ c.idBeneficiario ?? '—' }}</span>
+                }
+              </td>
+              <td>{{ describirSuscripcion(c) }}</td>
+              <td class="numero col-numero sin-salto">{{ formatearImporte(c.importe) }}</td>
+              <td class="col-acciones">
+                <a class="btn-icono" [routerLink]="[c.idCobranzaSuscripcion]" title="Consultar" [attr.aria-label]="'Consultar ' + descripcion(c)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+                  </svg>
+                </a>
+                @if (!c.cierreCerrado) {
+                  <a
+                    class="btn-icono"
+                    [routerLink]="[c.idCobranzaSuscripcion, 'editar']"
+                    title="Modificar"
+                    [attr.aria-label]="'Modificar ' + descripcion(c)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn-icono peligro"
+                    title="Dar de baja"
+                    [attr.aria-label]="'Dar de baja ' + descripcion(c)"
+                    (click)="darDeBaja(c)"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="sin-datos">
+                {{ cargando() ? 'Cargando cobranzas…' : 'No se encontraron cobranzas.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (resultado(); as r) {
+      <div class="paginador">
+        <span>Mostrando {{ desde() }}–{{ hasta() }} de {{ r.total }}</span>
+        <div class="paginador-botones">
+          <button
+            type="button"
+            class="btn btn-secundario btn-chico"
+            [disabled]="pagina() <= 1 || cargando()"
+            (click)="irAPagina(pagina() - 1)"
+          >
+            Anterior
+          </button>
+          <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+          <button
+            type="button"
+            class="btn btn-secundario btn-chico"
+            [disabled]="pagina() >= totalPaginas() || cargando()"
+            (click)="irAPagina(pagina() + 1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<app-dialogo-confirmacion />

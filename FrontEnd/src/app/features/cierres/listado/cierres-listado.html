@@ -1,0 +1,110 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas">Procesos Diarios / Cierres</p>
+      <h2>Cierres</h2>
+    </div>
+    <button type="button" class="btn btn-primario" [disabled]="cargando() || guardando()" (click)="abrir()">
+      <svg class="icono-btn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Abrir cierre
+    </button>
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="tarjeta">
+    @if (resultado() && !activo()) {
+      <p class="ayuda-error nota">
+        No hay un cierre activo: no se pueden cargar gastos compartidos, cobranzas ni detalles de liquidaciones.
+      </p>
+    }
+    <div class="contenedor-tabla" [class.cargando]="cargando()">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">N.º</th>
+            <th scope="col">Apertura</th>
+            <th scope="col">Cierre</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="col-numero ocultar-movil">Gastos compartidos</th>
+            <th scope="col" class="col-numero ocultar-movil">Total de gastos</th>
+            <th scope="col" class="col-numero ocultar-movil">Cobranzas</th>
+            <th scope="col" class="col-numero ocultar-movil">Total de cobranzas</th>
+            <th scope="col" class="col-numero ocultar-movil">Detalles de liquidaciones</th>
+            <th scope="col" class="col-acciones"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of resultado()?.elementos ?? []; track c.idCierre) {
+            <tr>
+              <td class="numero">{{ c.idCierre }}</td>
+              <td class="sin-salto">{{ formatearFechaHora(c.fechaApertura) }}</td>
+              <td class="sin-salto">{{ formatearFechaHora(c.fechaCierre) }}</td>
+              <td>
+                @if (c.cerrado) {
+                  <span class="etiqueta etiqueta-alterna">Cerrado</span>
+                } @else {
+                  <span class="etiqueta">{{ c.activo ? 'Activo' : 'Inactivo' }}</span>
+                }
+              </td>
+              <td class="numero col-numero ocultar-movil">{{ c.cantidadGastos }}</td>
+              <td class="numero col-numero ocultar-movil sin-salto">{{ formatearImporte(c.totalGastos) }}</td>
+              <td class="numero col-numero ocultar-movil">{{ c.cantidadCobranzas }}</td>
+              <td class="numero col-numero ocultar-movil sin-salto">{{ formatearImporte(c.totalCobranzas) }}</td>
+              <td class="numero col-numero ocultar-movil">{{ c.cantidadDetalles }}</td>
+              <td class="col-acciones">
+                @if (!c.cerrado) {
+                  <button
+                    type="button"
+                    class="btn btn-secundario btn-chico"
+                    [attr.aria-label]="'Cerrar el cierre N.º ' + c.idCierre"
+                    [disabled]="guardando()"
+                    (click)="cerrar(c)"
+                  >
+                    Cerrar
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="10" class="sin-datos">{{ cargando() ? 'Cargando cierres…' : 'Todavía no hay cierres.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (resultado(); as r) {
+      <div class="paginador">
+        <span>Total: {{ r.total }}</span>
+        <div class="paginador-botones">
+          <button
+            type="button"
+            class="btn btn-secundario btn-chico"
+            [disabled]="pagina() <= 1 || cargando()"
+            (click)="irAPagina(pagina() - 1)"
+          >
+            Anterior
+          </button>
+          <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+          <button
+            type="button"
+            class="btn btn-secundario btn-chico"
+            [disabled]="pagina() >= totalPaginas() || cargando()"
+            (click)="irAPagina(pagina() + 1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<app-dialogo-confirmacion />

@@ -1,0 +1,78 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <p class="migas"><a routerLink="/procesos/cobranzas-suscripciones">Procesos Diarios / Cobranzas de suscripciones</a> / Consulta</p>
+      <h2>
+        @if (cobranza(); as c) {
+          {{ describirSuscripcion(c) }} · {{ c.beneficiario ?? 'Beneficiario inexistente' }}
+        } @else {
+          Cobranza de suscripción
+        }
+      </h2>
+    </div>
+    @if (cobranza(); as c) {
+      <div class="acciones-pagina">
+        <a class="btn btn-secundario" routerLink="/procesos/cobranzas-suscripciones">Volver</a>
+        @if (!c.cierreCerrado) {
+          <button type="button" class="btn btn-peligro-borde" (click)="darDeBaja()">Dar de baja</button>
+          <a class="btn btn-primario" routerLink="editar">Modificar</a>
+        }
+      </div>
+    }
+  </div>
+
+  @if (mensaje()) {
+    <div class="alerta alerta-exito" role="status">{{ mensaje() }}</div>
+  }
+  @if (error()) {
+    <div class="alerta alerta-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="tarjeta">Cargando cobranza…</div>
+  } @else if (cobranza(); as c) {
+    <div class="tarjeta">
+      <h3 class="titulo-seccion">Datos de la cobranza</h3>
+      <dl class="datos">
+        <div><dt>Código</dt><dd class="numero">{{ c.idCobranzaSuscripcion }}</dd></div>
+        <div>
+          <dt>Beneficiario</dt>
+          <dd>
+            @if (c.beneficiarioNroDoc) {
+              <a [routerLink]="['/archivos/beneficiarios', c.idBeneficiario]">{{ describirPersona(c.idBeneficiario, c.beneficiario, c.beneficiarioNroDoc) }}</a>
+            } @else {
+              <span class="sin-dato">{{ describirPersona(c.idBeneficiario, c.beneficiario, c.beneficiarioNroDoc) }}</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Suscripción</dt><dd>{{ c.suscripcionDescripcion ?? '—' }}</dd></div>
+        <div><dt>Período</dt><dd>{{ describirPeriodo(c.periodoMes, c.periodoAnio) }}</dd></div>
+        <div><dt>Fecha de cobranza</dt><dd>{{ formatearFecha(c.fechaCobranza) }}</dd></div>
+        <div><dt>Importe</dt><dd class="numero">{{ formatearImporte(c.importe) }}</dd></div>
+        <div>
+          <dt>Cierre</dt>
+          <dd>
+            @if (c.idCierre) {
+              N.º {{ c.idCierre }}
+              @if (c.cierreFechaApertura) {
+                (abierto el {{ formatearFecha(c.cierreFechaApertura) }})
+              }
+              @if (c.cierreCerrado) {
+                <span class="etiqueta etiqueta-alterna">Cerrado</span>
+              }
+            } @else {
+              <span class="sin-dato">Sin cierre</span>
+            }
+          </dd>
+        </div>
+      </dl>
+      @if (c.cierreCerrado) {
+        <p class="ayuda nota">El cierre está cerrado: la cobranza no se puede modificar ni dar de baja.</p>
+      }
+    </div>
+  } @else {
+    <a class="btn btn-secundario" routerLink="/procesos/cobranzas-suscripciones">Volver al listado</a>
+  }
+</section>
+
+<app-dialogo-confirmacion />

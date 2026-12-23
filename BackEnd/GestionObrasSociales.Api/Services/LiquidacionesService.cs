@@ -16,10 +16,12 @@ public class LiquidacionesService
     public const int TamanioPaginaMaximo = 100;
 
     private readonly AppDbContext _db;
+    private readonly CierresService _cierres;
 
-    public LiquidacionesService(AppDbContext db)
+    public LiquidacionesService(AppDbContext db, CierresService cierres)
     {
         _db = db;
+        _cierres = cierres;
     }
 
     // ----------------------------------------------------------------- Cabecera
@@ -113,6 +115,13 @@ public class LiquidacionesService
         if (liquidacion is null)
         {
             return ResultadoOperacion.NoEncontrado;
+        }
+
+        // La baja borra todos los renglones: no se permite si alguno es de un cierre cerrado.
+        if (await _db.LiquidacionesDetalle.AnyAsync(d =>
+                d.IdLiquidacion == idLiquidacion && _db.Cierres.Any(c => c.Id == d.IdCierre && c.Cerrado == true), ct))
+        {
+            return ResultadoOperacion.CierreCerrado;
         }
 
         await using var transaccion = await _db.Database.BeginTransactionAsync(ct);
@@ -235,6 +244,14 @@ public class LiquidacionesService
             return error;
         }
 
+        // Solo en el alta: los renglones viejos sin cierre no pasan al activo cuando se modifican.
+        var cierre = await _cierres.ObtenerActivoAsync(ct);
+        if (cierre.Estado != ResultadoOperacion.Ok)
+        {
+            return Invalido($"No se puede agregar el detalle. {cierre.Detalle}");
+        }
+
+        renglon.IdCierre = cierre.Valor!.IdCierre;
         _db.LiquidacionesDetalle.Add(renglon);
         await _db.SaveChangesAsync(ct);
 
@@ -249,6 +266,13 @@ public class LiquidacionesService
         if (renglon is null)
         {
             return new Resultado<RenglonLiquidacionDto>(ResultadoOperacion.NoEncontrado);
+        }
+
+        if (await CierreCerradoAsync(renglon, ct))
+        {
+            return new Resultado<RenglonLiquidacionDto>(
+                ResultadoOperacion.CierreCerrado,
+                Detalle: $"El detalle pertenece al cierre N.º {renglon.IdCierre}, que está cerrado. No se puede modificar.");
         }
 
         var error = await CopiarRenglonAsync(datos, renglon, esNuevo: false, ct);
@@ -271,10 +295,19 @@ public class LiquidacionesService
             return ResultadoOperacion.NoEncontrado;
         }
 
+        if (await CierreCerradoAsync(renglon, ct))
+        {
+            return ResultadoOperacion.CierreCerrado;
+        }
+
         _db.LiquidacionesDetalle.Remove(renglon);
         await _db.SaveChangesAsync(ct);
         return ResultadoOperacion.Ok;
     }
+
+    /// <summary>Los renglones sin cierre (anteriores a los cierres) no se bloquean.</summary>
+    private Task<bool> CierreCerradoAsync(LiquidacionDetalle renglon, CancellationToken ct) =>
+        _db.Cierres.AnyAsync(c => c.Id == renglon.IdCierre && c.Cerrado == true, ct);
 
     /// <summary>
     /// Valida y copia los datos al renglón. Beneficiario, práctica y valores por unidad se toman de sus
@@ -431,5 +464,7 @@ public class LiquidacionesService
             d.Reintegrado,
             d.IdMetodoPago,
             d.MetodoPago != null ? d.MetodoPago.Nombre : null,
+            d.IdCierre,
+            _db.Cierres.Any(c => c.Id == d.IdCierre && c.Cerrado == true),
             _db.LiquidacionesDetalle.Count(o => o.IdLiquidacion == d.IdLiquidacion && o.Id <= d.Id)));
 }
